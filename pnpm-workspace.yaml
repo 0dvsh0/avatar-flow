@@ -1,0 +1,6 @@
+packages:
+  - "packages/*"
+  - "client"
+  - "apps/*"
+  - "scripts"
+  - ".kiro/mcp/*"

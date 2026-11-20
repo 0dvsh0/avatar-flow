@@ -1,0 +1,47 @@
+# Node
+node_modules/
+dist/
+*.tsbuildinfo
+coverage/
+
+# Python
+.venv/
+venv/
+env/
+__pycache__/
+*.py[cod]
+.pytest_cache/
+.hypothesis/
+*.egg-info/
+
+# Model weights
+*.onnx
+*.engine
+*.plan
+*.gguf
+*.safetensors
+*.pt
+*.pth
+*.ckpt
+*.bin
+runtime/models/
+
+# Runtime data
+runtime/data/
+
+# OS / editor
+.DS_Store
+Thumbs.db
+
+# Environment & secrets
+.env
+.env.*
+
+# Logs & profiling
+*.log
+prof-tmp/
+*.cpuprofile
+
+# Local verification artifacts & root test PDF
+verification/
+/attension is all you need.pdf

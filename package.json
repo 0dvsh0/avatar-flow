@@ -1,0 +1,16 @@
+{
+  "name": "avatar-flow",
+  "version": "0.1.0",
+  "private": true,
+  "license": "MIT",
+  "description": "Fully local, open-weights, real-time photoreal avatar platform.",
+  "packageManager": "pnpm@9.12.0",
+  "engines": {
+    "node": ">=20"
+  },
+  "scripts": {
+    "test": "pnpm -r --if-present test",
+    "build": "pnpm -r --if-present build",
+    "typecheck": "pnpm -r --if-present typecheck"
+  }
+}
