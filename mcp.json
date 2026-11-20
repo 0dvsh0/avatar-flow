@@ -1,0 +1,3 @@
+{
+  "mcpServers":{"scenario-scaffolder":{"command":"pnpm","args":["--silent","--filter","@avatar-flow/scenario-scaffolder-mcp","exec","tsx","src/main.ts"],"disabled":false,"autoApprove":[]}}
+}

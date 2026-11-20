@@ -1,0 +1,530 @@
+{
+  "pbtResults": {},
+  "executionHistory": {
+    "1.1 Create `apps/custom-interviewer` package files and directory layout": [
+      {
+        "executionId": "ae1d4e38-ccbf-4b3f-92c4-d270260deae7",
+        "chatSessionId": "sess_8c61a27d-ee2e-43a2-8c58-0fa79ed538f0",
+        "timestamp": 1795772560193
+      },
+      {
+        "executionId": "ae1d4e38-ccbf-4b3f-92c4-d270260deae7",
+        "chatSessionId": "sess_8c61a27d-ee2e-43a2-8c58-0fa79ed538f0",
+        "timestamp": 1795772571542
+      },
+      {
+        "executionId": "ae1d4e38-ccbf-4b3f-92c4-d270260deae7",
+        "chatSessionId": "sess_8c61a27d-ee2e-43a2-8c58-0fa79ed538f0",
+        "timestamp": 1795772632987
+      }
+    ],
+    "2.1 Create the Skill_Lexicon and Question_Bank data": [
+      {
+        "executionId": "ae1d4e38-ccbf-4b3f-92c4-d270260deae7",
+        "chatSessionId": "sess_8c61a27d-ee2e-43a2-8c58-0fa79ed538f0",
+        "timestamp": 1795772560396
+      },
+      {
+        "executionId": "ae1d4e38-ccbf-4b3f-92c4-d270260deae7",
+        "chatSessionId": "sess_8c61a27d-ee2e-43a2-8c58-0fa79ed538f0",
+        "timestamp": 1795772638415
+      },
+      {
+        "executionId": "ae1d4e38-ccbf-4b3f-92c4-d270260deae7",
+        "chatSessionId": "sess_8c61a27d-ee2e-43a2-8c58-0fa79ed538f0",
+        "timestamp": 1795772736294
+      }
+    ],
+    "2.2 Implement text normalization and the Injection_Screen re-export": [
+      {
+        "executionId": "ae1d4e38-ccbf-4b3f-92c4-d270260deae7",
+        "chatSessionId": "sess_8c61a27d-ee2e-43a2-8c58-0fa79ed538f0",
+        "timestamp": 1795772560564
+      },
+      {
+        "executionId": "ae1d4e38-ccbf-4b3f-92c4-d270260deae7",
+        "chatSessionId": "sess_8c61a27d-ee2e-43a2-8c58-0fa79ed538f0",
+        "timestamp": 1795772639173
+      },
+      {
+        "executionId": "ae1d4e38-ccbf-4b3f-92c4-d270260deae7",
+        "chatSessionId": "sess_8c61a27d-ee2e-43a2-8c58-0fa79ed538f0",
+        "timestamp": 1795772736808
+      }
+    ],
+    "2.3 Implement skill matching and Competency selection": [
+      {
+        "executionId": "ae1d4e38-ccbf-4b3f-92c4-d270260deae7",
+        "chatSessionId": "sess_8c61a27d-ee2e-43a2-8c58-0fa79ed538f0",
+        "timestamp": 1795772560711
+      },
+      {
+        "executionId": "ae1d4e38-ccbf-4b3f-92c4-d270260deae7",
+        "chatSessionId": "sess_8c61a27d-ee2e-43a2-8c58-0fa79ed538f0",
+        "timestamp": 1795772740983
+      },
+      {
+        "executionId": "ae1d4e38-ccbf-4b3f-92c4-d270260deae7",
+        "chatSessionId": "sess_8c61a27d-ee2e-43a2-8c58-0fa79ed538f0",
+        "timestamp": 1795773106785
+      }
+    ],
+    "2.4 Implement Scenario_Graph construction": [
+      {
+        "executionId": "ae1d4e38-ccbf-4b3f-92c4-d270260deae7",
+        "chatSessionId": "sess_8c61a27d-ee2e-43a2-8c58-0fa79ed538f0",
+        "timestamp": 1795772560865
+      },
+      {
+        "executionId": "ae1d4e38-ccbf-4b3f-92c4-d270260deae7",
+        "chatSessionId": "sess_8c61a27d-ee2e-43a2-8c58-0fa79ed538f0",
+        "timestamp": 1795773111374
+      },
+      {
+        "executionId": "ae1d4e38-ccbf-4b3f-92c4-d270260deae7",
+        "chatSessionId": "sess_8c61a27d-ee2e-43a2-8c58-0fa79ed538f0",
+        "timestamp": 1795773558605
+      }
+    ],
+    "2.5 Implement `compile` and generate the example scenario": [
+      {
+        "executionId": "ae1d4e38-ccbf-4b3f-92c4-d270260deae7",
+        "chatSessionId": "sess_8c61a27d-ee2e-43a2-8c58-0fa79ed538f0",
+        "timestamp": 1795772561010
+      },
+      {
+        "executionId": "ae1d4e38-ccbf-4b3f-92c4-d270260deae7",
+        "chatSessionId": "sess_8c61a27d-ee2e-43a2-8c58-0fa79ed538f0",
+        "timestamp": 1795773564425
+      },
+      {
+        "executionId": "ae1d4e38-ccbf-4b3f-92c4-d270260deae7",
+        "chatSessionId": "sess_8c61a27d-ee2e-43a2-8c58-0fa79ed538f0",
+        "timestamp": 1795773687995
+      }
+    ],
+    "2.6 Add bundled sample Job_Descriptions": [
+      {
+        "executionId": "ae1d4e38-ccbf-4b3f-92c4-d270260deae7",
+        "chatSessionId": "sess_8c61a27d-ee2e-43a2-8c58-0fa79ed538f0",
+        "timestamp": 1795772561128
+      },
+      {
+        "executionId": "ae1d4e38-ccbf-4b3f-92c4-d270260deae7",
+        "chatSessionId": "sess_8c61a27d-ee2e-43a2-8c58-0fa79ed538f0",
+        "timestamp": 1795772639513
+      },
+      {
+        "executionId": "ae1d4e38-ccbf-4b3f-92c4-d270260deae7",
+        "chatSessionId": "sess_8c61a27d-ee2e-43a2-8c58-0fa79ed538f0",
+        "timestamp": 1795772737363
+      }
+    ],
+    "3. Checkpoint - JD_Compiler": [
+      {
+        "executionId": "ae1d4e38-ccbf-4b3f-92c4-d270260deae7",
+        "chatSessionId": "sess_8c61a27d-ee2e-43a2-8c58-0fa79ed538f0",
+        "timestamp": 1795772561263
+      },
+      {
+        "executionId": "ae1d4e38-ccbf-4b3f-92c4-d270260deae7",
+        "chatSessionId": "sess_8c61a27d-ee2e-43a2-8c58-0fa79ed538f0",
+        "timestamp": 1795773692391
+      },
+      {
+        "executionId": "ae1d4e38-ccbf-4b3f-92c4-d270260deae7",
+        "chatSessionId": "sess_8c61a27d-ee2e-43a2-8c58-0fa79ed538f0",
+        "timestamp": 1795773718402
+      }
+    ],
+    "4.1 Implement WORLD_EVENT schemas": [
+      {
+        "executionId": "ae1d4e38-ccbf-4b3f-92c4-d270260deae7",
+        "chatSessionId": "sess_8c61a27d-ee2e-43a2-8c58-0fa79ed538f0",
+        "timestamp": 1795772561397
+      },
+      {
+        "executionId": "ae1d4e38-ccbf-4b3f-92c4-d270260deae7",
+        "chatSessionId": "sess_8c61a27d-ee2e-43a2-8c58-0fa79ed538f0",
+        "timestamp": 1795773721736
+      },
+      {
+        "executionId": "ae1d4e38-ccbf-4b3f-92c4-d270260deae7",
+        "chatSessionId": "sess_8c61a27d-ee2e-43a2-8c58-0fa79ed538f0",
+        "timestamp": 1795773856682
+      }
+    ],
+    "4.2 Implement Job_Description extraction": [
+      {
+        "executionId": "ae1d4e38-ccbf-4b3f-92c4-d270260deae7",
+        "chatSessionId": "sess_8c61a27d-ee2e-43a2-8c58-0fa79ed538f0",
+        "timestamp": 1795772561525
+      },
+      {
+        "executionId": "ae1d4e38-ccbf-4b3f-92c4-d270260deae7",
+        "chatSessionId": "sess_8c61a27d-ee2e-43a2-8c58-0fa79ed538f0",
+        "timestamp": 1795773723868
+      },
+      {
+        "executionId": "ae1d4e38-ccbf-4b3f-92c4-d270260deae7",
+        "chatSessionId": "sess_8c61a27d-ee2e-43a2-8c58-0fa79ed538f0",
+        "timestamp": 1795773857021
+      }
+    ],
+    "4.4 Create bundled Coding_Task and Bug_Injection content": [
+      {
+        "executionId": "ae1d4e38-ccbf-4b3f-92c4-d270260deae7",
+        "chatSessionId": "sess_8c61a27d-ee2e-43a2-8c58-0fa79ed538f0",
+        "timestamp": 1795772561664
+      },
+      {
+        "executionId": "ae1d4e38-ccbf-4b3f-92c4-d270260deae7",
+        "chatSessionId": "sess_8c61a27d-ee2e-43a2-8c58-0fa79ed538f0",
+        "timestamp": 1795773724061
+      },
+      {
+        "executionId": "ae1d4e38-ccbf-4b3f-92c4-d270260deae7",
+        "chatSessionId": "sess_8c61a27d-ee2e-43a2-8c58-0fa79ed538f0",
+        "timestamp": 1795773855949
+      }
+    ],
+    "4.5 Implement the `MUTATE_CODE` validator and handler": [
+      {
+        "executionId": "ae1d4e38-ccbf-4b3f-92c4-d270260deae7",
+        "chatSessionId": "sess_8c61a27d-ee2e-43a2-8c58-0fa79ed538f0",
+        "timestamp": 1795772561777
+      },
+      {
+        "executionId": "ae1d4e38-ccbf-4b3f-92c4-d270260deae7",
+        "chatSessionId": "sess_8c61a27d-ee2e-43a2-8c58-0fa79ed538f0",
+        "timestamp": 1795773861657
+      },
+      {
+        "executionId": "ae1d4e38-ccbf-4b3f-92c4-d270260deae7",
+        "chatSessionId": "sess_8c61a27d-ee2e-43a2-8c58-0fa79ed538f0",
+        "timestamp": 1795774288199
+      }
+    ],
+    "4.7 Implement the Code_Sandbox and Test_Runner": [
+      {
+        "executionId": "ae1d4e38-ccbf-4b3f-92c4-d270260deae7",
+        "chatSessionId": "sess_8c61a27d-ee2e-43a2-8c58-0fa79ed538f0",
+        "timestamp": 1795772561899
+      },
+      {
+        "executionId": "ae1d4e38-ccbf-4b3f-92c4-d270260deae7",
+        "chatSessionId": "sess_8c61a27d-ee2e-43a2-8c58-0fa79ed538f0",
+        "timestamp": 1795773862454
+      },
+      {
+        "executionId": "ae1d4e38-ccbf-4b3f-92c4-d270260deae7",
+        "chatSessionId": "sess_8c61a27d-ee2e-43a2-8c58-0fa79ed538f0",
+        "timestamp": 1795774287930
+      }
+    ],
+    "4.10 Implement Syntax_Check, Monaco configuration and `code_edited` throttling": [
+      {
+        "executionId": "ae1d4e38-ccbf-4b3f-92c4-d270260deae7",
+        "chatSessionId": "sess_8c61a27d-ee2e-43a2-8c58-0fa79ed538f0",
+        "timestamp": 1795772562016
+      },
+      {
+        "executionId": "ae1d4e38-ccbf-4b3f-92c4-d270260deae7",
+        "chatSessionId": "sess_8c61a27d-ee2e-43a2-8c58-0fa79ed538f0",
+        "timestamp": 1795773862817
+      },
+      {
+        "executionId": "ae1d4e38-ccbf-4b3f-92c4-d270260deae7",
+        "chatSessionId": "sess_8c61a27d-ee2e-43a2-8c58-0fa79ed538f0",
+        "timestamp": 1795774286905
+      }
+    ],
+    "4.12 Implement the workspace store and Interview_Workspace UI": [
+      {
+        "executionId": "ae1d4e38-ccbf-4b3f-92c4-d270260deae7",
+        "chatSessionId": "sess_8c61a27d-ee2e-43a2-8c58-0fa79ed538f0",
+        "timestamp": 1795772562127
+      },
+      {
+        "executionId": "ae1d4e38-ccbf-4b3f-92c4-d270260deae7",
+        "chatSessionId": "sess_8c61a27d-ee2e-43a2-8c58-0fa79ed538f0",
+        "timestamp": 1795774292711
+      },
+      {
+        "executionId": "ae1d4e38-ccbf-4b3f-92c4-d270260deae7",
+        "chatSessionId": "sess_8c61a27d-ee2e-43a2-8c58-0fa79ed538f0",
+        "timestamp": 1795774543381
+      }
+    ],
+    "5.1 Implement the debounce reducers": [
+      {
+        "executionId": "ae1d4e38-ccbf-4b3f-92c4-d270260deae7",
+        "chatSessionId": "sess_8c61a27d-ee2e-43a2-8c58-0fa79ed538f0",
+        "timestamp": 1795772562275
+      },
+      {
+        "executionId": "ae1d4e38-ccbf-4b3f-92c4-d270260deae7",
+        "chatSessionId": "sess_8c61a27d-ee2e-43a2-8c58-0fa79ed538f0",
+        "timestamp": 1795774547955
+      },
+      {
+        "executionId": "ae1d4e38-ccbf-4b3f-92c4-d270260deae7",
+        "chatSessionId": "sess_8c61a27d-ee2e-43a2-8c58-0fa79ed538f0",
+        "timestamp": 1795774627280
+      }
+    ],
+    "5.6 Implement pressure event glue and the Interview_Event_Log": [
+      {
+        "executionId": "ae1d4e38-ccbf-4b3f-92c4-d270260deae7",
+        "chatSessionId": "sess_8c61a27d-ee2e-43a2-8c58-0fa79ed538f0",
+        "timestamp": 1795772562409
+      },
+      {
+        "executionId": "ae1d4e38-ccbf-4b3f-92c4-d270260deae7",
+        "chatSessionId": "sess_8c61a27d-ee2e-43a2-8c58-0fa79ed538f0",
+        "timestamp": 1795774635188
+      },
+      {
+        "executionId": "ae1d4e38-ccbf-4b3f-92c4-d270260deae7",
+        "chatSessionId": "sess_8c61a27d-ee2e-43a2-8c58-0fa79ed538f0",
+        "timestamp": 1795774798583
+      }
+    ],
+    "6.1 Implement Scorecard computation, schema and export": [
+      {
+        "executionId": "ae1d4e38-ccbf-4b3f-92c4-d270260deae7",
+        "chatSessionId": "sess_8c61a27d-ee2e-43a2-8c58-0fa79ed538f0",
+        "timestamp": 1795772562534
+      },
+      {
+        "executionId": "ae1d4e38-ccbf-4b3f-92c4-d270260deae7",
+        "chatSessionId": "sess_8c61a27d-ee2e-43a2-8c58-0fa79ed538f0",
+        "timestamp": 1795774803467
+      },
+      {
+        "executionId": "ae1d4e38-ccbf-4b3f-92c4-d270260deae7",
+        "chatSessionId": "sess_8c61a27d-ee2e-43a2-8c58-0fa79ed538f0",
+        "timestamp": 1795774987959
+      }
+    ],
+    "6.2 Implement the Scorecard view": [
+      {
+        "executionId": "ae1d4e38-ccbf-4b3f-92c4-d270260deae7",
+        "chatSessionId": "sess_8c61a27d-ee2e-43a2-8c58-0fa79ed538f0",
+        "timestamp": 1795772562679
+      },
+      {
+        "executionId": "ae1d4e38-ccbf-4b3f-92c4-d270260deae7",
+        "chatSessionId": "sess_8c61a27d-ee2e-43a2-8c58-0fa79ed538f0",
+        "timestamp": 1795774992883
+      },
+      {
+        "executionId": "ae1d4e38-ccbf-4b3f-92c4-d270260deae7",
+        "chatSessionId": "sess_8c61a27d-ee2e-43a2-8c58-0fa79ed538f0",
+        "timestamp": 1795775114673
+      }
+    ],
+    "6.7 Implement the Rubric_HUD": [
+      {
+        "executionId": "ae1d4e38-ccbf-4b3f-92c4-d270260deae7",
+        "chatSessionId": "sess_8c61a27d-ee2e-43a2-8c58-0fa79ed538f0",
+        "timestamp": 1795772562804
+      },
+      {
+        "executionId": "ae1d4e38-ccbf-4b3f-92c4-d270260deae7",
+        "chatSessionId": "sess_8c61a27d-ee2e-43a2-8c58-0fa79ed538f0",
+        "timestamp": 1795774804232
+      },
+      {
+        "executionId": "ae1d4e38-ccbf-4b3f-92c4-d270260deae7",
+        "chatSessionId": "sess_8c61a27d-ee2e-43a2-8c58-0fa79ed538f0",
+        "timestamp": 1795774988412
+      }
+    ],
+    "7.1 Create Personas and Interviewer_Presets": [
+      {
+        "executionId": "ae1d4e38-ccbf-4b3f-92c4-d270260deae7",
+        "chatSessionId": "sess_8c61a27d-ee2e-43a2-8c58-0fa79ed538f0",
+        "timestamp": 1795772562954
+      },
+      {
+        "executionId": "ae1d4e38-ccbf-4b3f-92c4-d270260deae7",
+        "chatSessionId": "sess_8c61a27d-ee2e-43a2-8c58-0fa79ed538f0",
+        "timestamp": 1795775119577
+      },
+      {
+        "executionId": "ae1d4e38-ccbf-4b3f-92c4-d270260deae7",
+        "chatSessionId": "sess_8c61a27d-ee2e-43a2-8c58-0fa79ed538f0",
+        "timestamp": 1795775334374
+      }
+    ],
+    "7.2 Implement the Turn_Request context supplier": [
+      {
+        "executionId": "ae1d4e38-ccbf-4b3f-92c4-d270260deae7",
+        "chatSessionId": "sess_8c61a27d-ee2e-43a2-8c58-0fa79ed538f0",
+        "timestamp": 1795772563091
+      },
+      {
+        "executionId": "ae1d4e38-ccbf-4b3f-92c4-d270260deae7",
+        "chatSessionId": "sess_8c61a27d-ee2e-43a2-8c58-0fa79ed538f0",
+        "timestamp": 1795775120374
+      },
+      {
+        "executionId": "ae1d4e38-ccbf-4b3f-92c4-d270260deae7",
+        "chatSessionId": "sess_8c61a27d-ee2e-43a2-8c58-0fa79ed538f0",
+        "timestamp": 1795775333846
+      }
+    ],
+    "7.6 Implement session lifecycle and Memory_Store integration": [
+      {
+        "executionId": "ae1d4e38-ccbf-4b3f-92c4-d270260deae7",
+        "chatSessionId": "sess_8c61a27d-ee2e-43a2-8c58-0fa79ed538f0",
+        "timestamp": 1795772563236
+      },
+      {
+        "executionId": "ae1d4e38-ccbf-4b3f-92c4-d270260deae7",
+        "chatSessionId": "sess_8c61a27d-ee2e-43a2-8c58-0fa79ed538f0",
+        "timestamp": 1795775121011
+      },
+      {
+        "executionId": "ae1d4e38-ccbf-4b3f-92c4-d270260deae7",
+        "chatSessionId": "sess_8c61a27d-ee2e-43a2-8c58-0fa79ed538f0",
+        "timestamp": 1795775333210
+      }
+    ],
+    "7.7 Implement the Interview_Setup_Form": [
+      {
+        "executionId": "ae1d4e38-ccbf-4b3f-92c4-d270260deae7",
+        "chatSessionId": "sess_8c61a27d-ee2e-43a2-8c58-0fa79ed538f0",
+        "timestamp": 1795772563357
+      },
+      {
+        "executionId": "ae1d4e38-ccbf-4b3f-92c4-d270260deae7",
+        "chatSessionId": "sess_8c61a27d-ee2e-43a2-8c58-0fa79ed538f0",
+        "timestamp": 1795775341311
+      },
+      {
+        "executionId": "ae1d4e38-ccbf-4b3f-92c4-d270260deae7",
+        "chatSessionId": "sess_8c61a27d-ee2e-43a2-8c58-0fa79ed538f0",
+        "timestamp": 1795775547870
+      }
+    ],
+    "7.8 Assemble the App_Plugin and register it": [
+      {
+        "executionId": "ae1d4e38-ccbf-4b3f-92c4-d270260deae7",
+        "chatSessionId": "sess_8c61a27d-ee2e-43a2-8c58-0fa79ed538f0",
+        "timestamp": 1795772563497
+      },
+      {
+        "executionId": "ae1d4e38-ccbf-4b3f-92c4-d270260deae7",
+        "chatSessionId": "sess_8c61a27d-ee2e-43a2-8c58-0fa79ed538f0",
+        "timestamp": 1795775341499
+      },
+      {
+        "executionId": "ae1d4e38-ccbf-4b3f-92c4-d270260deae7",
+        "chatSessionId": "sess_8c61a27d-ee2e-43a2-8c58-0fa79ed538f0",
+        "timestamp": 1795775547627
+      }
+    ],
+    "8.1 Register `compile_jd_to_interview_spec`": [
+      {
+        "executionId": "ae1d4e38-ccbf-4b3f-92c4-d270260deae7",
+        "chatSessionId": "sess_8c61a27d-ee2e-43a2-8c58-0fa79ed538f0",
+        "timestamp": 1795772563628
+      },
+      {
+        "executionId": "ae1d4e38-ccbf-4b3f-92c4-d270260deae7",
+        "chatSessionId": "sess_8c61a27d-ee2e-43a2-8c58-0fa79ed538f0",
+        "timestamp": 1795775554321
+      },
+      {
+        "executionId": "ae1d4e38-ccbf-4b3f-92c4-d270260deae7",
+        "chatSessionId": "sess_8c61a27d-ee2e-43a2-8c58-0fa79ed538f0",
+        "timestamp": 1795775717225
+      }
+    ],
+    "9. Checkpoint - App complete": [
+      {
+        "executionId": "ae1d4e38-ccbf-4b3f-92c4-d270260deae7",
+        "chatSessionId": "sess_8c61a27d-ee2e-43a2-8c58-0fa79ed538f0",
+        "timestamp": 1795772563775
+      },
+      {
+        "executionId": "ae1d4e38-ccbf-4b3f-92c4-d270260deae7",
+        "chatSessionId": "sess_8c61a27d-ee2e-43a2-8c58-0fa79ed538f0",
+        "timestamp": 1795775723161
+      },
+      {
+        "executionId": "ae1d4e38-ccbf-4b3f-92c4-d270260deae7",
+        "chatSessionId": "sess_8c61a27d-ee2e-43a2-8c58-0fa79ed538f0",
+        "timestamp": 1795775811180
+      }
+    ],
+    "11. Final checkpoint - Ensure all tests pass": [
+      {
+        "executionId": "ae1d4e38-ccbf-4b3f-92c4-d270260deae7",
+        "chatSessionId": "sess_8c61a27d-ee2e-43a2-8c58-0fa79ed538f0",
+        "timestamp": 1795772563900
+      },
+      {
+        "executionId": "ae1d4e38-ccbf-4b3f-92c4-d270260deae7",
+        "chatSessionId": "sess_8c61a27d-ee2e-43a2-8c58-0fa79ed538f0",
+        "timestamp": 1795775814746
+      },
+      {
+        "executionId": "ae1d4e38-ccbf-4b3f-92c4-d270260deae7",
+        "chatSessionId": "sess_8c61a27d-ee2e-43a2-8c58-0fa79ed538f0",
+        "timestamp": 1795776306470
+      }
+    ],
+    "1. Scaffold the app package": [
+      {
+        "executionId": "ae1d4e38-ccbf-4b3f-92c4-d270260deae7",
+        "chatSessionId": "sess_8c61a27d-ee2e-43a2-8c58-0fa79ed538f0",
+        "timestamp": 1795772633188
+      }
+    ],
+    "2. Implement the JD_Compiler": [
+      {
+        "executionId": "ae1d4e38-ccbf-4b3f-92c4-d270260deae7",
+        "chatSessionId": "sess_8c61a27d-ee2e-43a2-8c58-0fa79ed538f0",
+        "timestamp": 1795773688169
+      }
+    ],
+    "4. Implement extraction, workspace and Code_Sandbox": [
+      {
+        "executionId": "ae1d4e38-ccbf-4b3f-92c4-d270260deae7",
+        "chatSessionId": "sess_8c61a27d-ee2e-43a2-8c58-0fa79ed538f0",
+        "timestamp": 1795774543511
+      }
+    ],
+    "5. Implement pressure signals": [
+      {
+        "executionId": "ae1d4e38-ccbf-4b3f-92c4-d270260deae7",
+        "chatSessionId": "sess_8c61a27d-ee2e-43a2-8c58-0fa79ed538f0",
+        "timestamp": 1795774798760
+      }
+    ],
+    "6. Implement the Scorecard and Rubric_HUD": [
+      {
+        "executionId": "ae1d4e38-ccbf-4b3f-92c4-d270260deae7",
+        "chatSessionId": "sess_8c61a27d-ee2e-43a2-8c58-0fa79ed538f0",
+        "timestamp": 1795775114840
+      }
+    ],
+    "7. Wire the plugin, setup form and session lifecycle": [
+      {
+        "executionId": "ae1d4e38-ccbf-4b3f-92c4-d270260deae7",
+        "chatSessionId": "sess_8c61a27d-ee2e-43a2-8c58-0fa79ed538f0",
+        "timestamp": 1795775548033
+      }
+    ],
+    "8. Integrate with the Scaffolder_MCP": [
+      {
+        "executionId": "ae1d4e38-ccbf-4b3f-92c4-d270260deae7",
+        "chatSessionId": "sess_8c61a27d-ee2e-43a2-8c58-0fa79ed538f0",
+        "timestamp": 1795775717395
+      }
+    ]
+  }
+}
