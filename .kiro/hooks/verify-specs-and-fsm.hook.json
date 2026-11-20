@@ -1,0 +1,15 @@
+{
+  "version": "v1",
+  "hooks": [
+    {
+      "name": "Verify specs and FSM",
+      "trigger": "PostFileSave",
+      "matcher": "(\\.scenario\\.json$)|(packages[\\\\/]avatar-os-core[\\\\/]src[\\\\/].*\\.ts$)|(\\.kiro[\\\\/]specs[\\\\/])|(apps[\\\\/](explainer-buddy|custom-interviewer)[\\\\/](src|scripts)[\\\\/])",
+      "action": {
+        "type": "command",
+        "command": "node scripts/verify-specs-and-fsm.mjs"
+      },
+      "timeout": 540
+    }
+  ]
+}
