@@ -1,0 +1,156 @@
+[
+  {
+    "name": "AVTR-1",
+    "path": "models/avtr-1/avtr1.scripted.pt",
+    "sha256": "c345fb1e84eabee3c247533b74e020f918eeec86febe5928fe16f8935572aed3",
+    "source_url": "https://huggingface.co/avaturn-live/avtr-1/resolve/main/build_artifacts/avtr1.scripted.pt",
+    "license": "LicenseRef-AVTR-1-Community"
+  },
+  {
+    "name": "HuBERT",
+    "path": "models/avtr-1/hubert-lbs-avtr1.onnx",
+    "sha256": "c6c44581d52a4b67a535a48f2df8db014179c29ec915a6d429a497780c2b968d",
+    "source_url": "https://huggingface.co/avaturn-live/avtr-1/resolve/main/build_artifacts/hubert-lbs-avtr1.onnx",
+    "license": "Apache-2.0"
+  },
+  {
+    "name": "MODNet",
+    "path": "models/avtr-1/modnet.onnx",
+    "sha256": "244c7acc130c28414c878dd710f44cc945ce41eb5702784f3b2e193a1b876bbd",
+    "source_url": "https://huggingface.co/avaturn-live/avtr-1/resolve/main/build_artifacts/modnet.onnx",
+    "license": "Apache-2.0"
+  },
+  {
+    "name": "liveportrait-appearance-extractor",
+    "path": "models/liveportrait/appearance_extractor.onnx",
+    "sha256": "9f5823888fc155209d69cf5b3ad69502c553eaa500d28f07fd39a340bc5b7eb6",
+    "source_url": "https://huggingface.co/digital-avatar/ditto-talkinghead/resolve/main/ditto_onnx/appearance_extractor.onnx",
+    "license": "Apache-2.0"
+  },
+  {
+    "name": "liveportrait-motion-extractor",
+    "path": "models/liveportrait/motion_extractor.onnx",
+    "sha256": "91bd0c05e9fa2cb4918d32cfe547db1d3f3fbbf79713ffbe207670f422e069a1",
+    "source_url": "https://huggingface.co/digital-avatar/ditto-talkinghead/resolve/main/ditto_onnx/motion_extractor.onnx",
+    "license": "Apache-2.0"
+  },
+  {
+    "name": "liveportrait-warp-network",
+    "path": "models/liveportrait/warp_network.onnx",
+    "sha256": "88f829070c6f5671f809e5ac4825320a8096fb0484fe72a67038d5515e52dba9",
+    "source_url": "https://huggingface.co/digital-avatar/ditto-talkinghead/resolve/main/ditto_onnx/warp_network.onnx",
+    "license": "Apache-2.0"
+  },
+  {
+    "name": "liveportrait-decoder",
+    "path": "models/liveportrait/decoder.onnx",
+    "sha256": "94fca15fe5b67885edebfacbcadcac29e79238ac0d9ffbf0d688391cefb890be",
+    "source_url": "https://huggingface.co/digital-avatar/ditto-talkinghead/resolve/main/ditto_onnx/decoder.onnx",
+    "license": "Apache-2.0"
+  },
+  {
+    "name": "liveportrait-stitch-network",
+    "path": "models/liveportrait/stitch_network.onnx",
+    "sha256": "d3629a08268f1125d60c194e6dbd495126424e8de1112f2fc368170660dde043",
+    "source_url": "https://huggingface.co/digital-avatar/ditto-talkinghead/resolve/main/ditto_onnx/stitch_network.onnx",
+    "license": "Apache-2.0"
+  },
+  {
+    "name": "liveportrait-landmark203",
+    "path": "models/liveportrait/landmark203.onnx",
+    "sha256": "babb139e95a783f0df5d296fc069badc4c7fcdacca0d202b21bcd409dfd2f556",
+    "source_url": "https://huggingface.co/digital-avatar/ditto-talkinghead/resolve/main/ditto_onnx/landmark203.onnx",
+    "license": "Apache-2.0"
+  },
+  {
+    "name": "insightface-det",
+    "path": "models/insightface/insightface_det.onnx",
+    "sha256": "36470ce2f42822573fadfdc69b1fd20a96d3c0413e583d54738cf2869df0434e",
+    "source_url": "https://huggingface.co/digital-avatar/ditto-talkinghead/resolve/main/ditto_onnx/insightface_det.onnx",
+    "license": "LicenseRef-InsightFace-NonCommercial-Research"
+  },
+  {
+    "name": "insightface-landmark106",
+    "path": "models/insightface/landmark106.onnx",
+    "sha256": "80682a4fd45ee809a9ff436d4456bb482a06c4aaa17d9bb7fa191cd635d15e5e",
+    "source_url": "https://huggingface.co/digital-avatar/ditto-talkinghead/resolve/main/ditto_onnx/landmark106.onnx",
+    "license": "LicenseRef-InsightFace-NonCommercial-Research"
+  },
+  {
+    "name": "chatterbox-nano",
+    "path": "models/chatterbox-nano/t3_nano_v1.safetensors",
+    "sha256": "72b110185087d945dbdf54dee4e333848e1811bdd5fd6cb16ceb8da50006f0c9",
+    "source_url": "https://huggingface.co/ResembleAI/chatterbox-nano/resolve/main/t3_nano_v1.safetensors",
+    "license": "MIT"
+  },
+  {
+    "name": "chatterbox-nano-s3gen-meanflow",
+    "path": "models/chatterbox-nano/s3gen_meanflow.safetensors",
+    "sha256": "d65cb687a2ed581ee6cc297e919ffefa63386944f42364ae13b78a594945514f",
+    "source_url": "https://huggingface.co/ResembleAI/chatterbox-nano/resolve/main/s3gen_meanflow.safetensors",
+    "license": "MIT"
+  },
+  {
+    "name": "chatterbox-nano-ve",
+    "path": "models/chatterbox-nano/ve.safetensors",
+    "sha256": "f0921cab452fa278bc25cd23ffd59d36f816d7dc5181dd1bef9751a7fb61f63c",
+    "source_url": "https://huggingface.co/ResembleAI/chatterbox-nano/resolve/main/ve.safetensors",
+    "license": "MIT"
+  },
+  {
+    "name": "chatterbox-nano-conds",
+    "path": "models/chatterbox-nano/conds.pt",
+    "sha256": "b1852099306fd6a7814eb9d0bd10186caba7249596cc23868f78a0eefbfa5033",
+    "source_url": "https://huggingface.co/ResembleAI/chatterbox-nano/resolve/main/conds.pt",
+    "license": "MIT"
+  },
+  {
+    "name": "qwen3.5-2b",
+    "path": "models/qwen3.5-2b/Qwen3.5-2B-Q4_K_M.gguf",
+    "sha256": "aaf42c8b7c3cab2bf3d69c355048d4a0ee9973d48f16c731c0520ee914699223",
+    "source_url": "https://huggingface.co/unsloth/Qwen3.5-2B-GGUF/resolve/main/Qwen3.5-2B-Q4_K_M.gguf",
+    "license": "Apache-2.0"
+  },
+  {
+    "name": "whisper-base-int8",
+    "path": "models/whisper/ggml-base-q8_0.bin",
+    "sha256": "c577b9a86e7e048a0b7eada054f4dd79a56bbfa911fbdacf900ac5b567cbb7d9",
+    "source_url": "https://huggingface.co/ggerganov/whisper.cpp/resolve/main/ggml-base-q8_0.bin",
+    "license": "MIT"
+  },
+  {
+    "name": "silero-vad",
+    "path": "models/silero-vad/silero_vad.jit",
+    "sha256": "07b3e9d41c520f59db3ca3f38fb944eb87e641bc3108ba14254f062b3fd9b24a",
+    "source_url": "https://raw.githubusercontent.com/snakers4/silero-vad/master/src/silero_vad/data/silero_vad.jit",
+    "license": "MIT"
+  },
+  {
+    "name": "embedding-all-minilm-l6-v2",
+    "path": "models/embedding/all-MiniLM-L6-v2.onnx",
+    "sha256": "6fd5d72fe4589f189f8ebc006442dbb529bb7ce38f8082112682524616046452",
+    "source_url": "https://huggingface.co/sentence-transformers/all-MiniLM-L6-v2/resolve/main/onnx/model.onnx",
+    "license": "Apache-2.0"
+  },
+  {
+    "name": "fast-vits-tts",
+    "path": "models/piper/en_US-amy-low.onnx",
+    "sha256": "a5a91abb7de0f104358a25aded480ddacf1ff0762886325886ec406a2e86aab3",
+    "source_url": "https://huggingface.co/rhasspy/piper-voices/resolve/main/en/en_US/amy/low/en_US-amy-low.onnx",
+    "license": "MIT"
+  },
+  {
+    "name": "fast-vits-tts-config",
+    "path": "models/piper/en_US-amy-low.onnx.json",
+    "sha256": "2250a9a605b8dc35a116717fadc5056695dd809e34a15d02f72a0f52d53d3ebb",
+    "source_url": "https://huggingface.co/rhasspy/piper-voices/resolve/main/en/en_US/amy/low/en_US-amy-low.onnx.json",
+    "license": "MIT"
+  },
+  {
+    "name": "cmudict-ipa-lexicon",
+    "path": "models/piper/en_us_cmudict_ipa.json",
+    "sha256": "dfdd4dc3b6e52f05ff9be7ded71393655e0a94bc43aab35d399be2136ec779f5",
+    "source_url": "https://github.com/cmusphinx/cmudict",
+    "license": "BSD-2-Clause"
+  }
+]

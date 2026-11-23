@@ -1,0 +1,43 @@
+# Avatar Flow Runtime configuration. Read by avatar_runtime/config.py.
+
+[server]
+host = "127.0.0.1"
+port = 8001
+allowed_origin = "http://127.0.0.1:5173"
+
+[devices]
+# Only the avatar worker may use a non-CPU device (Req 4.1, 4.2, 4.4).
+avatar_worker = "cuda"
+tts = "cpu"
+vad = "cpu"
+asr = "cpu"
+llm_server = "cpu"
+embedding_encoder = "cpu"
+
+[vram]
+ceiling_mib = 6656   # valid range 1024..8192 (Req 4.6)
+
+[speech]
+end_of_turn_silence_ms = 200
+
+[blender]
+transition_ms = 300   # valid range 0..5000 (Req 27.4)
+
+[paths]
+channel_map = "channel_map.json"
+preset_table = "preset_table.json"
+model_manifest = "model_manifest.json"
+data_dir = "data"
+
+[logging]
+debug = false
+
+[apps]
+registered = ["core-demo", "skinwalker-interviewer", "custom-interviewer", "explainer-buddy"]
+
+[llm]
+host = "127.0.0.1"
+port = 8081
+binary = "llama-server"
+model = "qwen3.5-2b"
+ctx_size = 4096
