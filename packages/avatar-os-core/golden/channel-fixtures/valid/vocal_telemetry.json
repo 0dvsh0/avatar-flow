@@ -1,0 +1,14 @@
+{
+  "v": 1,
+  "type": "vocal_telemetry",
+  "seq": 1,
+  "ts_ms": 1700000000000,
+  "payload": {
+    "ts_ms": 5000,
+    "rmsVolume": 0.3,
+    "pitchJitterHz": 4.5,
+    "silenceGapMs": 120,
+    "speechRateWpm": 150,
+    "compositeStressScore": 0.4
+  }
+}

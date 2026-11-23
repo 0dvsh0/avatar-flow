@@ -1,0 +1,21 @@
+{
+  "v": 1,
+  "type": "fsm_snapshot",
+  "seq": 1,
+  "ts_ms": 1700000000000,
+  "payload": {
+    "state_id": "intro",
+    "rubric": {
+      "r1": "partial"
+    },
+    "tension": 0.25,
+    "mode": "reactive",
+    "outstanding_turn_id": null,
+    "rejected": [
+      {
+        "node_id": "r1",
+        "reason": "EVIDENCE_REQUIRED"
+      }
+    ]
+  }
+}

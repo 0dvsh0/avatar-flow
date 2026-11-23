@@ -1,0 +1,11 @@
+{
+  "v": 1,
+  "type": "error",
+  "seq": 1,
+  "ts_ms": 1700000000000,
+  "payload": {
+    "code": "TTS_FAILED",
+    "turn_id": "t1",
+    "clause_index": 2
+  }
+}

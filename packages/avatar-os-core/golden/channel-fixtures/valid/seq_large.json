@@ -1,0 +1,9 @@
+{
+  "v": 1,
+  "type": "error",
+  "seq": 9007199254740991,
+  "ts_ms": 1700000000000,
+  "payload": {
+    "code": "ASR_FAILED"
+  }
+}

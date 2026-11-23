@@ -1,0 +1,11 @@
+{
+  "v": 1,
+  "type": "turn_envelope",
+  "seq": 1,
+  "ts_ms": 1700000000000,
+  "payload": {
+    "turn_id": "t1",
+    "error_code": "OOPS",
+    "fallback_spoken": false
+  }
+}

@@ -1,0 +1,19 @@
+{
+  "v": 1,
+  "type": "turn_request",
+  "seq": 1,
+  "ts_ms": 1700000000000,
+  "payload": {
+    "turn_id": "t1",
+    "state_id": "s",
+    "persona_id": "p",
+    "rubric_summary": {},
+    "memory_summary": {},
+    "context": {},
+    "allowed_emotions": [],
+    "default_emotion": "neutral",
+    "allowed_workspace": [],
+    "fallback_line": "",
+    "proactive": false
+  }
+}

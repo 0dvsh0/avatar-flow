@@ -1,0 +1,2982 @@
+{
+  "description": "feed every fragment in order, then finish(); expect exactly `clauses` and `complete`",
+  "seed": 1592594996,
+  "min_clause_words": 6,
+  "max_clause_words": 12,
+  "max_turn_words": 30,
+  "cases": [
+    {
+      "name": "case-000",
+      "fragments": [
+        ""
+      ],
+      "clauses": [],
+      "complete": true
+    },
+    {
+      "name": "case-001",
+      "fragments": [
+        "   "
+      ],
+      "clauses": [],
+      "complete": true
+    },
+    {
+      "name": "case-002",
+      "fragments": [
+        "Hell",
+        "o ther",
+        "e",
+        "."
+      ],
+      "clauses": [
+        {
+          "index": 0,
+          "text": "Hello there.",
+          "words": 2,
+          "final": true
+        }
+      ],
+      "complete": true
+    },
+    {
+      "name": "case-003",
+      "fragments": [
+        "[sigh]"
+      ],
+      "clauses": [
+        {
+          "index": 0,
+          "text": "[sigh]",
+          "words": 0,
+          "final": true
+        }
+      ],
+      "complete": true
+    },
+    {
+      "name": "case-004",
+      "fragments": [
+        "[",
+        "sigh]",
+        " well, I ",
+        "th",
+        "ink that",
+        " we shoul",
+        "d go",
+        " ho",
+        "me now, o",
+        "kay? ",
+        "Yes."
+      ],
+      "clauses": [
+        {
+          "index": 0,
+          "text": "[sigh] well, I think that we should go home now,",
+          "words": 9,
+          "final": false
+        },
+        {
+          "index": 1,
+          "text": "okay? Yes.",
+          "words": 2,
+          "final": true
+        }
+      ],
+      "complete": true
+    },
+    {
+      "name": "case-005",
+      "fragments": [
+        "one ",
+        "two th",
+        "ree fou",
+        "r fi",
+        "ve",
+        " s",
+        "ix s",
+        "even eig",
+        "ht",
+        " nine te",
+        "n eleven",
+        " twelve",
+        " t",
+        "hirtee",
+        "n four",
+        "t",
+        "een"
+      ],
+      "clauses": [
+        {
+          "index": 0,
+          "text": "one two three four five six seven eight nine ten eleven twelve",
+          "words": 12,
+          "final": false
+        },
+        {
+          "index": 1,
+          "text": "thirteen fourteen",
+          "words": 2,
+          "final": true
+        }
+      ],
+      "complete": true
+    },
+    {
+      "name": "case-006",
+      "fragments": [
+        "a b c d e f, g h i j k l m n o p q r s t u v w x y z aa bb cc dd ee ff gg hh"
+      ],
+      "clauses": [
+        {
+          "index": 0,
+          "text": "a b c d e f,",
+          "words": 6,
+          "final": false
+        },
+        {
+          "index": 1,
+          "text": "g h i j k l m n o p q r",
+          "words": 12,
+          "final": false
+        },
+        {
+          "index": 2,
+          "text": "s t u v w x y z aa bb cc dd",
+          "words": 12,
+          "final": true
+        }
+      ],
+      "complete": true
+    },
+    {
+      "name": "case-007",
+      "fragments": [
+        "[si",
+        "g"
+      ],
+      "clauses": [
+        {
+          "index": 0,
+          "text": "[sig",
+          "words": 1,
+          "final": true
+        }
+      ],
+      "complete": true
+    },
+    {
+      "name": "case-008",
+      "fragments": [
+        "ok [chuc",
+        "kle] tha",
+        "t is, w",
+        "ell, funn",
+        "y. [l",
+        "augh",
+        "] really",
+        " funny in",
+        "deed!"
+      ],
+      "clauses": [
+        {
+          "index": 0,
+          "text": "ok [chuckle] that is, well, funny. [laugh] really funny indeed!",
+          "words": 8,
+          "final": true
+        }
+      ],
+      "complete": true
+    },
+    {
+      "name": "case-009",
+      "fragments": [
+        "it.  yes,  on,  sat  sat!  it  the!  sat  well.  sat,  sat?  42  naïve.  and?  so.  it  ok.  [chuckle]  yes,  and!  it.  [clear throat]  42!  we  yes?  think.  naïve  sat?  cat.  ok  [laugh]  cat,  about?  cat."
+      ],
+      "clauses": [
+        {
+          "index": 0,
+          "text": "it. yes, on, sat sat! it the!",
+          "words": 7,
+          "final": false
+        },
+        {
+          "index": 1,
+          "text": "sat well. sat, sat? 42 naïve.",
+          "words": 6,
+          "final": false
+        },
+        {
+          "index": 2,
+          "text": "and? so. it ok. [chuckle] yes, and!",
+          "words": 6,
+          "final": false
+        },
+        {
+          "index": 3,
+          "text": "it. [clear throat] 42! we yes? think. naïve sat?",
+          "words": 7,
+          "final": false
+        },
+        {
+          "index": 4,
+          "text": "cat. ok [laugh] cat, about?",
+          "words": 4,
+          "final": true
+        }
+      ],
+      "complete": true
+    },
+    {
+      "name": "case-010",
+      "fragments": [
+        "ab",
+        "out",
+        ", ca",
+        "fé and. ",
+        "then? wel",
+        "l. [la",
+        "ugh] t",
+        "h",
+        "e [",
+        "clea",
+        "r throa",
+        "t] c",
+        "afé! l",
+        "ater ma",
+        "t! we [cl",
+        "ear thro",
+        "at]",
+        " so 42.",
+        " mat? w",
+        "ell, ma",
+        "t. it ",
+        "then."
+      ],
+      "clauses": [
+        {
+          "index": 0,
+          "text": "about, café and. then? well. [laugh] the [clear throat] café!",
+          "words": 7,
+          "final": false
+        },
+        {
+          "index": 1,
+          "text": "later mat! we [clear throat] so 42. mat?",
+          "words": 6,
+          "final": false
+        },
+        {
+          "index": 2,
+          "text": "well, mat. it then.",
+          "words": 4,
+          "final": true
+        }
+      ],
+      "complete": true
+    },
+    {
+      "name": "case-011",
+      "fragments": [
+        "[la",
+        "ugh] ",
+        " sat",
+        "  and  th",
+        "e!  it",
+        "!  later",
+        "  ok  c",
+        "af",
+        "é?  ",
+        "and. ",
+        " 42  ",
+        "it?  we ",
+        " naïve? ",
+        " so! ",
+        " cat  a",
+        "bout.",
+        "  sa",
+        "t  ",
+        "so",
+        "  on  l",
+        "ater,  a",
+        "nd  it",
+        "  it  the",
+        "n?  t",
+        "hink!  ca",
+        "fé?  o",
+        "k  we",
+        "!",
+        "  we.  ",
+        "naï",
+        "ve?  ",
+        "cat.  w",
+        "e  ",
+        "on",
+        "  it!",
+        "  thin",
+        "k",
+        "  cat ",
+        " y",
+        "es ",
+        " so!  on?",
+        "  ca",
+        "fé.  sat ",
+        " sat"
+      ],
+      "clauses": [
+        {
+          "index": 0,
+          "text": "[laugh] sat and the! it! later ok café?",
+          "words": 7,
+          "final": false
+        },
+        {
+          "index": 1,
+          "text": "and. 42 it? we naïve? so!",
+          "words": 6,
+          "final": false
+        },
+        {
+          "index": 2,
+          "text": "cat about. sat so on later,",
+          "words": 6,
+          "final": false
+        },
+        {
+          "index": 3,
+          "text": "and it it then? think! café?",
+          "words": 6,
+          "final": false
+        },
+        {
+          "index": 4,
+          "text": "ok we! we. naïve? cat.",
+          "words": 5,
+          "final": true
+        }
+      ],
+      "complete": true
+    },
+    {
+      "name": "case-012",
+      "fragments": [
+        "it cat [chuckle] sat think naïve mat? café, well. naïve, naïve? the cat. a and. about, so mat. 42 we it? the! the! ok, naïve. ok cat. then sat then naïve then? naïve think. and"
+      ],
+      "clauses": [
+        {
+          "index": 0,
+          "text": "it cat [chuckle] sat think naïve mat?",
+          "words": 6,
+          "final": false
+        },
+        {
+          "index": 1,
+          "text": "café, well. naïve, naïve? the cat.",
+          "words": 6,
+          "final": false
+        },
+        {
+          "index": 2,
+          "text": "a and. about, so mat. 42 we it?",
+          "words": 8,
+          "final": false
+        },
+        {
+          "index": 3,
+          "text": "the! the! ok, naïve. ok cat.",
+          "words": 6,
+          "final": false
+        },
+        {
+          "index": 4,
+          "text": "then sat then naïve",
+          "words": 4,
+          "final": true
+        }
+      ],
+      "complete": true
+    },
+    {
+      "name": "case-013",
+      "fragments": [
+        "42",
+        "? ",
+        " y",
+        "es.  a.",
+        "  so?  t",
+        "hink.  ok",
+        "  and  [l",
+        "augh]",
+        " ",
+        " 42 ",
+        " later ",
+        " [sigh]",
+        "  sat?",
+        "  42, ",
+        " [l",
+        "augh]",
+        "  ",
+        "so!  c",
+        "at,  4",
+        "2.  a",
+        "bout,",
+        " ",
+        " well?  ",
+        "well  so ",
+        " ",
+        "the,  ma",
+        "t",
+        "?  so  ",
+        "sat"
+      ],
+      "clauses": [
+        {
+          "index": 0,
+          "text": "42? yes. a. so? think. ok and [laugh] 42 later [sigh] sat?",
+          "words": 10,
+          "final": false
+        },
+        {
+          "index": 1,
+          "text": "42, [laugh] so! cat, 42. about, well?",
+          "words": 6,
+          "final": false
+        },
+        {
+          "index": 2,
+          "text": "well so the, mat? so sat",
+          "words": 6,
+          "final": true
+        }
+      ],
+      "complete": true
+    },
+    {
+      "name": "case-014",
+      "fragments": [
+        "and! thi",
+        "nk, ",
+        "we! i",
+        "t? mat ",
+        "it,",
+        " and",
+        ". sat? a.",
+        " on! café",
+        "! ok?",
+        " café",
+        "! we! ca",
+        "fé! yes",
+        "? cat o",
+        "n [la",
+        "ugh",
+        "] mat, ",
+        "caf",
+        "é cat",
+        ", café! s",
+        "at! ",
+        "thi",
+        "nk well",
+        ", t",
+        "hen?",
+        " y",
+        "e",
+        "s, on an",
+        "d cat and",
+        " ",
+        "it, and t",
+        "hink ",
+        "ma",
+        "t, naïve",
+        ", a",
+        "bout"
+      ],
+      "clauses": [
+        {
+          "index": 0,
+          "text": "and! think, we! it? mat it,",
+          "words": 6,
+          "final": false
+        },
+        {
+          "index": 1,
+          "text": "and. sat? a. on! café! ok?",
+          "words": 6,
+          "final": false
+        },
+        {
+          "index": 2,
+          "text": "café! we! café! yes? cat on [laugh] mat,",
+          "words": 7,
+          "final": false
+        },
+        {
+          "index": 3,
+          "text": "café cat, café! sat! think well,",
+          "words": 6,
+          "final": false
+        },
+        {
+          "index": 4,
+          "text": "then? yes, on and cat",
+          "words": 5,
+          "final": true
+        }
+      ],
+      "complete": true
+    },
+    {
+      "name": "case-015",
+      "fragments": [
+        "so  ok!  think  café,  it  ok  it  then  cat.  it!  café!  about!  and?  on  cat,  we?  42!  the  well  so,  café  sat!  and.  we,  café  it?  café!  [chuckle]  cat  and  mat  think  and!  [sigh]  café!  later?  about!  a!  cat?"
+      ],
+      "clauses": [
+        {
+          "index": 0,
+          "text": "so ok! think café, it ok it then cat.",
+          "words": 9,
+          "final": false
+        },
+        {
+          "index": 1,
+          "text": "it! café! about! and? on cat,",
+          "words": 6,
+          "final": false
+        },
+        {
+          "index": 2,
+          "text": "we? 42! the well so, café sat!",
+          "words": 7,
+          "final": false
+        },
+        {
+          "index": 3,
+          "text": "and. we, café it? café! [chuckle] cat and mat",
+          "words": 8,
+          "final": true
+        }
+      ],
+      "complete": true
+    },
+    {
+      "name": "case-016",
+      "fragments": [
+        "[c",
+        "h",
+        "uckle] s",
+        "at? ",
+        "sat mat!",
+        " [clear",
+        " throa",
+        "t] then!",
+        " mat. [",
+        "chuckle] ",
+        "so! ",
+        "na",
+        "ïve",
+        " la",
+        "t",
+        "er. ok? ",
+        "a 42!",
+        " caf",
+        "é",
+        ".",
+        " and. a",
+        "nd.",
+        " mat, [",
+        "cl",
+        "ear thro",
+        "at] mat ",
+        "later na",
+        "ïve cat,"
+      ],
+      "clauses": [
+        {
+          "index": 0,
+          "text": "[chuckle] sat? sat mat! [clear throat] then! mat. [chuckle] so!",
+          "words": 6,
+          "final": false
+        },
+        {
+          "index": 1,
+          "text": "naïve later. ok? a 42! café.",
+          "words": 6,
+          "final": false
+        },
+        {
+          "index": 2,
+          "text": "and. and. mat, [clear throat] mat later naïve cat,",
+          "words": 7,
+          "final": true
+        }
+      ],
+      "complete": true
+    },
+    {
+      "name": "case-017",
+      "fragments": [
+        "later i",
+        "t mat",
+        " it. so o",
+        "k and, on",
+        " ",
+        "mat. na",
+        "ïve ok!",
+        " sat, we",
+        "? w",
+        "e"
+      ],
+      "clauses": [
+        {
+          "index": 0,
+          "text": "later it mat it. so ok and,",
+          "words": 7,
+          "final": false
+        },
+        {
+          "index": 1,
+          "text": "on mat. naïve ok! sat, we?",
+          "words": 6,
+          "final": false
+        },
+        {
+          "index": 2,
+          "text": "we",
+          "words": 1,
+          "final": true
+        }
+      ],
+      "complete": true
+    },
+    {
+      "name": "case-018",
+      "fragments": [
+        "well\nthink?\nthen?\na?\nmat,\n[clear throat]\n42\nthink\nsat,\nsat\non!\nso!"
+      ],
+      "clauses": [
+        {
+          "index": 0,
+          "text": "well think? then? a? mat, [clear throat] 42 think sat,",
+          "words": 8,
+          "final": false
+        },
+        {
+          "index": 1,
+          "text": "sat on! so!",
+          "words": 3,
+          "final": true
+        }
+      ],
+      "complete": true
+    },
+    {
+      "name": "case-019",
+      "fragments": [
+        "42, n",
+        "aï",
+        "ve sat th",
+        "i",
+        "nk! a",
+        " t",
+        "he think ",
+        "ma",
+        "t!",
+        " later,",
+        " a, a",
+        "bou",
+        "t naïv",
+        "e, an",
+        "d. na",
+        "ïve! ",
+        "a, naïve?",
+        " café m",
+        "at! ",
+        "thi",
+        "nk. ok! o",
+        "k? a! a",
+        "! cat th",
+        "en it",
+        ", ",
+        "n",
+        "aïve the",
+        " we! ab",
+        "out, ",
+        "a? naïve,",
+        " cat"
+      ],
+      "clauses": [
+        {
+          "index": 0,
+          "text": "42, naïve sat think! a the think mat!",
+          "words": 8,
+          "final": false
+        },
+        {
+          "index": 1,
+          "text": "later, a, about naïve, and. naïve!",
+          "words": 6,
+          "final": false
+        },
+        {
+          "index": 2,
+          "text": "a, naïve? café mat! think. ok!",
+          "words": 6,
+          "final": false
+        },
+        {
+          "index": 3,
+          "text": "ok? a! a! cat then it,",
+          "words": 6,
+          "final": false
+        },
+        {
+          "index": 4,
+          "text": "naïve the we! about,",
+          "words": 4,
+          "final": true
+        }
+      ],
+      "complete": true
+    },
+    {
+      "name": "case-020",
+      "fragments": [
+        "and \t it",
+        " \t ",
+        "naï",
+        "ve, \t ",
+        "about,",
+        " \t ",
+        "the",
+        ". \t yes, ",
+        "\t cat",
+        " \t s",
+        "o \t it",
+        "! \t o",
+        "k ",
+        "\t sat \t t",
+        "he, ",
+        "\t ",
+        "a",
+        "! ",
+        "\t naïve ",
+        "\t",
+        " ",
+        "then! ",
+        "\t a",
+        "bo",
+        "ut \t",
+        " ",
+        "cat ",
+        "\t mat,",
+        " \t naïve ",
+        "\t on. \t",
+        " w",
+        "e",
+        "ll",
+        " \t ",
+        "42 \t",
+        " thin",
+        "k! \t caf",
+        "é",
+        " \t 4",
+        "2,",
+        " \t",
+        " café!",
+        " \t ",
+        "on. \t t",
+        "hink \t t",
+        "hen, \t ",
+        "mat! ",
+        "\t o",
+        "n"
+      ],
+      "clauses": [
+        {
+          "index": 0,
+          "text": "and it naïve, about, the. yes,",
+          "words": 6,
+          "final": false
+        },
+        {
+          "index": 1,
+          "text": "cat so it! ok sat the,",
+          "words": 6,
+          "final": false
+        },
+        {
+          "index": 2,
+          "text": "a! naïve then! about cat mat,",
+          "words": 6,
+          "final": false
+        },
+        {
+          "index": 3,
+          "text": "naïve on. well 42 think! café 42,",
+          "words": 7,
+          "final": false
+        },
+        {
+          "index": 4,
+          "text": "café! on. think then, mat!",
+          "words": 5,
+          "final": true
+        }
+      ],
+      "complete": true
+    },
+    {
+      "name": "case-021",
+      "fragments": [
+        "later? and well we yes, well! on café! café, café a naïve? and. naïve cat. ok, we? we! cat. naïve! well a, cat? 42 cat? yes. then! on, yes sat! so, yes? [sigh] it, sat?"
+      ],
+      "clauses": [
+        {
+          "index": 0,
+          "text": "later? and well we yes, well!",
+          "words": 6,
+          "final": false
+        },
+        {
+          "index": 1,
+          "text": "on café! café, café a naïve?",
+          "words": 6,
+          "final": false
+        },
+        {
+          "index": 2,
+          "text": "and. naïve cat. ok, we? we!",
+          "words": 6,
+          "final": false
+        },
+        {
+          "index": 3,
+          "text": "cat. naïve! well a, cat? 42 cat?",
+          "words": 7,
+          "final": false
+        },
+        {
+          "index": 4,
+          "text": "yes. then! on, yes sat!",
+          "words": 5,
+          "final": true
+        }
+      ],
+      "complete": true
+    },
+    {
+      "name": "case-022",
+      "fragments": [
+        "a \t on",
+        " \t ",
+        "we, \t c",
+        "afé \t ok ",
+        "\t lat",
+        "er \t [",
+        "clea",
+        "r th",
+        "r",
+        "oat] \t ",
+        "a",
+        "nd! ",
+        "\t s",
+        "a",
+        "t,",
+        " \t a ",
+        "\t cat. ",
+        "\t later? ",
+        "\t so? \t ",
+        "think? \t",
+        " yes? ",
+        "\t mat.",
+        " \t later",
+        "? \t",
+        " a",
+        " \t on?",
+        " \t",
+        " ",
+        "then \t la",
+        "te",
+        "r? \t the",
+        " \t mat! ",
+        "\t ok? \t",
+        " we, \t ",
+        "later,",
+        " \t so? ",
+        "\t we",
+        "ll? \t",
+        " yes, \t",
+        " we. ",
+        "\t a! ",
+        "\t",
+        " wel",
+        "l? \t ",
+        "it,",
+        " \t an",
+        "d \t 4",
+        "2",
+        " \t a",
+        "bout",
+        ", \t ",
+        "we, \t",
+        " s",
+        "o! ",
+        "\t",
+        " sat! \t a",
+        "bout. \t m",
+        "at?"
+      ],
+      "clauses": [
+        {
+          "index": 0,
+          "text": "a on we, café ok later [clear throat] and!",
+          "words": 7,
+          "final": false
+        },
+        {
+          "index": 1,
+          "text": "sat, a cat. later? so? think?",
+          "words": 6,
+          "final": false
+        },
+        {
+          "index": 2,
+          "text": "yes? mat. later? a on? then later?",
+          "words": 7,
+          "final": false
+        },
+        {
+          "index": 3,
+          "text": "the mat! ok? we, later, so?",
+          "words": 6,
+          "final": false
+        },
+        {
+          "index": 4,
+          "text": "well? yes, we. a!",
+          "words": 4,
+          "final": true
+        }
+      ],
+      "complete": true
+    },
+    {
+      "name": "case-023",
+      "fragments": [
+        "a  mat",
+        "  sat"
+      ],
+      "clauses": [
+        {
+          "index": 0,
+          "text": "a mat sat",
+          "words": 3,
+          "final": true
+        }
+      ],
+      "complete": true
+    },
+    {
+      "name": "case-024",
+      "fragments": [
+        "cat. \t naïve. \t the \t then. \t so \t [laugh] \t 42 \t think \t so, \t we? \t and \t and \t café \t naïve, \t it \t cat \t we? \t later \t on \t naïve! \t yes! \t [sigh] \t yes. \t a \t then \t café? \t then? \t think \t sat! \t it? \t naïve \t we \t café? \t [sigh] \t later. \t naïve, \t it \t later, \t on! \t yes?"
+      ],
+      "clauses": [
+        {
+          "index": 0,
+          "text": "cat. naïve. the then. so [laugh] 42 think so,",
+          "words": 8,
+          "final": false
+        },
+        {
+          "index": 1,
+          "text": "we? and and café naïve, it cat we?",
+          "words": 8,
+          "final": false
+        },
+        {
+          "index": 2,
+          "text": "later on naïve! yes! [sigh] yes. a then café?",
+          "words": 8,
+          "final": false
+        },
+        {
+          "index": 3,
+          "text": "then? think sat! it? naïve we",
+          "words": 6,
+          "final": true
+        }
+      ],
+      "complete": true
+    },
+    {
+      "name": "case-025",
+      "fragments": [
+        "cat!  we",
+        "ll",
+        ",  we ",
+        " 42  ",
+        "[chuckle]",
+        "  a.  ",
+        "[l",
+        "augh] ",
+        " s",
+        "o!  ",
+        "ok?  ",
+        "y",
+        "es?",
+        " ",
+        " [cle",
+        "ar throat",
+        "]  o",
+        "k,  a  ",
+        "think  w",
+        "e",
+        "ll  sat",
+        "?",
+        "  cat!",
+        "  so?  w",
+        "ell?  th",
+        "in",
+        "k?  so!",
+        " ",
+        " [chuc",
+        "kl",
+        "e]  ",
+        "on!  i",
+        "t  ",
+        "so? ",
+        " sat"
+      ],
+      "clauses": [
+        {
+          "index": 0,
+          "text": "cat! well, we 42 [chuckle] a. [laugh] so!",
+          "words": 6,
+          "final": false
+        },
+        {
+          "index": 1,
+          "text": "ok? yes? [clear throat] ok, a think well sat?",
+          "words": 7,
+          "final": false
+        },
+        {
+          "index": 2,
+          "text": "cat! so? well? think? so! [chuckle] on!",
+          "words": 6,
+          "final": false
+        },
+        {
+          "index": 3,
+          "text": "it so? sat",
+          "words": 3,
+          "final": true
+        }
+      ],
+      "complete": true
+    },
+    {
+      "name": "case-026",
+      "fragments": [
+        "a. the s",
+        "o? think",
+        "? naï",
+        "ve!",
+        " cat! n",
+        "aïve",
+        " the",
+        "? on",
+        " we",
+        "!",
+        " café ",
+        "a",
+        "nd.",
+        " so?",
+        " s",
+        "at so?",
+        " so, ",
+        "the on ",
+        "well, wel",
+        "l t",
+        "hen, ",
+        "about",
+        "? naïve",
+        "? and. ye",
+        "s well! ",
+        "w",
+        "e abou",
+        "t sat",
+        " t",
+        "hen?"
+      ],
+      "clauses": [
+        {
+          "index": 0,
+          "text": "a. the so? think? naïve! cat!",
+          "words": 6,
+          "final": false
+        },
+        {
+          "index": 1,
+          "text": "naïve the? on we! café and.",
+          "words": 6,
+          "final": false
+        },
+        {
+          "index": 2,
+          "text": "so? sat so? so, the on well,",
+          "words": 7,
+          "final": false
+        },
+        {
+          "index": 3,
+          "text": "well then, about? naïve? and. yes well!",
+          "words": 7,
+          "final": false
+        },
+        {
+          "index": 4,
+          "text": "we about sat then?",
+          "words": 4,
+          "final": true
+        }
+      ],
+      "complete": true
+    },
+    {
+      "name": "case-027",
+      "fragments": [
+        "ok!\nwell!\nthen.\nabout?\nwell!\nso\nnaïve\nsat\non\nand\nwell\n[laugh]\nwell?\nmat,\nmat?\n[chuckle]\nand.\nok\nlater\na\ncafé?\ncat"
+      ],
+      "clauses": [
+        {
+          "index": 0,
+          "text": "ok! well! then. about? well! so naïve sat on and well [laugh] well?",
+          "words": 12,
+          "final": false
+        },
+        {
+          "index": 1,
+          "text": "mat, mat? [chuckle] and. ok later a café?",
+          "words": 7,
+          "final": false
+        },
+        {
+          "index": 2,
+          "text": "cat",
+          "words": 1,
+          "final": true
+        }
+      ],
+      "complete": true
+    },
+    {
+      "name": "case-028",
+      "fragments": [
+        "4",
+        "2 later!",
+        " 42",
+        "? [si",
+        "gh] th",
+        "ink",
+        "! and ",
+        "it o",
+        "k? it c",
+        "afé ",
+        "mat. the ",
+        "[cle",
+        "ar throa",
+        "t] ab",
+        "out naïv",
+        "e. on, a",
+        "nd!",
+        " o",
+        "k the",
+        " ok,",
+        " and late",
+        "r! later",
+        "! mat",
+        ", sat! s",
+        "o!",
+        " it. 42",
+        " so ok",
+        " think s",
+        "at,",
+        " then. ",
+        "42? think"
+      ],
+      "clauses": [
+        {
+          "index": 0,
+          "text": "42 later! 42? [sigh] think! and it ok?",
+          "words": 7,
+          "final": false
+        },
+        {
+          "index": 1,
+          "text": "it café mat. the [clear throat] about naïve.",
+          "words": 6,
+          "final": false
+        },
+        {
+          "index": 2,
+          "text": "on, and! ok the ok, and later!",
+          "words": 7,
+          "final": false
+        },
+        {
+          "index": 3,
+          "text": "later! mat, sat! so! it. 42 so ok think sat,",
+          "words": 10,
+          "final": true
+        }
+      ],
+      "complete": true
+    },
+    {
+      "name": "case-029",
+      "fragments": [
+        "l",
+        "ater, \t ",
+        "ma",
+        "t \t on",
+        ", \t [cl",
+        "ea",
+        "r thro",
+        "at] \t ",
+        "think, ",
+        "\t ok!"
+      ],
+      "clauses": [
+        {
+          "index": 0,
+          "text": "later, mat on, [clear throat] think, ok!",
+          "words": 5,
+          "final": true
+        }
+      ],
+      "complete": true
+    },
+    {
+      "name": "case-030",
+      "fragments": [
+        "[chuckle] think the well so! so? a then. a! naïve we about naïve then? it on, ok? then. a! it yes, well. the. cat. yes [clear throat] mat! later café. cat, well, ok about. on sat! sat! so and? well 42? think yes."
+      ],
+      "clauses": [
+        {
+          "index": 0,
+          "text": "[chuckle] think the well so! so? a then.",
+          "words": 7,
+          "final": false
+        },
+        {
+          "index": 1,
+          "text": "a! naïve we about naïve then?",
+          "words": 6,
+          "final": false
+        },
+        {
+          "index": 2,
+          "text": "it on, ok? then. a! it yes,",
+          "words": 7,
+          "final": false
+        },
+        {
+          "index": 3,
+          "text": "well. the. cat. yes [clear throat] mat! later café.",
+          "words": 7,
+          "final": false
+        },
+        {
+          "index": 4,
+          "text": "cat, well, ok",
+          "words": 3,
+          "final": true
+        }
+      ],
+      "complete": true
+    },
+    {
+      "name": "case-031",
+      "fragments": [
+        "lat",
+        "er abo",
+        "ut it!",
+        " i",
+        "t,",
+        " ok",
+        "? 4",
+        "2 a ",
+        "t",
+        "he",
+        ", yes",
+        ", ",
+        "t",
+        "hink. ",
+        "then. ",
+        "it so ",
+        "naïve a",
+        " about",
+        " c",
+        "af",
+        "é",
+        " i",
+        "t. i",
+        "t",
+        "? café y",
+        "e",
+        "s, [",
+        "clear ",
+        "thro",
+        "at] m",
+        "at",
+        ".",
+        " then!",
+        " we it? ",
+        "café",
+        ". mat ",
+        "later!",
+        " ",
+        "café?",
+        " a ",
+        "yes. ",
+        "we so! ",
+        "a. a, ",
+        "ok so la",
+        "ter ",
+        "later!",
+        " naïve ",
+        "so! ",
+        "th",
+        "e",
+        ". mat",
+        ","
+      ],
+      "clauses": [
+        {
+          "index": 0,
+          "text": "later about it! it, ok? 42 a the,",
+          "words": 8,
+          "final": false
+        },
+        {
+          "index": 1,
+          "text": "yes, think. then. it so naïve a about café it.",
+          "words": 10,
+          "final": false
+        },
+        {
+          "index": 2,
+          "text": "it? café yes, [clear throat] mat. then! we it?",
+          "words": 7,
+          "final": false
+        },
+        {
+          "index": 3,
+          "text": "café. mat later! café? a",
+          "words": 5,
+          "final": true
+        }
+      ],
+      "complete": true
+    },
+    {
+      "name": "case-032",
+      "fragments": [
+        "it \t we \t",
+        " ",
+        "42 \t cat",
+        " \t [laugh",
+        "] \t we",
+        "? \t thin",
+        "k?"
+      ],
+      "clauses": [
+        {
+          "index": 0,
+          "text": "it we 42 cat [laugh] we? think?",
+          "words": 6,
+          "final": true
+        }
+      ],
+      "complete": true
+    },
+    {
+      "name": "case-033",
+      "fragments": [
+        "then! \t mat? \t so? \t well, \t later \t we. \t then. \t well, \t café \t ok! \t think \t naïve"
+      ],
+      "clauses": [
+        {
+          "index": 0,
+          "text": "then! mat? so? well, later we.",
+          "words": 6,
+          "final": false
+        },
+        {
+          "index": 1,
+          "text": "then. well, café ok! think naïve",
+          "words": 6,
+          "final": true
+        }
+      ],
+      "complete": true
+    },
+    {
+      "name": "case-034",
+      "fragments": [
+        "ok \t th",
+        "ink!"
+      ],
+      "clauses": [
+        {
+          "index": 0,
+          "text": "ok think!",
+          "words": 2,
+          "final": true
+        }
+      ],
+      "complete": true
+    },
+    {
+      "name": "case-035",
+      "fragments": [
+        "t",
+        "hen!",
+        "\nwell?",
+        "\ns",
+        "o,\n[clear",
+        " throa",
+        "t]",
+        "\nth",
+        "en?\nt",
+        "h",
+        "e\nthe",
+        "n\nthen,\nt",
+        "hen!\nca",
+        "fé",
+        ",\n[chuc",
+        "kle]",
+        "\na.\n[",
+        "clea",
+        "r",
+        " throat]",
+        "\nnaï",
+        "ve",
+        "!\nwell",
+        ".",
+        "\nwe,\na,\ny",
+        "es"
+      ],
+      "clauses": [
+        {
+          "index": 0,
+          "text": "then! well? so, [clear throat] then? the then then,",
+          "words": 7,
+          "final": false
+        },
+        {
+          "index": 1,
+          "text": "then! café, [chuckle] a. [clear throat] naïve! well. we,",
+          "words": 6,
+          "final": false
+        },
+        {
+          "index": 2,
+          "text": "a, yes",
+          "words": 2,
+          "final": true
+        }
+      ],
+      "complete": true
+    },
+    {
+      "name": "case-036",
+      "fragments": [
+        "think? then, and we! well! [sigh] [laugh] the we? ok so? ok a sat? naïve so! think the about naïve a [sigh] on, [chuckle] mat cat? we, it. yes,"
+      ],
+      "clauses": [
+        {
+          "index": 0,
+          "text": "think? then, and we! well! [sigh] [laugh] the we?",
+          "words": 7,
+          "final": false
+        },
+        {
+          "index": 1,
+          "text": "ok so? ok a sat? naïve so!",
+          "words": 7,
+          "final": false
+        },
+        {
+          "index": 2,
+          "text": "think the about naïve a [sigh] on,",
+          "words": 6,
+          "final": false
+        },
+        {
+          "index": 3,
+          "text": "[chuckle] mat cat? we, it. yes,",
+          "words": 5,
+          "final": true
+        }
+      ],
+      "complete": true
+    },
+    {
+      "name": "case-037",
+      "fragments": [],
+      "clauses": [],
+      "complete": true
+    },
+    {
+      "name": "case-038",
+      "fragments": [
+        "[",
+        "c",
+        "lear thro",
+        "a",
+        "t] sat [",
+        "s",
+        "igh",
+        "]",
+        " c",
+        "afé ",
+        "it! a o",
+        "k, ok, i",
+        "t, abou",
+        "t. a",
+        " mat. ok,",
+        " a, the,",
+        " ok [lau",
+        "gh] ok ma",
+        "t!"
+      ],
+      "clauses": [
+        {
+          "index": 0,
+          "text": "[clear throat] sat [sigh] café it! a ok, ok,",
+          "words": 6,
+          "final": false
+        },
+        {
+          "index": 1,
+          "text": "it, about. a mat. ok, a,",
+          "words": 6,
+          "final": false
+        },
+        {
+          "index": 2,
+          "text": "the, ok [laugh] ok mat!",
+          "words": 4,
+          "final": true
+        }
+      ],
+      "complete": true
+    },
+    {
+      "name": "case-039",
+      "fragments": [
+        "we  the.  café.  later  sat,  yes.  the  think?  well  and,  on.  about?  café  about  then!  think!  the!  ok.  about,  so"
+      ],
+      "clauses": [
+        {
+          "index": 0,
+          "text": "we the. café. later sat, yes.",
+          "words": 6,
+          "final": false
+        },
+        {
+          "index": 1,
+          "text": "the think? well and, on. about?",
+          "words": 6,
+          "final": false
+        },
+        {
+          "index": 2,
+          "text": "café about then! think! the! ok.",
+          "words": 6,
+          "final": false
+        },
+        {
+          "index": 3,
+          "text": "about, so",
+          "words": 2,
+          "final": true
+        }
+      ],
+      "complete": true
+    },
+    {
+      "name": "case-040",
+      "fragments": [
+        "ok! [cle",
+        "ar t",
+        "hro",
+        "at",
+        "] a. ",
+        "[clear ",
+        "throat] ",
+        "a? and",
+        "?",
+        " sat [",
+        "chuck",
+        "le] ",
+        "and mat",
+        ".",
+        " mat ",
+        "and well ",
+        "then.",
+        " we ok",
+        " so!",
+        " a. y",
+        "e",
+        "s? na",
+        "ïve",
+        " yes! ",
+        "a",
+        ".",
+        " ",
+        "the",
+        ". ",
+        "ca",
+        "t? it on",
+        " mat, 4",
+        "2! 42!",
+        " cat. ",
+        "th",
+        "e, th",
+        "e, the we",
+        ". yes a",
+        "."
+      ],
+      "clauses": [
+        {
+          "index": 0,
+          "text": "ok! [clear throat] a. [clear throat] a? and? sat [chuckle] and mat.",
+          "words": 7,
+          "final": false
+        },
+        {
+          "index": 1,
+          "text": "mat and well then. we ok so!",
+          "words": 7,
+          "final": false
+        },
+        {
+          "index": 2,
+          "text": "a. yes? naïve yes! a. the.",
+          "words": 6,
+          "final": false
+        },
+        {
+          "index": 3,
+          "text": "cat? it on mat, 42! 42!",
+          "words": 6,
+          "final": false
+        },
+        {
+          "index": 4,
+          "text": "cat. the, the, the",
+          "words": 4,
+          "final": true
+        }
+      ],
+      "complete": true
+    },
+    {
+      "name": "case-041",
+      "fragments": [
+        "naïve",
+        ",\nwe!\nso\n",
+        "w",
+        "ell!\nthi",
+        "nk,\nmat",
+        "\n",
+        "a\nabou",
+        "t,\n",
+        "it\nwe",
+        "ll",
+        "\n",
+        "on!",
+        "\non\nsat!\n",
+        "then",
+        "\n[chuckle",
+        "]",
+        "\n",
+        "mat\n",
+        "the!\n",
+        "n",
+        "aïve?\nye",
+        "s!\nso\non",
+        "\nso.\na\nna",
+        "ïve",
+        "\nlat",
+        "er"
+      ],
+      "clauses": [
+        {
+          "index": 0,
+          "text": "naïve, we! so well! think, mat a about,",
+          "words": 8,
+          "final": false
+        },
+        {
+          "index": 1,
+          "text": "it well on! on sat! then [chuckle] mat the!",
+          "words": 8,
+          "final": false
+        },
+        {
+          "index": 2,
+          "text": "naïve? yes! so on so. a naïve later",
+          "words": 8,
+          "final": true
+        }
+      ],
+      "complete": true
+    },
+    {
+      "name": "case-042",
+      "fragments": [
+        "cat!\nso?\nand?\nso\nit\nthink?\n[laugh]\nso\nthen.\nnaïve.\nand?\nthen!\nit\nsat\nyes.\n42\nsat!\na!\nthe,\nabout\nnaïve!\n[laugh]\nok\nok.\nthe\nnaïve\n[chuckle]\nsat\nyes\n[sigh]\nwell\nok\nthen.\nmat"
+      ],
+      "clauses": [
+        {
+          "index": 0,
+          "text": "cat! so? and? so it think?",
+          "words": 6,
+          "final": false
+        },
+        {
+          "index": 1,
+          "text": "[laugh] so then. naïve. and? then! it sat yes.",
+          "words": 8,
+          "final": false
+        },
+        {
+          "index": 2,
+          "text": "42 sat! a! the, about naïve!",
+          "words": 6,
+          "final": false
+        },
+        {
+          "index": 3,
+          "text": "[laugh] ok ok. the naïve [chuckle] sat yes [sigh] well ok then.",
+          "words": 9,
+          "final": false
+        },
+        {
+          "index": 4,
+          "text": "mat",
+          "words": 1,
+          "final": true
+        }
+      ],
+      "complete": true
+    },
+    {
+      "name": "case-043",
+      "fragments": [
+        "café",
+        " cat",
+        ", well",
+        " café i",
+        "t? late",
+        "r! café,",
+        " ",
+        "sat",
+        " about",
+        " it naï",
+        "v",
+        "e? l",
+        "a",
+        "ter",
+        ", an",
+        "d. a",
+        " it? ",
+        "we we? ",
+        "[clear",
+        " throat] ",
+        "a ",
+        "yes we! w",
+        "e. cat ",
+        "a cat ",
+        "on a. ",
+        "a",
+        ",",
+        " yes ",
+        "café. w",
+        "ell",
+        ", an",
+        "d a ",
+        "we? ",
+        "42,"
+      ],
+      "clauses": [
+        {
+          "index": 0,
+          "text": "café cat, well café it? later!",
+          "words": 6,
+          "final": false
+        },
+        {
+          "index": 1,
+          "text": "café, sat about it naïve? later,",
+          "words": 6,
+          "final": false
+        },
+        {
+          "index": 2,
+          "text": "and. a it? we we? [clear throat] a yes we!",
+          "words": 8,
+          "final": false
+        },
+        {
+          "index": 3,
+          "text": "we. cat a cat on a.",
+          "words": 6,
+          "final": false
+        },
+        {
+          "index": 4,
+          "text": "a, yes café. well,",
+          "words": 4,
+          "final": true
+        }
+      ],
+      "complete": true
+    },
+    {
+      "name": "case-044",
+      "fragments": [
+        "then!",
+        " \t o",
+        "n \t i",
+        "t",
+        ". \t then",
+        " \t",
+        " on! \t 4",
+        "2",
+        ", \t ",
+        "wel",
+        "l. ",
+        "\t on?",
+        " ",
+        "\t ",
+        "42 ",
+        "\t the \t",
+        " lat",
+        "er \t ",
+        "42, ",
+        "\t the \t [",
+        "laugh] \t ",
+        "it \t na",
+        "ï",
+        "ve! \t a",
+        " \t 42 \t",
+        " think.",
+        " \t later",
+        ", \t we.",
+        " ",
+        "\t on. \t",
+        " sat",
+        " \t the? \t",
+        " mat",
+        "!"
+      ],
+      "clauses": [
+        {
+          "index": 0,
+          "text": "then! on it. then on! 42,",
+          "words": 6,
+          "final": false
+        },
+        {
+          "index": 1,
+          "text": "well. on? 42 the later 42,",
+          "words": 6,
+          "final": false
+        },
+        {
+          "index": 2,
+          "text": "the [laugh] it naïve! a 42 think.",
+          "words": 6,
+          "final": false
+        },
+        {
+          "index": 3,
+          "text": "later, we. on. sat the? mat!",
+          "words": 6,
+          "final": true
+        }
+      ],
+      "complete": true
+    },
+    {
+      "name": "case-045",
+      "fragments": [
+        "we  a  think  we,  so.  then  the  the  [clear throat]  naïve.  we.  yes.  42?  sat,  a?  mat  sat  we,  ok!  café!  about?  and!  sat?  think?  it?  on  so?  about  we.  so.  sat,  a?  yes  cat.  and!  later,  sat"
+      ],
+      "clauses": [
+        {
+          "index": 0,
+          "text": "we a think we, so. then the the [clear throat] naïve.",
+          "words": 9,
+          "final": false
+        },
+        {
+          "index": 1,
+          "text": "we. yes. 42? sat, a? mat sat we,",
+          "words": 8,
+          "final": false
+        },
+        {
+          "index": 2,
+          "text": "ok! café! about? and! sat? think?",
+          "words": 6,
+          "final": false
+        },
+        {
+          "index": 3,
+          "text": "it? on so? about we. so.",
+          "words": 6,
+          "final": false
+        },
+        {
+          "index": 4,
+          "text": "sat,",
+          "words": 1,
+          "final": true
+        }
+      ],
+      "complete": true
+    },
+    {
+      "name": "case-046",
+      "fragments": [
+        "42,",
+        " 42"
+      ],
+      "clauses": [
+        {
+          "index": 0,
+          "text": "42, 42",
+          "words": 2,
+          "final": true
+        }
+      ],
+      "complete": true
+    },
+    {
+      "name": "case-047",
+      "fragments": [
+        "the ",
+        " then? ",
+        " then,",
+        "  [chu",
+        "ck",
+        "le]  thin",
+        "k?  [laug",
+        "h]  well?",
+        "  naïve",
+        " ",
+        " [laugh]",
+        "  wel",
+        "l",
+        "!  café, ",
+        " well",
+        "  then",
+        "  42?  [",
+        "sigh",
+        "]  ok? ",
+        " café  ",
+        "[sig",
+        "h]  i",
+        "t?  ",
+        "l",
+        "ater?  y",
+        "es.  ",
+        "we?  [c",
+        "lear th",
+        "roat]  a",
+        "nd?  so! ",
+        " later  s",
+        "at?  o",
+        "k  café",
+        "  ok  s",
+        "o  s",
+        "o? ",
+        " about ",
+        " ca",
+        "fé  we",
+        "l",
+        "l?",
+        "  ",
+        "abou",
+        "t.  s",
+        "o ",
+        " wel",
+        "l ",
+        " 42  ",
+        "it  it  ",
+        "and  ",
+        "ab",
+        "out,"
+      ],
+      "clauses": [
+        {
+          "index": 0,
+          "text": "the then? then, [chuckle] think? [laugh] well? naïve [laugh] well!",
+          "words": 7,
+          "final": false
+        },
+        {
+          "index": 1,
+          "text": "café, well then 42? [sigh] ok? café [sigh] it?",
+          "words": 7,
+          "final": false
+        },
+        {
+          "index": 2,
+          "text": "later? yes. we? [clear throat] and? so! later sat?",
+          "words": 7,
+          "final": false
+        },
+        {
+          "index": 3,
+          "text": "ok café ok so so? about café well?",
+          "words": 8,
+          "final": false
+        },
+        {
+          "index": 4,
+          "text": "about.",
+          "words": 1,
+          "final": true
+        }
+      ],
+      "complete": true
+    },
+    {
+      "name": "case-048",
+      "fragments": [
+        "yes, \t mat? \t we, \t about! \t the. \t the \t then? \t sat \t [clear throat] \t naïve! \t think \t a"
+      ],
+      "clauses": [
+        {
+          "index": 0,
+          "text": "yes, mat? we, about! the. the then?",
+          "words": 7,
+          "final": false
+        },
+        {
+          "index": 1,
+          "text": "sat [clear throat] naïve! think a",
+          "words": 4,
+          "final": true
+        }
+      ],
+      "complete": true
+    },
+    {
+      "name": "case-049",
+      "fragments": [
+        "s",
+        "o? 42. s",
+        "at, a ok",
+        " w",
+        "ell café",
+        ", later",
+        "? later,",
+        " it? la",
+        "ter, ",
+        "l",
+        "ater? n",
+        "aïve. ok",
+        ". mat",
+        ". ",
+        "abo",
+        "ut so 42",
+        ". ",
+        "well th",
+        "in",
+        "k? c",
+        "at th",
+        "e",
+        " it a",
+        " ",
+        "a",
+        "bout. wel",
+        "l",
+        " we! th",
+        "en. and"
+      ],
+      "clauses": [
+        {
+          "index": 0,
+          "text": "so? 42. sat, a ok well café,",
+          "words": 7,
+          "final": false
+        },
+        {
+          "index": 1,
+          "text": "later? later, it? later, later? naïve.",
+          "words": 6,
+          "final": false
+        },
+        {
+          "index": 2,
+          "text": "ok. mat. about so 42. well think?",
+          "words": 7,
+          "final": false
+        },
+        {
+          "index": 3,
+          "text": "cat the it a about. well we!",
+          "words": 7,
+          "final": false
+        },
+        {
+          "index": 4,
+          "text": "then. and",
+          "words": 2,
+          "final": true
+        }
+      ],
+      "complete": true
+    },
+    {
+      "name": "case-050",
+      "fragments": [
+        "caf",
+        "é  ",
+        "it!  ",
+        "we",
+        "  then.  ",
+        "cat  a!",
+        "  mat  t",
+        "hin",
+        "k. ",
+        " and  ",
+        "it.  we, ",
+        " a  well?",
+        "  so.  ",
+        "yes.  a",
+        "bout",
+        ".  m",
+        "at",
+        "!  the. ",
+        " about  ",
+        "s",
+        "at ",
+        " ",
+        "ye",
+        "s  s",
+        "o ",
+        " abou",
+        "t?"
+      ],
+      "clauses": [
+        {
+          "index": 0,
+          "text": "café it! we then. cat a!",
+          "words": 6,
+          "final": false
+        },
+        {
+          "index": 1,
+          "text": "mat think. and it. we, a well?",
+          "words": 7,
+          "final": false
+        },
+        {
+          "index": 2,
+          "text": "so. yes. about. mat! the. about sat yes so about?",
+          "words": 10,
+          "final": true
+        }
+      ],
+      "complete": true
+    },
+    {
+      "name": "case-051",
+      "fragments": [
+        "sat?  about  and.  then  the  42?  about.  ok  well,"
+      ],
+      "clauses": [
+        {
+          "index": 0,
+          "text": "sat? about and. then the 42?",
+          "words": 6,
+          "final": false
+        },
+        {
+          "index": 1,
+          "text": "about. ok well,",
+          "words": 3,
+          "final": true
+        }
+      ],
+      "complete": true
+    },
+    {
+      "name": "case-052",
+      "fragments": [
+        "naïve? na",
+        "ïve"
+      ],
+      "clauses": [
+        {
+          "index": 0,
+          "text": "naïve? naïve",
+          "words": 2,
+          "final": true
+        }
+      ],
+      "complete": true
+    },
+    {
+      "name": "case-053",
+      "fragments": [
+        "[laugh]",
+        " la",
+        "ter? cat",
+        "? a the ",
+        "so ab",
+        "o",
+        "ut ma",
+        "t mat c",
+        "at t",
+        "he",
+        "n? [c",
+        "l",
+        "ea",
+        "r throat",
+        "]",
+        " about"
+      ],
+      "clauses": [
+        {
+          "index": 0,
+          "text": "[laugh] later? cat? a the so about mat mat cat then?",
+          "words": 10,
+          "final": false
+        },
+        {
+          "index": 1,
+          "text": "[clear throat] about",
+          "words": 1,
+          "final": true
+        }
+      ],
+      "complete": true
+    },
+    {
+      "name": "case-054",
+      "fragments": [
+        "it \t so \t naïve \t mat,"
+      ],
+      "clauses": [
+        {
+          "index": 0,
+          "text": "it so naïve mat,",
+          "words": 4,
+          "final": true
+        }
+      ],
+      "complete": true
+    },
+    {
+      "name": "case-055",
+      "fragments": [
+        "the?  ",
+        "a",
+        "nd",
+        " ",
+        " later,",
+        " ",
+        " so",
+        "?",
+        "  ",
+        "well  ",
+        "later,  4",
+        "2  cat ",
+        " then?  s",
+        "at.  a",
+        "b",
+        "out",
+        " ",
+        " later.",
+        " ",
+        " on  naï",
+        "ve! ",
+        " cat,",
+        "  café? ",
+        " a?",
+        "  42  42?",
+        " ",
+        " 42?",
+        "  the, ",
+        " ",
+        "a",
+        "nd.  we, ",
+        " naïve  w",
+        "ell?  we",
+        "l",
+        "l",
+        ", ",
+        " a  ",
+        "[sigh]",
+        "  on",
+        "  42  o",
+        "n  [c",
+        "huckle]",
+        "  s",
+        "o!",
+        " ",
+        " an",
+        "d  [c",
+        "huckle]",
+        "  s",
+        "o.  mat",
+        "  ",
+        "sat!",
+        "  ",
+        "42  ",
+        "mat.  ",
+        "well  t",
+        "hi",
+        "nk.  [",
+        "c",
+        "l",
+        "ear th",
+        "roat]  t",
+        "hen! ",
+        " well?"
+      ],
+      "clauses": [
+        {
+          "index": 0,
+          "text": "the? and later, so? well later,",
+          "words": 6,
+          "final": false
+        },
+        {
+          "index": 1,
+          "text": "42 cat then? sat. about later.",
+          "words": 6,
+          "final": false
+        },
+        {
+          "index": 2,
+          "text": "on naïve! cat, café? a? 42 42?",
+          "words": 7,
+          "final": false
+        },
+        {
+          "index": 3,
+          "text": "42? the, and. we, naïve well?",
+          "words": 6,
+          "final": false
+        },
+        {
+          "index": 4,
+          "text": "well, a [sigh] on 42 on",
+          "words": 5,
+          "final": true
+        }
+      ],
+      "complete": true
+    },
+    {
+      "name": "case-056",
+      "fragments": [
+        "ok! ",
+        "naïve? 4",
+        "2 ",
+        "ab",
+        "ou",
+        "t we",
+        "?",
+        " ",
+        "ok? l",
+        "at",
+        "er we",
+        "ll? ",
+        "well?"
+      ],
+      "clauses": [
+        {
+          "index": 0,
+          "text": "ok! naïve? 42 about we? ok?",
+          "words": 6,
+          "final": false
+        },
+        {
+          "index": 1,
+          "text": "later well? well?",
+          "words": 3,
+          "final": true
+        }
+      ],
+      "complete": true
+    },
+    {
+      "name": "case-057",
+      "fragments": [
+        "then! \t we! \t [laugh] \t yes, \t then. \t sat? \t the \t it! \t so. \t about. \t 42, \t think \t café. \t 42 \t so."
+      ],
+      "clauses": [
+        {
+          "index": 0,
+          "text": "then! we! [laugh] yes, then. sat? the it!",
+          "words": 7,
+          "final": false
+        },
+        {
+          "index": 1,
+          "text": "so. about. 42, think café. 42 so.",
+          "words": 7,
+          "final": true
+        }
+      ],
+      "complete": true
+    },
+    {
+      "name": "case-058",
+      "fragments": [
+        "ok",
+        "!"
+      ],
+      "clauses": [
+        {
+          "index": 0,
+          "text": "ok!",
+          "words": 1,
+          "final": true
+        }
+      ],
+      "complete": true
+    },
+    {
+      "name": "case-059",
+      "fragments": [
+        "then t",
+        "he ",
+        "a, ",
+        "naïve! ",
+        "caf",
+        "é",
+        "! s",
+        "o",
+        ". [ch",
+        "uckle] ",
+        "wel",
+        "l then ",
+        "yes?",
+        " c",
+        "at",
+        " naïve y",
+        "es. w",
+        "ell so on",
+        "? and",
+        " ab",
+        "out we? s",
+        "at? abou",
+        "t! 42, ok",
+        "! w",
+        "e we. m",
+        "at!",
+        " mat. i",
+        "t? th",
+        "ink",
+        "! ",
+        "a!",
+        " yes, [cl",
+        "ear",
+        " thro",
+        "at] wel",
+        "l sat",
+        " caf",
+        "é c",
+        "at? naï",
+        "ve"
+      ],
+      "clauses": [
+        {
+          "index": 0,
+          "text": "then the a, naïve! café! so.",
+          "words": 6,
+          "final": false
+        },
+        {
+          "index": 1,
+          "text": "[chuckle] well then yes? cat naïve yes.",
+          "words": 6,
+          "final": false
+        },
+        {
+          "index": 2,
+          "text": "well so on? and about we?",
+          "words": 6,
+          "final": false
+        },
+        {
+          "index": 3,
+          "text": "sat? about! 42, ok! we we.",
+          "words": 6,
+          "final": false
+        },
+        {
+          "index": 4,
+          "text": "mat! mat. it? think! a! yes,",
+          "words": 6,
+          "final": true
+        }
+      ],
+      "complete": true
+    },
+    {
+      "name": "case-060",
+      "fragments": [
+        "so\ncat.\nwell.\nlater?\nsat\nso,\nso\nwe\nok,\nok\nyes!\n[clear throat]\nmat\nwell\nthen\nit\n42!\nmat\n42\nwe\nyes\nwe\nabout\nthen\nthe"
+      ],
+      "clauses": [
+        {
+          "index": 0,
+          "text": "so cat. well. later? sat so,",
+          "words": 6,
+          "final": false
+        },
+        {
+          "index": 1,
+          "text": "so we ok, ok yes! [clear throat] mat well then it 42!",
+          "words": 10,
+          "final": false
+        },
+        {
+          "index": 2,
+          "text": "mat 42 we yes we about then the",
+          "words": 8,
+          "final": true
+        }
+      ],
+      "complete": true
+    },
+    {
+      "name": "case-061",
+      "fragments": [
+        "on?"
+      ],
+      "clauses": [
+        {
+          "index": 0,
+          "text": "on?",
+          "words": 1,
+          "final": true
+        }
+      ],
+      "complete": true
+    },
+    {
+      "name": "case-062",
+      "fragments": [
+        "l",
+        "ater",
+        " cat ",
+        "on",
+        ". ",
+        "c",
+        "afé ab",
+        "out? ",
+        "[",
+        "chuckl",
+        "e] ",
+        "c",
+        "at, on w",
+        "ell, ",
+        "an",
+        "d. and",
+        ", cat on",
+        ", y",
+        "es well",
+        ", and, th",
+        "en ",
+        "it ma",
+        "t",
+        " [ch",
+        "uckle] ",
+        "think? a",
+        "bout na",
+        "ïve? café",
+        "?",
+        " a",
+        ". s",
+        "o the, t",
+        "hen well ",
+        "we! so! m",
+        "at",
+        " [chuc",
+        "kle",
+        "] ye",
+        "s",
+        " [laugh]",
+        " ",
+        "the",
+        "? we naï",
+        "ve. l",
+        "ater?"
+      ],
+      "clauses": [
+        {
+          "index": 0,
+          "text": "later cat on. café about? [chuckle] cat,",
+          "words": 6,
+          "final": false
+        },
+        {
+          "index": 1,
+          "text": "on well, and. and, cat on,",
+          "words": 6,
+          "final": false
+        },
+        {
+          "index": 2,
+          "text": "yes well, and, then it mat [chuckle] think?",
+          "words": 7,
+          "final": false
+        },
+        {
+          "index": 3,
+          "text": "about naïve? café? a. so the,",
+          "words": 6,
+          "final": false
+        },
+        {
+          "index": 4,
+          "text": "then well we! so! mat",
+          "words": 5,
+          "final": true
+        }
+      ],
+      "complete": true
+    },
+    {
+      "name": "case-063",
+      "fragments": [
+        "sat naïve it. the about. the. then! well. yes? well? well. cat. later, a, 42 think? naïve sat it? café think and! on? we 42? 42? a cat then? sat. naïve"
+      ],
+      "clauses": [
+        {
+          "index": 0,
+          "text": "sat naïve it. the about. the.",
+          "words": 6,
+          "final": false
+        },
+        {
+          "index": 1,
+          "text": "then! well. yes? well? well. cat.",
+          "words": 6,
+          "final": false
+        },
+        {
+          "index": 2,
+          "text": "later, a, 42 think? naïve sat it?",
+          "words": 7,
+          "final": false
+        },
+        {
+          "index": 3,
+          "text": "café think and! on? we 42?",
+          "words": 6,
+          "final": false
+        },
+        {
+          "index": 4,
+          "text": "42? a cat then? sat.",
+          "words": 5,
+          "final": true
+        }
+      ],
+      "complete": true
+    },
+    {
+      "name": "case-064",
+      "fragments": [
+        "and ca",
+        "t? and. ",
+        "ok well",
+        ", mat! c",
+        "at! th",
+        "e. ",
+        "we, café",
+        ". s",
+        "o!",
+        " well, w",
+        "ell i",
+        "t. a",
+        "nd [c",
+        "huck",
+        "le]",
+        " mat. sat",
+        " cat. t",
+        "hen [c",
+        "huc",
+        "kl",
+        "e] [",
+        "laugh",
+        "] later s",
+        "o, [sigh",
+        "] ok m",
+        "at.",
+        " a? mat s",
+        "o! the,",
+        " m",
+        "at ",
+        "café! ",
+        "4",
+        "2,",
+        " mat well",
+        " a",
+        ". so",
+        " ok so ",
+        "later! ",
+        "a",
+        "bout ab",
+        "out? [",
+        "la",
+        "ugh",
+        "]"
+      ],
+      "clauses": [
+        {
+          "index": 0,
+          "text": "and cat? and. ok well, mat!",
+          "words": 6,
+          "final": false
+        },
+        {
+          "index": 1,
+          "text": "cat! the. we, café. so! well,",
+          "words": 6,
+          "final": false
+        },
+        {
+          "index": 2,
+          "text": "well it. and [chuckle] mat. sat cat.",
+          "words": 6,
+          "final": false
+        },
+        {
+          "index": 3,
+          "text": "then [chuckle] [laugh] later so, [sigh] ok mat. a?",
+          "words": 6,
+          "final": false
+        },
+        {
+          "index": 4,
+          "text": "mat so! the, mat café! 42,",
+          "words": 6,
+          "final": true
+        }
+      ],
+      "complete": true
+    },
+    {
+      "name": "case-065",
+      "fragments": [
+        "a \t sat \t",
+        " well \t t",
+        "h",
+        "ink? ",
+        "\t th",
+        "ink? \t",
+        " it ",
+        "\t lat",
+        "e",
+        "r \t ",
+        "café \t ca",
+        "fé \t ",
+        "on \t we",
+        "ll \t",
+        " a! \t o",
+        "k \t",
+        " and? \t o",
+        "n",
+        "! \t lat",
+        "er ",
+        "\t naïve ",
+        "\t",
+        " the ",
+        "\t ",
+        "[ch",
+        "uc",
+        "kle",
+        "]",
+        " \t then.",
+        " ",
+        "\t yes. \t",
+        " we",
+        "! \t ca",
+        "fé \t",
+        " a",
+        "nd ",
+        "\t well! \t",
+        " naï",
+        "ve",
+        " \t caf",
+        "é \t",
+        " we \t ",
+        "later",
+        " \t so!",
+        " \t ok \t c",
+        "at. \t the",
+        "n! ",
+        "\t thin",
+        "k, \t and",
+        " \t abo",
+        "ut. \t c",
+        "at? \t c",
+        "a",
+        "t? \t th",
+        "en \t [chu",
+        "ckle] \t m",
+        "at",
+        ", \t ",
+        "a \t yes",
+        "?",
+        " ",
+        "\t",
+        " café",
+        " ",
+        "\t and."
+      ],
+      "clauses": [
+        {
+          "index": 0,
+          "text": "a sat well think? think? it later café café on well a!",
+          "words": 12,
+          "final": false
+        },
+        {
+          "index": 1,
+          "text": "ok and? on! later naïve the [chuckle] then.",
+          "words": 7,
+          "final": false
+        },
+        {
+          "index": 2,
+          "text": "yes. we! café and well! naïve café we later so!",
+          "words": 10,
+          "final": false
+        },
+        {
+          "index": 3,
+          "text": "ok",
+          "words": 1,
+          "final": true
+        }
+      ],
+      "complete": true
+    },
+    {
+      "name": "case-066",
+      "fragments": [
+        "a?\ncafé\ncat,\nok\nwe!"
+      ],
+      "clauses": [
+        {
+          "index": 0,
+          "text": "a? café cat, ok we!",
+          "words": 5,
+          "final": true
+        }
+      ],
+      "complete": true
+    },
+    {
+      "name": "case-067",
+      "fragments": [
+        "sa",
+        "t?"
+      ],
+      "clauses": [
+        {
+          "index": 0,
+          "text": "sat?",
+          "words": 1,
+          "final": true
+        }
+      ],
+      "complete": true
+    },
+    {
+      "name": "case-068",
+      "fragments": [
+        "yes!\ns",
+        "a",
+        "t\nwell.\nw",
+        "el",
+        "l.\nlater",
+        ",\nca",
+        "t\n",
+        "thi",
+        "nk,",
+        "\nth",
+        "i",
+        "nk?\na",
+        "nd,",
+        "\nlat",
+        "er",
+        "\nthink\nt",
+        "he.\n",
+        "the\nyes\n",
+        "[s",
+        "ig",
+        "h]\n",
+        "café\nwe!\n",
+        "we,\nand",
+        "\nnaïv",
+        "e",
+        "\n",
+        "thi",
+        "nk.\nsa",
+        "t?\nok!\nth",
+        "e\nn",
+        "aïve",
+        "\n[lau",
+        "gh]\nw",
+        "e!\na\n4",
+        "2,"
+      ],
+      "clauses": [
+        {
+          "index": 0,
+          "text": "yes! sat well. well. later, cat think,",
+          "words": 7,
+          "final": false
+        },
+        {
+          "index": 1,
+          "text": "think? and, later think the. the yes [sigh] café we!",
+          "words": 9,
+          "final": false
+        },
+        {
+          "index": 2,
+          "text": "we, and naïve think. sat? ok!",
+          "words": 6,
+          "final": false
+        },
+        {
+          "index": 3,
+          "text": "the naïve [laugh] we! a 42,",
+          "words": 5,
+          "final": true
+        }
+      ],
+      "complete": true
+    }
+  ]
+}

@@ -1,0 +1,13 @@
+{
+  "v": 1,
+  "type": "turn_envelope",
+  "seq": 1,
+  "ts_ms": 1700000000000,
+  "payload": {
+    "turn_id": "t1",
+    "envelope_json": "{}",
+    "visual_injection_flag": false,
+    "error_code": "LLM_FAILED",
+    "fallback_spoken": false
+  }
+}

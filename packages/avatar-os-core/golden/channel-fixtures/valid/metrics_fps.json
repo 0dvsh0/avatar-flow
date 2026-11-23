@@ -1,0 +1,12 @@
+{
+  "v": 1,
+  "type": "metrics",
+  "seq": 1,
+  "ts_ms": 1700000000000,
+  "payload": {
+    "kind": "fps_change",
+    "from": 25,
+    "to": 20,
+    "mean_chunk_ms": 195.5
+  }
+}

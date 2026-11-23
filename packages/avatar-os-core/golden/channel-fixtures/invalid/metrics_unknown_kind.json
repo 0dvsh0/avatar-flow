@@ -1,0 +1,10 @@
+{
+  "v": 1,
+  "type": "metrics",
+  "seq": 1,
+  "ts_ms": 1700000000000,
+  "payload": {
+    "kind": "mystery",
+    "turn_id": "t1"
+  }
+}

@@ -1,0 +1,26 @@
+{
+  "v": 1,
+  "type": "turn_request",
+  "seq": 1,
+  "ts_ms": 1700000000000,
+  "payload": {
+    "turn_id": "t1",
+    "state_id": "intro",
+    "persona_id": "p1",
+    "rubric_summary": {
+      "r1": "unverified"
+    },
+    "memory_summary": {},
+    "context": {},
+    "allowed_emotions": [
+      "neutral",
+      "warm"
+    ],
+    "default_emotion": "neutral",
+    "allowed_workspace": [
+      "SHOW_CARD"
+    ],
+    "fallback_line": "Let me think.",
+    "proactive": false
+  }
+}

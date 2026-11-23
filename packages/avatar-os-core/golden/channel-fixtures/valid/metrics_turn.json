@@ -1,0 +1,19 @@
+{
+  "v": 1,
+  "type": "metrics",
+  "seq": 1,
+  "ts_ms": 1700000000000,
+  "payload": {
+    "turn_id": "t1",
+    "outcome": "completed",
+    "stages": {
+      "end_of_turn": 0,
+      "asr_final": 120,
+      "turn_request": 130,
+      "first_token": 400,
+      "first_clause": 600,
+      "first_tts_sample": 800,
+      "first_video_frame": null
+    }
+  }
+}

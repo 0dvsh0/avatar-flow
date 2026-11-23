@@ -1,0 +1,18 @@
+{
+  "v": 1,
+  "type": "workspace_command",
+  "seq": 1,
+  "ts_ms": 1700000000000,
+  "payload": {
+    "type": "HIGHLIGHT_BBOX",
+    "command_id": "c1",
+    "doc_id": "d",
+    "page": 0,
+    "bbox": [
+      0.5,
+      0.1,
+      0.2,
+      0.9
+    ]
+  }
+}

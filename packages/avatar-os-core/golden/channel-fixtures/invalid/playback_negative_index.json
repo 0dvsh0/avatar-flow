@@ -1,0 +1,11 @@
+{
+  "v": 1,
+  "type": "playback_event",
+  "seq": 1,
+  "ts_ms": 1700000000000,
+  "payload": {
+    "kind": "interrupted",
+    "turn_id": "t1",
+    "last_clause_index": -1
+  }
+}

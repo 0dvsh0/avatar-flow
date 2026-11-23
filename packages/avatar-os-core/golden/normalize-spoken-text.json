@@ -1,0 +1,386 @@
+{
+  "description": "normalizeSpokenText(input) must equal expected",
+  "seed": 1592594996,
+  "cases": [
+    {
+      "input": "",
+      "expected": ""
+    },
+    {
+      "input": "plain text",
+      "expected": "plain text"
+    },
+    {
+      "input": "  keep   spacing  ",
+      "expected": "  keep   spacing  "
+    },
+    {
+      "input": "hello [pause] world",
+      "expected": "hello world"
+    },
+    {
+      "input": "[sigh] hello [sigh] world",
+      "expected": "[sigh] hello world"
+    },
+    {
+      "input": "[sigh][laugh] two tags",
+      "expected": "[sigh] two tags"
+    },
+    {
+      "input": "a [laugh] b [chuckle] c [sigh]",
+      "expected": "a [laugh] b c"
+    },
+    {
+      "input": "nested [a[b]c] tag",
+      "expected": "nested tag"
+    },
+    {
+      "input": "[[sigh]]x",
+      "expected": "[[sigh]]x"
+    },
+    {
+      "input": "[[x]sigh]",
+      "expected": "[sigh]"
+    },
+    {
+      "input": "[clear throat]  ok   then [whatever]",
+      "expected": "[clear throat] ok then"
+    },
+    {
+      "input": "[xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx] gone",
+      "expected": "gone"
+    },
+    {
+      "input": "[xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx] stays",
+      "expected": "[xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx] stays"
+    },
+    {
+      "input": "[] empty brackets stay",
+      "expected": "[] empty brackets stay"
+    },
+    {
+      "input": "tab\tand\nnewline [x] collapse",
+      "expected": "tab and newline collapse"
+    },
+    {
+      "input": "]] é hi ]hi [[ [note][chuckle] [clear throat]",
+      "expected": "]] é hi ]hi [[ [chuckle]"
+    },
+    {
+      "input": "[x]word [x][[ [[ ",
+      "expected": "word [[ [["
+    },
+    {
+      "input": "[sigh] [ [laugh] ",
+      "expected": "[sigh] ["
+    },
+    {
+      "input": "[[   ] hi word   [[ [sigh] [note]] [laugh]",
+      "expected": "[ hi word [[ [sigh] ]"
+    },
+    {
+      "input": "hi \n [note] hi ] ]] ",
+      "expected": "hi hi ] ]]"
+    },
+    {
+      "input": "hi  [laugh] [chuckle]    ",
+      "expected": "hi [laugh]"
+    },
+    {
+      "input": "   [note]  [x]    [clear throat]] ",
+      "expected": "[clear throat]]"
+    },
+    {
+      "input": "[laugh] é",
+      "expected": "[laugh] é"
+    },
+    {
+      "input": "[sigh] word   word ] ][clear throat]     é [[ ",
+      "expected": "[sigh] word word ] ] é [["
+    },
+    {
+      "input": "é [laugh] ",
+      "expected": "é [laugh] "
+    },
+    {
+      "input": "[sigh] [clear throat] [ é ] \n \n \n",
+      "expected": "[sigh]"
+    },
+    {
+      "input": "] ] é \nword [clear throat] ]  [clear throat] [x][laugh]   ",
+      "expected": "] ] é word [clear throat] ]"
+    },
+    {
+      "input": "word [chuckle] \n [ [laugh]  \n ",
+      "expected": "word [chuckle] ["
+    },
+    {
+      "input": "",
+      "expected": ""
+    },
+    {
+      "input": "[laugh] [note][clear throat] [clear throat] [note] [[ [clear throat] ",
+      "expected": "[laugh] [["
+    },
+    {
+      "input": "[clear throat][laugh] [sigh] \n [chuckle]   [chuckle] [chuckle] word",
+      "expected": "[clear throat] word"
+    },
+    {
+      "input": "\n ]][sigh][[clear throat][clear throat] [ [chuckle] ",
+      "expected": "]][sigh][ ["
+    },
+    {
+      "input": "é [note] [note][sigh]]]   ",
+      "expected": "é [sigh]]]"
+    },
+    {
+      "input": "[[laugh]é [sigh][sigh]   [sigh] [ ",
+      "expected": "[[laugh]é ["
+    },
+    {
+      "input": "]]\n[chuckle] [sigh] ",
+      "expected": "]] [chuckle]"
+    },
+    {
+      "input": "[x]word [clear throat] é[note]",
+      "expected": "word [clear throat] é"
+    },
+    {
+      "input": "[laugh]] ",
+      "expected": "[laugh]] "
+    },
+    {
+      "input": "[laugh]  [x] \n",
+      "expected": "[laugh]"
+    },
+    {
+      "input": "  é\n [ [[   [chuckle][clear throat] [ [clear throat] ",
+      "expected": "é [ [[ [chuckle] ["
+    },
+    {
+      "input": "[x][x]hi[[hi [[ ]][chuckle][note]é",
+      "expected": "hi[[hi [][chuckle]é"
+    },
+    {
+      "input": "[clear throat]    [sigh] [[[laugh] é hi word [clear throat]",
+      "expected": "[clear throat] [[ é hi word"
+    },
+    {
+      "input": "]] ",
+      "expected": "]] "
+    },
+    {
+      "input": "[note]]] word [[ [clear throat] [laugh] ]] [note]",
+      "expected": "]] word [[ [clear throat] ]]"
+    },
+    {
+      "input": "]]   ] [laugh]  hi [[[[ [laugh][ [clear throat]",
+      "expected": "]] ] [laugh] hi [[[[ ["
+    },
+    {
+      "input": "[ [[[chuckle] ] [laugh] ",
+      "expected": "[ [[[chuckle] ]"
+    },
+    {
+      "input": "",
+      "expected": ""
+    },
+    {
+      "input": "[laugh] [sigh] \n [[  ]]",
+      "expected": "[laugh] []"
+    },
+    {
+      "input": "\n [ [note] ]] ",
+      "expected": "]"
+    },
+    {
+      "input": "é]][sigh] word ",
+      "expected": "é]][sigh] word "
+    },
+    {
+      "input": "[[[[ [chuckle] hi [x] [clear throat] \n",
+      "expected": "[[[[ [chuckle] hi"
+    },
+    {
+      "input": "hi [laugh] [clear throat] [laugh]word ",
+      "expected": "hi [laugh] word"
+    },
+    {
+      "input": "  hi [chuckle] [laugh] [chuckle] [chuckle] [chuckle][clear throat] [sigh] [clear throat] [[",
+      "expected": "hi [chuckle] [["
+    },
+    {
+      "input": "[chuckle]hi\n ]] ",
+      "expected": "[chuckle]hi\n ]] "
+    },
+    {
+      "input": "[sigh][note]word [hi[ ",
+      "expected": "[sigh]word [hi["
+    },
+    {
+      "input": "\n [chuckle] [note] [sigh]]][][ [clear throat] ",
+      "expected": "[chuckle] ]][]["
+    },
+    {
+      "input": "[x]",
+      "expected": ""
+    },
+    {
+      "input": "[note]",
+      "expected": ""
+    },
+    {
+      "input": "[laugh] [sigh] ]] ][[ \n   ",
+      "expected": "[laugh] ]] ][["
+    },
+    {
+      "input": "[chuckle] [x][[   ]] [[ é\nword word [sigh] word",
+      "expected": "[chuckle] [] [[ é word word word"
+    },
+    {
+      "input": "[note] [laugh]  [clear throat] [chuckle] [ [[ ]]",
+      "expected": "[laugh] [ []"
+    },
+    {
+      "input": "[chuckle]]][x] word [",
+      "expected": "[chuckle]]] word ["
+    },
+    {
+      "input": "[note]][[[x] [chuckle][laugh] [ [clear throat] [clear throat] [[ ",
+      "expected": "][[ [chuckle] [ [["
+    },
+    {
+      "input": "hi ",
+      "expected": "hi "
+    },
+    {
+      "input": "    [[[chuckle] [[ ",
+      "expected": "    [[[chuckle] [[ "
+    },
+    {
+      "input": "[laugh] ]] [chuckle][[\n",
+      "expected": "[laugh] ]] [["
+    },
+    {
+      "input": "hi [ hi[x] [chuckle]  [clear throat] [chuckle]   ",
+      "expected": "hi [ hi [chuckle]"
+    },
+    {
+      "input": "[clear throat] [laugh] ]] ",
+      "expected": "[clear throat] ]]"
+    },
+    {
+      "input": "]]    ",
+      "expected": "]]    "
+    },
+    {
+      "input": "word [ [x]   ",
+      "expected": "word ["
+    },
+    {
+      "input": "  \n[clear throat] ]\n [note]   [ [x]",
+      "expected": "[clear throat] ] ["
+    },
+    {
+      "input": "[[     [[ ]] [[clear throat] [[sigh]]] [ ",
+      "expected": "[[ [] [[clear throat] []] ["
+    },
+    {
+      "input": "\n[   hi [clear throat]  [sigh] word ",
+      "expected": "[ hi [clear throat] word"
+    },
+    {
+      "input": "[[ [note]]] [laugh] é [x]",
+      "expected": "[] [laugh] é"
+    },
+    {
+      "input": "      word[[ [[[",
+      "expected": "      word[[ [[["
+    },
+    {
+      "input": "hi [sigh] ]]hi [sigh][sigh][clear throat] word[x] [chuckle]hi",
+      "expected": "hi [sigh] ]]hi word hi"
+    },
+    {
+      "input": "[laugh][]] [note]hi hi[note] [chuckle] \n[laugh] ",
+      "expected": "[laugh][]] hi hi"
+    },
+    {
+      "input": "\n word  [[ \n ",
+      "expected": "\n word  [[ \n "
+    },
+    {
+      "input": "  ",
+      "expected": "  "
+    },
+    {
+      "input": "",
+      "expected": ""
+    },
+    {
+      "input": "  [clear throat] [note] [[ [[]] word ",
+      "expected": "[clear throat] [[ [[]] word"
+    },
+    {
+      "input": "hié [note][chuckle]\n [[hi[sigh] [chuckle]   ",
+      "expected": "hié [chuckle] [[hi"
+    },
+    {
+      "input": "  [[clear throat] ]] word   [laugh] ",
+      "expected": "[[clear throat] ]] word"
+    },
+    {
+      "input": "[note] é ",
+      "expected": "é"
+    },
+    {
+      "input": "]    word [x] [ ]] é [laugh] ]",
+      "expected": "] word ] é [laugh] ]"
+    },
+    {
+      "input": "[clear throat] \n",
+      "expected": "[clear throat] \n"
+    },
+    {
+      "input": "[clear throat] [[ [x] [x]word [sigh] word ",
+      "expected": "[clear throat] [[ word word"
+    },
+    {
+      "input": "[sigh] [sigh] \n   word ",
+      "expected": "[sigh] word"
+    },
+    {
+      "input": "]]hi é   [laugh] word é [[ ",
+      "expected": "]]hi é   [laugh] word é [[ "
+    },
+    {
+      "input": "[laugh][note] é[clear throat]   \n ]]    [[ ",
+      "expected": "[laugh] é ]] [["
+    },
+    {
+      "input": "\n]    \n [ ",
+      "expected": "\n]    \n [ "
+    },
+    {
+      "input": "[chuckle] ",
+      "expected": "[chuckle] "
+    },
+    {
+      "input": "[note] [note] word ",
+      "expected": "word"
+    },
+    {
+      "input": "é [chuckle] [x] ]]hi    [note] [laugh]   [chuckle]",
+      "expected": "é [chuckle] ]]hi"
+    },
+    {
+      "input": "  ",
+      "expected": "  "
+    },
+    {
+      "input": "]     [clear throat]",
+      "expected": "]     [clear throat]"
+    }
+  ]
+}

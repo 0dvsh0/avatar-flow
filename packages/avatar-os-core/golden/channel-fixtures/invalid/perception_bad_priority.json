@@ -1,0 +1,12 @@
+{
+  "v": 1,
+  "type": "perception_event",
+  "seq": 1,
+  "ts_ms": 1700000000000,
+  "payload": {
+    "kind": "WORLD_EVENT",
+    "ts": 1,
+    "source": "s",
+    "priority": "urgent"
+  }
+}

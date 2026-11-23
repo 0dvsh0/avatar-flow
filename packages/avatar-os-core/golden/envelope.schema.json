@@ -1,0 +1,282 @@
+{
+  "$schema": "http://json-schema.org/draft-07/schema#",
+  "title": "TurnEnvelope",
+  "type": "object",
+  "properties": {
+    "spoken_text": {
+      "type": "string",
+      "maxLength": 300
+    },
+    "target_emotion": {
+      "enum": [
+        "neutral",
+        "warm",
+        "curious",
+        "skeptical",
+        "stern",
+        "possessed",
+        "impressed"
+      ]
+    },
+    "intensity": {
+      "type": "number",
+      "minimum": 0,
+      "maximum": 1
+    },
+    "rubric_updates": {
+      "type": "object",
+      "minProperties": 1,
+      "maxProperties": 32,
+      "propertyNames": {
+        "minLength": 1,
+        "maxLength": 64
+      },
+      "additionalProperties": {
+        "enum": [
+          "unverified",
+          "partial",
+          "verified"
+        ]
+      }
+    },
+    "workspace_action": {
+      "oneOf": [
+        {
+          "type": "object",
+          "properties": {
+            "type": {
+              "const": "MUTATE_CODE"
+            },
+            "command_id": {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 64
+            },
+            "file_id": {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 128
+            },
+            "edits": {
+              "type": "array",
+              "minItems": 1,
+              "maxItems": 100,
+              "items": {
+                "type": "object",
+                "properties": {
+                  "start_line": {
+                    "type": "integer",
+                    "minimum": 1
+                  },
+                  "start_column": {
+                    "type": "integer",
+                    "minimum": 1
+                  },
+                  "end_line": {
+                    "type": "integer",
+                    "minimum": 1
+                  },
+                  "end_column": {
+                    "type": "integer",
+                    "minimum": 1
+                  },
+                  "text": {
+                    "type": "string",
+                    "maxLength": 10000
+                  }
+                },
+                "required": [
+                  "start_line",
+                  "start_column",
+                  "end_line",
+                  "end_column",
+                  "text"
+                ],
+                "additionalProperties": false
+              }
+            },
+            "sync_clause_index": {
+              "type": "integer",
+              "minimum": 0
+            }
+          },
+          "required": [
+            "type",
+            "command_id",
+            "file_id",
+            "edits"
+          ],
+          "additionalProperties": false
+        },
+        {
+          "type": "object",
+          "properties": {
+            "type": {
+              "const": "HIGHLIGHT_BBOX"
+            },
+            "command_id": {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 64
+            },
+            "doc_id": {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 128
+            },
+            "page": {
+              "type": "integer",
+              "minimum": 0
+            },
+            "bbox": {
+              "type": "array",
+              "items": {
+                "type": "number",
+                "minimum": 0,
+                "maximum": 1
+              },
+              "minItems": 4,
+              "maxItems": 4
+            },
+            "sync_clause_index": {
+              "type": "integer",
+              "minimum": 0
+            }
+          },
+          "required": [
+            "type",
+            "command_id",
+            "doc_id",
+            "page",
+            "bbox"
+          ],
+          "additionalProperties": false
+        },
+        {
+          "type": "object",
+          "properties": {
+            "type": {
+              "const": "SHOW_CARD"
+            },
+            "command_id": {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 64
+            },
+            "card_id": {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 64
+            },
+            "title": {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 80
+            },
+            "body": {
+              "type": "string",
+              "maxLength": 500
+            },
+            "sync_clause_index": {
+              "type": "integer",
+              "minimum": 0
+            }
+          },
+          "required": [
+            "type",
+            "command_id",
+            "card_id",
+            "title",
+            "body"
+          ],
+          "additionalProperties": false
+        },
+        {
+          "type": "object",
+          "properties": {
+            "type": {
+              "const": "SET_MOOD"
+            },
+            "command_id": {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 64
+            },
+            "emotion": {
+              "enum": [
+                "neutral",
+                "warm",
+                "curious",
+                "skeptical",
+                "stern",
+                "possessed",
+                "impressed"
+              ]
+            },
+            "intensity": {
+              "type": "number",
+              "minimum": 0,
+              "maximum": 1
+            },
+            "sync_clause_index": {
+              "type": "integer",
+              "minimum": 0
+            }
+          },
+          "required": [
+            "type",
+            "command_id",
+            "emotion",
+            "intensity"
+          ],
+          "additionalProperties": false
+        },
+        {
+          "type": "object",
+          "properties": {
+            "type": {
+              "const": "TICK_TIMER"
+            },
+            "command_id": {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 64
+            },
+            "timer_id": {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 64
+            },
+            "total_ms": {
+              "type": "integer",
+              "minimum": 1,
+              "maximum": 86400000
+            },
+            "remaining_ms": {
+              "type": "integer",
+              "minimum": 0
+            },
+            "sync_clause_index": {
+              "type": "integer",
+              "minimum": 0
+            }
+          },
+          "required": [
+            "type",
+            "command_id",
+            "timer_id",
+            "total_ms",
+            "remaining_ms"
+          ],
+          "additionalProperties": false
+        }
+      ]
+    }
+  },
+  "required": [
+    "spoken_text",
+    "target_emotion",
+    "intensity"
+  ],
+  "additionalProperties": false
+}

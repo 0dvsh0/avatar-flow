@@ -1,0 +1,13 @@
+{
+  "v": 1,
+  "type": "workspace_command",
+  "seq": 1,
+  "ts_ms": 1700000000000,
+  "payload": {
+    "type": "SHOW_CARD",
+    "command_id": "c1",
+    "card_id": "k1",
+    "title": "Title",
+    "body": "Body"
+  }
+}

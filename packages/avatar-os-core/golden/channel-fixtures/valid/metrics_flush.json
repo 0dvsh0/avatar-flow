@@ -1,0 +1,11 @@
+{
+  "v": 1,
+  "type": "metrics",
+  "seq": 1,
+  "ts_ms": 1700000000000,
+  "payload": {
+    "kind": "barge_in_flush",
+    "turn_id": "t1",
+    "flush_ms": 42
+  }
+}

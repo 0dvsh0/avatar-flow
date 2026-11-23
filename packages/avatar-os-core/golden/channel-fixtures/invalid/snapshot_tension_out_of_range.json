@@ -1,0 +1,14 @@
+{
+  "v": 1,
+  "type": "fsm_snapshot",
+  "seq": 1,
+  "ts_ms": 1700000000000,
+  "payload": {
+    "state_id": "s",
+    "rubric": {},
+    "tension": 1.5,
+    "mode": "reactive",
+    "outstanding_turn_id": null,
+    "rejected": []
+  }
+}

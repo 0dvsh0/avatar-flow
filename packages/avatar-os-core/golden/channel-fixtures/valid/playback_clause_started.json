@@ -1,0 +1,12 @@
+{
+  "v": 1,
+  "type": "playback_event",
+  "seq": 1,
+  "ts_ms": 1700000000000,
+  "payload": {
+    "kind": "clause_started",
+    "turn_id": "t1",
+    "clause_index": 0,
+    "text": "Hello there my friend today"
+  }
+}

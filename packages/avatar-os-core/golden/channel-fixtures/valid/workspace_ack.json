@@ -1,0 +1,12 @@
+{
+  "v": 1,
+  "type": "workspace_ack",
+  "seq": 1,
+  "ts_ms": 1700000000000,
+  "payload": {
+    "command_id": "c1",
+    "status": "rejected",
+    "code": "INVALID",
+    "path": "bbox[2]"
+  }
+}

@@ -1,0 +1,10 @@
+{
+  "v": 1,
+  "type": "error",
+  "seq": 1,
+  "ts_ms": 1700000000000,
+  "payload": {
+    "code": "X"
+  },
+  "extra": true
+}
