@@ -1,0 +1,74 @@
+{
+  "id": "core-demo",
+  "version": 1,
+  "initial": "intro",
+  "defaultMode": "reactive",
+  "states": [
+    {
+      "id": "intro",
+      "kind": "normal",
+      "assessable": [],
+      "allowedWorkspace": ["SHOW_CARD", "SET_MOOD"],
+      "allowedEmotions": ["neutral", "warm", "curious"],
+      "defaultEmotion": "warm",
+      "fallbackLine": "Hello, I am the demo avatar. Say something to begin."
+    },
+    {
+      "id": "explain",
+      "kind": "normal",
+      "assessable": ["concept-explained"],
+      "allowedWorkspace": ["SHOW_CARD", "HIGHLIGHT_BBOX", "MUTATE_CODE", "SET_MOOD"],
+      "allowedEmotions": ["neutral", "warm", "curious", "skeptical", "possessed", "impressed"],
+      "defaultEmotion": "curious",
+      "fallbackLine": "Tell me in your own words what this demo shows."
+    },
+    {
+      "id": "pass",
+      "kind": "pass",
+      "assessable": [],
+      "allowedWorkspace": ["SHOW_CARD", "SET_MOOD"],
+      "allowedEmotions": ["neutral", "warm", "impressed"],
+      "defaultEmotion": "impressed",
+      "fallbackLine": "Well done. The demo is complete."
+    },
+    {
+      "id": "fail",
+      "kind": "fail",
+      "assessable": [],
+      "allowedWorkspace": ["SHOW_CARD", "SET_MOOD"],
+      "allowedEmotions": ["neutral", "stern"],
+      "defaultEmotion": "stern",
+      "fallbackLine": "That is enough for now. Let us stop here."
+    }
+  ],
+  "transitions": [
+    {
+      "id": "intro-to-explain",
+      "from": "intro",
+      "to": "explain",
+      "guard": { "op": "gte", "left": { "ref": "turnCount" }, "right": { "lit": 1 } }
+    },
+    {
+      "id": "explain-to-pass",
+      "from": "explain",
+      "to": "pass",
+      "guard": { "op": "rubric", "node": "concept-explained", "status": "verified" }
+    },
+    {
+      "id": "explain-to-fail",
+      "from": "explain",
+      "to": "fail",
+      "guard": { "op": "gte", "left": { "ref": "tension" }, "right": { "lit": 0.95 } },
+      "priority": -1
+    }
+  ],
+  "rubric": [
+    {
+      "id": "concept-explained",
+      "required": true,
+      "policy": "llm_assessed",
+      "prerequisites": []
+    }
+  ],
+  "tension": { "initial": 0, "decayPerSec": 0.01, "rules": [] }
+}

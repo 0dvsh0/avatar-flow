@@ -1,0 +1,4 @@
+#!/bin/sh
+# Provisioning_Script entry point. See provision-models.ts for options.
+# Run from WSL2 or any shell with Node >= 20 and `pnpm install` done.
+exec "$(dirname "$0")/node_modules/.bin/tsx" "$(dirname "$0")/provision-models.ts" "$@"

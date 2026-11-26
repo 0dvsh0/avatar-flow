@@ -1,0 +1,18 @@
+{
+  "name": "@avatar-flow/scripts",
+  "version": "0.1.0",
+  "private": true,
+  "license": "MIT",
+  "type": "module",
+  "scripts": {
+    "compliance-check": "tsx compliance-check.ts",
+    "provision-models": "tsx provision-models.ts",
+    "test": "vitest run"
+  },
+  "devDependencies": {
+    "@types/node": "^20.16.0",
+    "tsx": "^4.19.0",
+    "typescript": "^5.6.0",
+    "vitest": "^2.1.0"
+  }
+}
