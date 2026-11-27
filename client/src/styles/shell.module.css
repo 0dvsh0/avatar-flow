@@ -1,0 +1,176 @@
+.layout {
+  display: grid;
+  grid-template-columns: minmax(0, 2fr) minmax(280px, 1fr);
+  grid-template-rows: auto auto 1fr;
+  grid-template-areas:
+    "header header"
+    "stage workspace"
+    "stage hud";
+  gap: 12px;
+  min-height: 100vh;
+  padding: 12px;
+  box-sizing: border-box;
+}
+
+.header {
+  grid-area: header;
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  flex-wrap: wrap;
+}
+
+.stage {
+  grid-area: stage;
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  min-width: 0;
+}
+
+.workspace {
+  grid-area: workspace;
+  align-self: start;
+  min-width: 0;
+  overflow: auto;
+}
+
+.hudSlot {
+  grid-area: hud;
+  align-self: start;
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+  min-width: 0;
+}
+
+@media (max-width: 800px) {
+  .layout {
+    grid-template-columns: minmax(0, 1fr);
+    grid-template-areas:
+      "header"
+      "stage"
+      "workspace"
+      "hud";
+  }
+}
+
+.videoFrame {
+  position: relative;
+  width: 100%;
+  background: #000;
+  border-radius: 8px;
+  overflow: hidden;
+}
+
+.video {
+  display: block;
+  width: 100%;
+  max-height: 55vh;
+  object-fit: contain;
+  background: #000;
+}
+
+.captions {
+  margin: 0;
+  min-height: 1.5em;
+  padding: 6px 10px;
+  text-align: center;
+  font-size: 1.1rem;
+  border-radius: 6px;
+  background: rgba(0, 0, 0, 0.6);
+  color: #fff;
+}
+
+.controls {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  flex-wrap: wrap;
+}
+
+.primary {
+  font-weight: 600;
+}
+
+.toggle {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+}
+
+.badge {
+  display: inline-block;
+  padding: 2px 10px;
+  border-radius: 999px;
+  font-size: 0.85rem;
+  font-weight: 600;
+  color: #fff;
+  background: #666;
+}
+
+.badge_connecting,
+.badge_reconnecting {
+  background: #b7791f;
+}
+
+.badge_connected {
+  background: #2f855a;
+}
+
+.badge_failed {
+  background: #c53030;
+}
+
+.setup {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  max-width: 420px;
+}
+
+.setup label {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  font-size: 0.9rem;
+}
+
+.hint {
+  font-size: 0.8rem;
+  color: #2f855a;
+}
+
+.errors {
+  margin: 0;
+  padding: 8px 12px 8px 28px;
+  border-radius: 6px;
+  background: #fff5f5;
+  color: #9b2c2c;
+}
+
+.hud {
+  margin: 0;
+  display: grid;
+  grid-template-columns: auto auto;
+  gap: 2px 12px;
+  padding: 8px;
+  border-radius: 6px;
+  background: #1a202c;
+  color: #e2e8f0;
+  font-family: ui-monospace, monospace;
+  font-size: 0.8rem;
+}
+
+.hud dt {
+  color: #a0aec0;
+}
+
+.hud dd {
+  margin: 0;
+  text-align: right;
+}
+
+.hudRow {
+  display: contents;
+}
