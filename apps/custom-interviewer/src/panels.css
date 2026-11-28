@@ -1,0 +1,16 @@
+/* Panel chrome for the Skinwalker_App. CSS only; no WebGL (Req 1.8, 1.9, 19.4). */
+.sw-panel {
+  position: relative;
+}
+.sw-visually-hidden {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  margin: -1px;
+  padding: 0;
+  overflow: hidden;
+  clip: rect(0, 0, 0, 0);
+  white-space: nowrap;
+  border: 0;
+}
+/* Panel visuals stay clean and unfiltered in every mode. */
