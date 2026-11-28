@@ -1,0 +1,19 @@
+﻿Job Title: Machine Learning Engineer
+
+About the Role
+We are hiring for the position of Machine Learning Engineer. Take models from notebooks to reliable production services.
+
+Responsibilities
+- Design, build and maintain features together with the team.
+- Review code, write tests and improve documentation.
+- Investigate production issues and fix root causes.
+- Collaborate with product, design and other engineers.
+
+Requirements
+- 4+ years in ML engineering; model serving and monitoring; feature stores; CI/CD for ML pipelines.
+- Hands-on experience with: Python, PyTorch, ONNX, Docker, Kubernetes, Kubeflow, FastAPI, Ray.
+- Good communication and a habit of testing your own work.
+
+Qualifications
+- Bachelor's degree in computer science or equivalent experience.
+- Nice to have: open source contributions and mentoring experience.

@@ -1,0 +1,19 @@
+﻿Job Title: Software Development Engineer in Test
+
+About the Role
+We are hiring for the position of Software Development Engineer in Test. Build test frameworks and tooling that developers trust.
+
+Responsibilities
+- Design, build and maintain features together with the team.
+- Review code, write tests and improve documentation.
+- Investigate production issues and fix root causes.
+- Collaborate with product, design and other engineers.
+
+Requirements
+- 4+ years as SDET; framework design; contract testing; integrating tests into CI pipelines.
+- Hands-on experience with: Java, JUnit, TestNG, REST Assured, Docker, GitLab CI, Allure.
+- Good communication and a habit of testing your own work.
+
+Qualifications
+- Bachelor's degree in computer science or equivalent experience.
+- Nice to have: open source contributions and mentoring experience.

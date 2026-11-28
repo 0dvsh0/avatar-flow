@@ -1,0 +1,19 @@
+﻿Job Title: Angular Application Developer
+
+About the Role
+We are hiring for the position of Angular Application Developer. Deliver enterprise banking front ends used by thousands of staff.
+
+Responsibilities
+- Design, build and maintain features together with the team.
+- Review code, write tests and improve documentation.
+- Investigate production issues and fix root causes.
+- Collaborate with product, design and other engineers.
+
+Requirements
+- 4+ years with Angular; deep RxJS knowledge; experience with lazy loading, change detection and unit testing.
+- Hands-on experience with: Angular, RxJS, NgRx, TypeScript, SCSS, Karma, Cypress.
+- Good communication and a habit of testing your own work.
+
+Qualifications
+- Bachelor's degree in computer science or equivalent experience.
+- Nice to have: open source contributions and mentoring experience.

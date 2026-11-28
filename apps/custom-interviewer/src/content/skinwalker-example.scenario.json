@@ -1,0 +1,515 @@
+{
+  "id": "skinwalker-interview",
+  "version": 1,
+  "initial": "INTRO",
+  "defaultMode": "proactive",
+  "states": [
+    {
+      "id": "INTRO",
+      "kind": "normal",
+      "assessable": [],
+      "allowedWorkspace": [
+        "SHOW_CARD",
+        "TICK_TIMER"
+      ],
+      "allowedEmotions": [
+        "neutral",
+        "warm",
+        "curious"
+      ],
+      "defaultEmotion": "warm",
+      "fallbackLine": "Welcome. Please introduce yourself and tell me about your recent work.",
+      "timeLimitSec": 180,
+      "timeoutTransition": "INTRO-timeout"
+    },
+    {
+      "id": "CORE_PROBE",
+      "kind": "normal",
+      "assessable": [
+        "react",
+        "analytics",
+        "css"
+      ],
+      "allowedWorkspace": [
+        "SHOW_CARD",
+        "TICK_TIMER"
+      ],
+      "allowedEmotions": [
+        "neutral",
+        "curious",
+        "skeptical",
+        "stern",
+        "possessed"
+      ],
+      "defaultEmotion": "curious",
+      "fallbackLine": "Let us continue. Walk me through how you would approach this problem.",
+      "timeLimitSec": 540,
+      "timeoutTransition": "CORE_PROBE-timeout"
+    },
+    {
+      "id": "LIVE_CODING_SABOTAGE",
+      "kind": "normal",
+      "assessable": [
+        "code-fix"
+      ],
+      "allowedWorkspace": [
+        "MUTATE_CODE",
+        "SHOW_CARD",
+        "TICK_TIMER"
+      ],
+      "allowedEmotions": [
+        "neutral",
+        "curious",
+        "skeptical",
+        "stern",
+        "possessed"
+      ],
+      "defaultEmotion": "skeptical",
+      "fallbackLine": "Look at the code in the editor. Find what is wrong and fix it.",
+      "timeLimitSec": 540,
+      "timeoutTransition": "LIVE_CODING_SABOTAGE-timeout"
+    },
+    {
+      "id": "SYSTEM_DEEP_DIVE",
+      "kind": "normal",
+      "assessable": [
+        "e2e-testing",
+        "graphql",
+        "rest-api"
+      ],
+      "allowedWorkspace": [
+        "SHOW_CARD",
+        "TICK_TIMER"
+      ],
+      "allowedEmotions": [
+        "neutral",
+        "curious",
+        "skeptical",
+        "stern",
+        "possessed"
+      ],
+      "defaultEmotion": "curious",
+      "fallbackLine": "Now a design question. Explain how you would structure this system and why.",
+      "timeLimitSec": 540,
+      "timeoutTransition": "SYSTEM_DEEP_DIVE-timeout"
+    },
+    {
+      "id": "VERDICT",
+      "kind": "normal",
+      "assessable": [],
+      "allowedWorkspace": [
+        "SHOW_CARD",
+        "TICK_TIMER"
+      ],
+      "allowedEmotions": [
+        "neutral",
+        "stern",
+        "impressed",
+        "possessed"
+      ],
+      "defaultEmotion": "neutral",
+      "fallbackLine": "Thank you. I am reviewing everything you showed me and will give my verdict.",
+      "timeoutTransition": "VERDICT-timeout"
+    },
+    {
+      "id": "PASSED",
+      "kind": "pass",
+      "assessable": [],
+      "allowedWorkspace": [
+        "SHOW_CARD",
+        "TICK_TIMER"
+      ],
+      "allowedEmotions": [
+        "neutral",
+        "warm",
+        "impressed"
+      ],
+      "defaultEmotion": "impressed",
+      "fallbackLine": "You demonstrated the skills this role needs. Well done."
+    },
+    {
+      "id": "FAILED",
+      "kind": "fail",
+      "assessable": [],
+      "allowedWorkspace": [
+        "SHOW_CARD",
+        "TICK_TIMER"
+      ],
+      "allowedEmotions": [
+        "neutral",
+        "stern",
+        "possessed"
+      ],
+      "defaultEmotion": "stern",
+      "fallbackLine": "You did not demonstrate every required skill this time. Review the scorecard and try again."
+    }
+  ],
+  "transitions": [
+    {
+      "id": "INTRO-to-CORE_PROBE",
+      "from": "INTRO",
+      "to": "CORE_PROBE",
+      "guard": {
+        "op": "gte",
+        "left": {
+          "ref": "turnCount"
+        },
+        "right": {
+          "lit": 1
+        }
+      }
+    },
+    {
+      "id": "CORE_PROBE-to-LIVE_CODING_SABOTAGE",
+      "from": "CORE_PROBE",
+      "to": "LIVE_CODING_SABOTAGE",
+      "guard": {
+        "op": "and",
+        "args": [
+          {
+            "op": "rubric",
+            "node": "react",
+            "status": "verified"
+          },
+          {
+            "op": "rubric",
+            "node": "analytics",
+            "status": "verified"
+          },
+          {
+            "op": "rubric",
+            "node": "css",
+            "status": "verified"
+          }
+        ]
+      }
+    },
+    {
+      "id": "LIVE_CODING_SABOTAGE-to-SYSTEM_DEEP_DIVE",
+      "from": "LIVE_CODING_SABOTAGE",
+      "to": "SYSTEM_DEEP_DIVE",
+      "guard": {
+        "op": "rubric",
+        "node": "code-fix",
+        "status": "verified"
+      }
+    },
+    {
+      "id": "SYSTEM_DEEP_DIVE-to-VERDICT",
+      "from": "SYSTEM_DEEP_DIVE",
+      "to": "VERDICT",
+      "guard": {
+        "op": "and",
+        "args": [
+          {
+            "op": "rubric",
+            "node": "e2e-testing",
+            "status": "verified"
+          },
+          {
+            "op": "rubric",
+            "node": "graphql",
+            "status": "verified"
+          },
+          {
+            "op": "rubric",
+            "node": "rest-api",
+            "status": "verified"
+          }
+        ]
+      }
+    },
+    {
+      "id": "VERDICT-to-PASSED",
+      "from": "VERDICT",
+      "to": "PASSED",
+      "guard": {
+        "op": "and",
+        "args": [
+          {
+            "op": "rubric",
+            "node": "react",
+            "status": "verified"
+          },
+          {
+            "op": "rubric",
+            "node": "analytics",
+            "status": "verified"
+          },
+          {
+            "op": "rubric",
+            "node": "code-fix",
+            "status": "verified"
+          }
+        ]
+      }
+    },
+    {
+      "id": "VERDICT-to-FAILED",
+      "from": "VERDICT",
+      "to": "FAILED",
+      "guard": {
+        "op": "not",
+        "arg": {
+          "op": "and",
+          "args": [
+            {
+              "op": "rubric",
+              "node": "react",
+              "status": "verified"
+            },
+            {
+              "op": "rubric",
+              "node": "analytics",
+              "status": "verified"
+            },
+            {
+              "op": "rubric",
+              "node": "code-fix",
+              "status": "verified"
+            }
+          ]
+        }
+      }
+    },
+    {
+      "id": "INTRO-timeout",
+      "from": "INTRO",
+      "to": "CORE_PROBE",
+      "guard": {
+        "op": "gte",
+        "left": {
+          "ref": "elapsedInStateMs"
+        },
+        "right": {
+          "lit": 180000
+        }
+      },
+      "priority": -1
+    },
+    {
+      "id": "CORE_PROBE-timeout",
+      "from": "CORE_PROBE",
+      "to": "LIVE_CODING_SABOTAGE",
+      "guard": {
+        "op": "gte",
+        "left": {
+          "ref": "elapsedInStateMs"
+        },
+        "right": {
+          "lit": 540000
+        }
+      },
+      "priority": -1
+    },
+    {
+      "id": "LIVE_CODING_SABOTAGE-timeout",
+      "from": "LIVE_CODING_SABOTAGE",
+      "to": "SYSTEM_DEEP_DIVE",
+      "guard": {
+        "op": "gte",
+        "left": {
+          "ref": "elapsedInStateMs"
+        },
+        "right": {
+          "lit": 540000
+        }
+      },
+      "priority": -1
+    },
+    {
+      "id": "SYSTEM_DEEP_DIVE-timeout",
+      "from": "SYSTEM_DEEP_DIVE",
+      "to": "VERDICT",
+      "guard": {
+        "op": "gte",
+        "left": {
+          "ref": "elapsedInStateMs"
+        },
+        "right": {
+          "lit": 540000
+        }
+      },
+      "priority": -1
+    },
+    {
+      "id": "VERDICT-timeout",
+      "from": "VERDICT",
+      "to": "FAILED",
+      "guard": {
+        "op": "not",
+        "arg": {
+          "op": "and",
+          "args": [
+            {
+              "op": "rubric",
+              "node": "react",
+              "status": "verified"
+            },
+            {
+              "op": "rubric",
+              "node": "analytics",
+              "status": "verified"
+            },
+            {
+              "op": "rubric",
+              "node": "code-fix",
+              "status": "verified"
+            }
+          ]
+        }
+      },
+      "priority": -1
+    }
+  ],
+  "rubric": [
+    {
+      "id": "react",
+      "required": true,
+      "policy": "llm_assessed",
+      "prerequisites": [],
+      "minEvidenceTurns": 2
+    },
+    {
+      "id": "analytics",
+      "required": true,
+      "policy": "llm_assessed",
+      "prerequisites": [],
+      "minEvidenceTurns": 2
+    },
+    {
+      "id": "css",
+      "required": false,
+      "policy": "llm_assessed",
+      "prerequisites": [],
+      "minEvidenceTurns": 2
+    },
+    {
+      "id": "e2e-testing",
+      "required": false,
+      "policy": "llm_assessed",
+      "prerequisites": [],
+      "minEvidenceTurns": 2
+    },
+    {
+      "id": "graphql",
+      "required": false,
+      "policy": "llm_assessed",
+      "prerequisites": [],
+      "minEvidenceTurns": 2
+    },
+    {
+      "id": "rest-api",
+      "required": false,
+      "policy": "llm_assessed",
+      "prerequisites": [],
+      "minEvidenceTurns": 2
+    },
+    {
+      "id": "code-fix",
+      "required": true,
+      "policy": "evidence_required",
+      "prerequisites": [],
+      "evidence": {
+        "subtype": "code_tests_result",
+        "where": {
+          "op": "eq",
+          "left": {
+            "ref": "context",
+            "path": "WORLD_EVENT.all_passed"
+          },
+          "right": {
+            "lit": true
+          }
+        }
+      }
+    }
+  ],
+  "tension": {
+    "initial": 0.2,
+    "decayPerSec": 0.01,
+    "rules": [
+      {
+        "id": "tension-hesitation",
+        "match": {
+          "op": "eq",
+          "left": {
+            "ref": "context",
+            "path": "WORLD_EVENT.kind"
+          },
+          "right": {
+            "lit": "candidate_hesitation"
+          }
+        },
+        "delta": 0.225
+      },
+      {
+        "id": "tension-gaze-away",
+        "match": {
+          "op": "eq",
+          "left": {
+            "ref": "context",
+            "path": "WORLD_EVENT.kind"
+          },
+          "right": {
+            "lit": "candidate_gaze_away"
+          }
+        },
+        "delta": 0.15
+      },
+      {
+        "id": "tension-ramble",
+        "match": {
+          "op": "eq",
+          "left": {
+            "ref": "context",
+            "path": "WORLD_EVENT.kind"
+          },
+          "right": {
+            "lit": "candidate_ramble"
+          }
+        },
+        "delta": 0.15
+      },
+      {
+        "id": "tension-verified",
+        "match": {
+          "op": "or",
+          "args": [
+            {
+              "op": "rubric",
+              "node": "react",
+              "status": "verified"
+            },
+            {
+              "op": "rubric",
+              "node": "analytics",
+              "status": "verified"
+            },
+            {
+              "op": "rubric",
+              "node": "css",
+              "status": "verified"
+            },
+            {
+              "op": "rubric",
+              "node": "e2e-testing",
+              "status": "verified"
+            },
+            {
+              "op": "rubric",
+              "node": "graphql",
+              "status": "verified"
+            },
+            {
+              "op": "rubric",
+              "node": "rest-api",
+              "status": "verified"
+            }
+          ]
+        },
+        "delta": -0.225
+      }
+    ]
+  }
+}

@@ -1,0 +1,19 @@
+﻿Job Title: Go Services Engineer
+
+About the Role
+We are hiring for the position of Go Services Engineer. Write high-throughput services for real-time messaging.
+
+Responsibilities
+- Design, build and maintain features together with the team.
+- Review code, write tests and improve documentation.
+- Investigate production issues and fix root causes.
+- Collaborate with product, design and other engineers.
+
+Requirements
+- 3+ years of Go; concurrency with goroutines and channels; gRPC API design; profiling and performance tuning.
+- Hands-on experience with: Go, gRPC, Protocol Buffers, etcd, PostgreSQL, Kubernetes, Prometheus.
+- Good communication and a habit of testing your own work.
+
+Qualifications
+- Bachelor's degree in computer science or equivalent experience.
+- Nice to have: open source contributions and mentoring experience.
