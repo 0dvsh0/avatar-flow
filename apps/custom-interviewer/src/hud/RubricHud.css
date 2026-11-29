@@ -1,0 +1,54 @@
+/* Rubric_HUD. Normal flow only: no fixed/absolute/sticky positioning, so it never covers the avatar
+   <video>, the Connection_State display or the workspace controls (Req 12.6). No canvas or GPU effects. */
+.rh-root {
+  display: block;
+  position: static;
+  box-sizing: border-box;
+  max-width: 100%;
+  min-width: 0;
+  padding: 8px;
+  font-size: 0.875rem;
+}
+.rh-header,
+.rh-meta {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 4px 12px;
+}
+.rh-key {
+  opacity: 0.7;
+}
+.rh-toggle {
+  margin-left: auto;
+}
+.rh-nodes,
+.rh-rejected {
+  list-style: none;
+  margin: 8px 0 0;
+  padding: 0;
+}
+.rh-node {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  gap: 4px 8px;
+}
+.rh-label {
+  flex: 1 1 auto;
+}
+.rh-node[data-status="verified"] .rh-status {
+  color: #2e9d57;
+}
+.rh-node[data-status="partial"] .rh-status {
+  color: #c98a00;
+}
+.rh-node[data-status="unverified"] .rh-status {
+  color: #888;
+}
+.rh-required[data-required="true"] {
+  font-weight: 600;
+}
+.rh-reject {
+  color: #d9534f;
+}

@@ -1,0 +1,37 @@
+.interview-setup {
+  display: flex;
+  flex-direction: column;
+  gap: 0.75rem;
+  max-width: 40rem;
+}
+.interview-setup label,
+.interview-setup fieldset {
+  display: flex;
+  flex-direction: column;
+  gap: 0.25rem;
+}
+.interview-setup fieldset {
+  border: 1px solid #8884;
+  padding: 0.5rem;
+}
+.interview-setup fieldset label {
+  flex-direction: row;
+  align-items: center;
+  gap: 0.5rem;
+}
+.interview-setup textarea {
+  min-height: 10rem;
+  font: inherit;
+}
+.interview-setup .hint {
+  font-size: 0.85rem;
+  opacity: 0.8;
+}
+.interview-setup .error {
+  color: #c0392b;
+  font-size: 0.9rem;
+}
+.interview-setup .notice {
+  color: #b7791f;
+  font-size: 0.9rem;
+}

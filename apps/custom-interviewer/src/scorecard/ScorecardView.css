@@ -1,0 +1,12 @@
+.sc-view { padding: 1rem; font: 14px/1.4 system-ui, sans-serif; }
+.sc-title { display: flex; align-items: center; gap: 0.5rem; margin: 0 0 0.75rem; }
+.sc-verdict { padding: 0.1rem 0.6rem; border-radius: 4px; font-size: 0.9em; color: #fff; }
+.sc-verdict--passed { background: #1a7f37; }
+.sc-verdict--failed { background: #b42318; }
+.sc-summary { display: grid; grid-template-columns: max-content 1fr; gap: 0.2rem 1rem; margin: 0 0 1rem; }
+.sc-summary dt { font-weight: 600; }
+.sc-summary dd { margin: 0; }
+.sc-table { border-collapse: collapse; width: 100%; margin-bottom: 1rem; }
+.sc-table th, .sc-table td { border: 1px solid #8884; padding: 0.3rem 0.5rem; text-align: left; }
+.sc-codefix td { font-weight: 600; }
+.sc-actions { display: flex; flex-wrap: wrap; gap: 0.5rem; margin-top: 1rem; }
