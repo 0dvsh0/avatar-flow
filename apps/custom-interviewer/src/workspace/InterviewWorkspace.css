@@ -1,0 +1,67 @@
+/* Interview_Workspace panel. Normal flow only: no fixed/absolute positioning that could cover the
+   avatar <video>, the Connection_State display or the Rubric_HUD (Req 10.12). No GPU/canvas effects. */
+.iw-root {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  min-width: 0;
+  min-height: 0;
+  max-width: 100%;
+  overflow: hidden;
+  box-sizing: border-box;
+  position: relative;
+}
+.iw-toolbar {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px;
+}
+.iw-countdown {
+  font-variant-numeric: tabular-nums;
+  font-weight: 600;
+}
+.iw-countdown[data-low="true"] {
+  color: #ff6b6b;
+}
+.iw-status {
+  opacity: 0.8;
+}
+.iw-editor {
+  height: 320px;
+  min-height: 160px;
+  border: 1px solid rgba(255, 255, 255, 0.15);
+}
+.iw-editor-fallback {
+  margin: 0;
+  padding: 8px;
+  overflow: auto;
+  white-space: pre;
+  font-family: monospace;
+}
+.iw-highlight {
+  background: rgba(255, 204, 0, 0.35);
+}
+.iw-results {
+  margin: 0;
+  padding-left: 18px;
+}
+.iw-results li[data-status="pass"] {
+  color: #4cd964;
+}
+.iw-results li[data-status="fail"] {
+  color: #ff6b6b;
+}
+.iw-cards {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+.iw-card {
+  border: 1px solid rgba(255, 255, 255, 0.2);
+  padding: 6px 8px;
+}
+.iw-card h3,
+.iw-card p {
+  margin: 0;
+}
