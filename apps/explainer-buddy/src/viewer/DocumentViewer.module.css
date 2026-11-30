@@ -1,0 +1,248 @@
+/* Document_Viewer (Requirements 9.2, 9.3, 20.1-20.4). The page is a Canvas2D drawing with the pdfjs text layer, the
+   Highlight_Overlay and the Figure_Region buttons stacked on it. Absolute positioning is used only inside the page
+   container, so nothing here covers the avatar <video>, the Connection_State display or the Mastery_HUD (Req 9.11).
+   No WebGL or other GPU effects. Text colors keep at least 4.5:1 contrast on their backgrounds (Req 20.3). The only
+   animation (highlight fade-in) runs only when the Learner has no reduced-motion preference (Req 20.4). */
+.root {
+  display: flex;
+  flex-direction: column;
+  box-sizing: border-box;
+  height: 100%;
+  min-width: 0;
+  min-height: 0;
+  font-size: 0.875rem;
+  line-height: 1.4;
+  color: #1a1a1a;
+}
+
+.toolbar {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 6px 16px;
+  padding: 6px 8px;
+  border-bottom: 1px solid #767676;
+  background: #ffffff;
+}
+
+.group {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 4px 6px;
+}
+
+.pageJump {
+  display: flex;
+  align-items: center;
+  gap: 4px;
+  margin: 0;
+}
+
+.pageJumpInput {
+  width: 4em;
+}
+
+.zoomValue {
+  min-width: 6.5em;
+  text-align: center;
+  white-space: nowrap;
+}
+
+.ask {
+  font-weight: 600;
+}
+
+.selection {
+  color: #4a4a4a;
+}
+
+.status {
+  margin: 0;
+  padding: 2px 8px;
+  min-height: 1.4em;
+  color: #4a4a4a;
+}
+
+.scroller {
+  flex: 1 1 auto;
+  min-height: 0;
+  overflow: auto;
+  padding: 12px;
+  background: #e8e8e8;
+  scroll-behavior: auto;
+}
+
+.scroller:focus-visible {
+  outline: 3px solid #0b3d91;
+  outline-offset: -3px;
+}
+
+.page {
+  position: relative;
+  margin: 0 auto;
+  background: #ffffff;
+  box-shadow: 0 1px 3px rgba(0, 0, 0, 0.35);
+}
+
+.canvas {
+  position: absolute;
+  top: 0;
+  left: 0;
+  display: block;
+  z-index: 0;
+}
+
+/* pdfjs TextLayer: transparent, selectable spans positioned with `--scale-factor` (set on .page). Mirrors the
+   text-layer rules of pdfjs-dist web/pdf_viewer.css. */
+.textLayer {
+  position: absolute;
+  inset: 0;
+  z-index: 1;
+  overflow: clip;
+  line-height: 1;
+  text-align: initial;
+  -webkit-text-size-adjust: none;
+  text-size-adjust: none;
+  forced-color-adjust: none;
+  transform-origin: 0 0;
+  caret-color: CanvasText;
+}
+
+.textLayer span,
+.textLayer br {
+  position: absolute;
+  color: transparent;
+  white-space: pre;
+  cursor: text;
+  transform-origin: 0% 0%;
+}
+
+.textLayer :global(.markedContent) {
+  top: 0;
+  height: 0;
+}
+
+.textLayer :global(.endOfContent) {
+  display: block;
+  position: absolute;
+  inset: 100% 0 0;
+  z-index: 0;
+  cursor: default;
+  user-select: none;
+}
+
+.textLayer :global(.endOfContent.active) {
+  top: 0;
+}
+
+.textLayer ::selection {
+  background: rgba(0, 90, 255, 0.3);
+}
+
+.highlightLayer,
+.figureLayer {
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+}
+
+.highlightLayer {
+  z-index: 2;
+}
+
+.figureLayer {
+  z-index: 3;
+}
+
+.highlight {
+  position: absolute;
+  box-sizing: border-box;
+  border: 2px solid #8a5a00;
+  background: rgba(255, 216, 77, 0.35);
+}
+
+.highlightCurrent {
+  border-width: 3px;
+}
+
+.highlightLabel {
+  position: absolute;
+  bottom: 100%;
+  left: -2px;
+  padding: 0 4px;
+  background: #ffd84d;
+  color: #1a1a1a;
+  font-size: 0.75rem;
+  font-weight: 600;
+  white-space: nowrap;
+}
+
+.figureButton {
+  position: absolute;
+  box-sizing: border-box;
+  margin: 0;
+  padding: 0;
+  border: 2px dashed #1f4fa3;
+  background: transparent;
+  cursor: pointer;
+  pointer-events: auto;
+}
+
+.figureButton:hover {
+  background: rgba(31, 79, 163, 0.08);
+}
+
+.figureButton:focus-visible {
+  outline: 3px solid #0b3d91;
+  outline-offset: 2px;
+}
+
+.figureSelected {
+  border-style: solid;
+  border-width: 3px;
+  background: rgba(31, 79, 163, 0.12);
+}
+
+.figureTag {
+  position: absolute;
+  top: 0;
+  left: 0;
+  padding: 0 4px;
+  background: #1f4fa3;
+  color: #ffffff;
+  font-size: 0.75rem;
+  font-weight: 600;
+  white-space: nowrap;
+}
+
+@keyframes highlightIn {
+  from {
+    opacity: 0;
+  }
+  to {
+    opacity: 1;
+  }
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .root[data-reduced-motion="false"] .highlight {
+    animation: highlightIn 180ms ease-out;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .root,
+  .root * {
+    animation: none;
+    transition: none;
+    scroll-behavior: auto;
+  }
+}
+
+.root[data-reduced-motion="true"],
+.root[data-reduced-motion="true"] * {
+  animation: none;
+  transition: none;
+  scroll-behavior: auto;
+}
