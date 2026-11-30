@@ -1,0 +1,120 @@
+/* Mastery_HUD (Requirement 13). Normal flow only: no fixed, absolute or sticky positioning, so it never covers
+   the avatar <video>, the Connection_State display or the Tutor_Workspace (Req 9.11). No canvas or GPU effects.
+   Status colors back up text labels and glyphs, never replace them (Req 13.5); text colors keep at least 4.5:1
+   contrast on a white background (Req 20.3). No animations or transitions (Req 20.4). */
+.root {
+  display: block;
+  position: static;
+  box-sizing: border-box;
+  max-width: 100%;
+  min-width: 0;
+  padding: 8px;
+  font-size: 0.875rem;
+  line-height: 1.4;
+}
+
+.header,
+.meta {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 4px 12px;
+}
+
+.body {
+  margin-top: 6px;
+}
+
+.stat {
+  white-space: nowrap;
+}
+
+.key {
+  font-weight: 600;
+}
+
+.collapseToggle {
+  margin-left: auto;
+}
+
+.mode {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 4px 12px;
+  margin: 8px 0 0;
+  padding: 4px 8px;
+  border: 1px solid #767676;
+}
+
+.modeOption {
+  cursor: pointer;
+}
+
+.entries,
+.rejected {
+  list-style: none;
+  margin: 8px 0 0;
+  padding: 0;
+}
+
+.entry {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  gap: 2px 8px;
+  padding: 2px 0;
+}
+
+.current {
+  font-weight: 600;
+}
+
+.title {
+  flex: 1 1 10em;
+  min-width: 0;
+  overflow-wrap: anywhere;
+}
+
+.origin,
+.hints {
+  color: #4a4a4a;
+}
+
+.status-verified {
+  color: #1e7a3e;
+}
+
+.status-partial {
+  color: #8a5a00;
+}
+
+.status-unverified {
+  color: #4a4a4a;
+}
+
+.outcome-mastered,
+.outcome-mastered_with_hints {
+  color: #1e7a3e;
+}
+
+.outcome-not_mastered {
+  color: #a12622;
+}
+
+.outcome-skipped {
+  color: #4a4a4a;
+}
+
+.reject {
+  color: #a12622;
+  overflow-wrap: anywhere;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .root,
+  .root * {
+    transition: none;
+    animation: none;
+  }
+}

@@ -1,0 +1,124 @@
+/* Session_Report view (Requirements 14.8, 16.1, 20.2-20.4). Normal flow only, no canvas or GPU effects.
+   Colors back up text labels, never replace them (Req 20.2). Text colors keep at least 4.5:1 contrast on the
+   white background and on the incomplete-marker background #fff8e6 (Req 20.3). No animations or transitions
+   (Req 20.4). */
+.root {
+  display: block;
+  position: static;
+  box-sizing: border-box;
+  max-width: 100%;
+  min-width: 0;
+  padding: 12px;
+  color: #1a1a1a;
+  background: #ffffff;
+  line-height: 1.4;
+}
+
+.heading {
+  margin: 0 0 8px;
+  font-size: 1.25rem;
+}
+
+.result {
+  display: inline-block;
+  margin-left: 4px;
+  padding: 0 6px;
+  border: 1px solid currentColor;
+  font-size: 0.875rem;
+  font-weight: 600;
+}
+
+.result-MASTERED {
+  color: #1e7a3e;
+}
+
+.result-SESSION_COMPLETE {
+  color: #4a4a4a;
+}
+
+.incomplete {
+  margin: 0 0 8px;
+  padding: 6px 8px;
+  border-left: 4px solid #8a5a00;
+  color: #1a1a1a;
+  background: #fff8e6;
+}
+
+.summary {
+  display: grid;
+  grid-template-columns: max-content 1fr;
+  gap: 2px 12px;
+  margin: 0 0 12px;
+}
+
+.summary dt {
+  font-weight: 600;
+}
+
+.summary dd {
+  margin: 0;
+  min-width: 0;
+  overflow-wrap: anywhere;
+}
+
+.table {
+  width: 100%;
+  border-collapse: collapse;
+  font-size: 0.875rem;
+}
+
+.caption {
+  text-align: left;
+  font-weight: 600;
+  padding-bottom: 4px;
+}
+
+.table th,
+.table td {
+  padding: 4px 6px;
+  border-bottom: 1px solid #767676;
+  text-align: left;
+  vertical-align: top;
+}
+
+.title {
+  font-weight: 400;
+  overflow-wrap: anywhere;
+}
+
+.outcome {
+  font-weight: 600;
+}
+
+.outcome-mastered,
+.outcome-mastered_with_hints {
+  color: #1e7a3e;
+}
+
+.outcome-not_mastered {
+  color: #a12622;
+}
+
+.outcome-skipped {
+  color: #4a4a4a;
+}
+
+.actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  margin-top: 12px;
+}
+
+.actions button:focus-visible {
+  outline: 2px solid #1a1a1a;
+  outline-offset: 2px;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .root,
+  .root * {
+    transition: none;
+    animation: none;
+  }
+}
