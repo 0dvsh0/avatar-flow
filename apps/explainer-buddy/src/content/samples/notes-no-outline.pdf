@@ -1,0 +1,197 @@
+%PDF-1.7
+%‚„œ”
+1 0 obj
+<< /Type /Catalog /Pages 2 0 R /Lang (en-US) /ViewerPreferences << /DisplayDocTitle true >> >>
+endobj
+2 0 obj
+<< /Type /Pages /Kids [11 0 R 12 0 R] /Count 2 >>
+endobj
+3 0 obj
+<<  /Length 1044 >>
+stream
+/CIDInit /ProcSet findresource begin
+12 dict begin
+begincmap
+/CIDSystemInfo << /Registry (Adobe) /Ordering (UCS) /Supplement 0 >> def
+/CMapName /AvatarFlow-Symbol-UCS def
+/CMapType 2 def
+1 begincodespacerange
+<00> <FF>
+endcodespacerange
+60 beginbfchar
+<22> <2200>
+<24> <2203>
+<2D> <2212>
+<44> <0394>
+<46> <03A6>
+<47> <0393>
+<4C> <039B>
+<50> <03A0>
+<51> <0398>
+<53> <03A3>
+<57> <03A9>
+<58> <039E>
+<59> <03A8>
+<61> <03B1>
+<62> <03B2>
+<63> <03C7>
+<64> <03B4>
+<65> <03B5>
+<66> <03C6>
+<67> <03B3>
+<68> <03B7>
+<69> <03B9>
+<6B> <03BA>
+<6C> <03BB>
+<6D> <03BC>
+<6E> <03BD>
+<6F> <03BF>
+<70> <03C0>
+<71> <03B8>
+<72> <03C1>
+<73> <03C3>
+<74> <03C4>
+<75> <03C5>
+<77> <03C9>
+<78> <03BE>
+<79> <03C8>
+<7A> <03B6>
+<A3> <2264>
+<A5> <221E>
+<AE> <2192>
+<B3> <2265>
+<B5> <221D>
+<B6> <2202>
+<B9> <2260>
+<BA> <2261>
+<BB> <2248>
+<C6> <2205>
+<C7> <2229>
+<C8> <222A>
+<CC> <2282>
+<CE> <2208>
+<D1> <2207>
+<D5> <220F>
+<D6> <221A>
+<D7> <22C5>
+<D9> <2227>
+<DA> <2228>
+<DE> <21D2>
+<E5> <2211>
+<F2> <222B>
+endbfchar
+endcmap
+CMapName currentdict /CMap defineresource pop
+end
+end
+
+endstream
+endobj
+4 0 obj
+<< /Type /Font /Subtype /Type1 /BaseFont /Helvetica /Encoding /WinAnsiEncoding >>
+endobj
+5 0 obj
+<< /Type /Font /Subtype /Type1 /BaseFont /Helvetica-Bold /Encoding /WinAnsiEncoding >>
+endobj
+6 0 obj
+<< /Type /Font /Subtype /Type1 /BaseFont /Helvetica-Oblique /Encoding /WinAnsiEncoding >>
+endobj
+7 0 obj
+<< /Type /Font /Subtype /Type1 /BaseFont /Times-Italic /Encoding /WinAnsiEncoding >>
+endobj
+8 0 obj
+<< /Type /Font /Subtype /Type1 /BaseFont /Times-Roman /Encoding /WinAnsiEncoding >>
+endobj
+9 0 obj
+<< /Type /Font /Subtype /Type1 /BaseFont /Symbol /ToUnicode 3 0 R >>
+endobj
+10 0 obj
+<< /Font << /F1 4 0 R /F2 5 0 R /F3 6 0 R /F4 7 0 R /F5 8 0 R /F6 9 0 R >> /ProcSet [/PDF /Text /ImageC] >>
+endobj
+11 0 obj
+<< /Type /Page /Parent 2 0 R /MediaBox [0 0 612 792] /Resources 10 0 R /Contents 13 0 R >>
+endobj
+12 0 obj
+<< /Type /Page /Parent 2 0 R /MediaBox [0 0 612 792] /Resources 10 0 R /Contents 14 0 R >>
+endobj
+13 0 obj
+<<  /Length 3117 >>
+stream
+BT 72 700 Td /F2 20 Tf (Lecture Notes: Sorting Algorithms) Tj ET
+BT 72 680 Td /F3 11 Tf (Avatar Flow sample Study_Document. Self-authored for this project and MIT licensed. Lecture) Tj ET
+BT 72 665 Td /F3 11 Tf (notes without bookmarks.) Tj ET
+BT 72 624 Td /F2 15 Tf (Why Sorting Matters) Tj ET
+BT 72 605 Td /F1 11 Tf (Sorted data is easier to search, merge and summarize. Binary search finds an item in a sorted) Tj ET
+BT 72 590 Td /F1 11 Tf (list of n items with about log2 n comparisons instead of n. Many other algorithms, from finding) Tj ET
+BT 72 575 Td /F1 11 Tf (duplicates to computing medians, start by sorting.) Tj ET
+BT 72 553 Td /F1 11 Tf (We compare sorting algorithms by the number of comparisons they make, by the extra memory) Tj ET
+BT 72 538 Td /F1 11 Tf (they need, and by stability: a stable sort keeps equal items in their original order.) Tj ET
+BT 72 502 Td /F2 15 Tf (Insertion Sort) Tj ET
+BT 72 483 Td /F1 11 Tf (Insertion sort builds the sorted list one item at a time. It takes the next item and shifts larger) Tj ET
+BT 72 468 Td /F1 11 Tf (items one place to the right until the gap is where the item belongs, like sorting playing cards in) Tj ET
+BT 72 453 Td /F1 11 Tf (your hand.) Tj ET
+BT 76 431 Td /F1 11 Tf (\225) Tj ET
+BT 90 431 Td /F1 11 Tf (Best case: about n comparisons when the input is already sorted.) Tj ET
+BT 76 414 Td /F1 11 Tf (\225) Tj ET
+BT 90 414 Td /F1 11 Tf (Worst case: about n\262/2 comparisons when the input is in reverse order.) Tj ET
+BT 76 397 Td /F1 11 Tf (\225) Tj ET
+BT 90 397 Td /F1 11 Tf (Memory: no extra array, because the sort works in place. It is stable.) Tj ET
+BT 72 361 Td /F2 15 Tf (Merge Sort) Tj ET
+BT 72 342 Td /F1 11 Tf (Merge sort splits the list into two halves, sorts each half recursively and merges the two sorted) Tj ET
+BT 72 327 Td /F1 11 Tf (halves by repeatedly taking the smaller front item. Each level of recursion does about n) Tj ET
+BT 72 312 Td /F1 11 Tf (comparisons and there are about log2 n levels, so merge sort makes about n log2 n) Tj ET
+BT 72 297 Td /F1 11 Tf (comparisons in every case.) Tj ET
+BT 72 275 Td /F1 11 Tf (The merge step needs an extra array of n items. Merge sort is stable, which makes it a common) Tj ET
+BT 72 260 Td /F1 11 Tf (choice for sorting records by several keys, and unlike insertion sort its running time does not) Tj ET
+BT 72 245 Td /F1 11 Tf (depend on the input order.) Tj ET
+BT 72 209 Td /F2 15 Tf (Quicksort) Tj ET
+BT 72 190 Td /F1 11 Tf (Quicksort picks a pivot item, partitions the list into items smaller than the pivot and items larger) Tj ET
+BT 72 175 Td /F1 11 Tf (than it, and sorts the two parts recursively. With good pivots it makes about 1.39 n log2 n) Tj ET
+BT 72 160 Td /F1 11 Tf (comparisons on average and works in place, so it is often faster than merge sort in practice.) Tj ET
+BT 72 138 Td /F1 11 Tf (A bad pivot, such as always taking the first item of an already sorted list, makes quicksort as) Tj ET
+BT 72 123 Td /F1 11 Tf (slow as insertion sort on reversed input. Choosing the pivot at random makes that worst case) Tj ET
+BT 72 108 Td /F1 11 Tf (very unlikely.) Tj ET
+
+endstream
+endobj
+14 0 obj
+<<  /Length 642 >>
+stream
+BT 72 705 Td /F2 15 Tf (Choosing a Sorting Algorithm) Tj ET
+BT 76 686 Td /F1 11 Tf (\225) Tj ET
+BT 90 686 Td /F1 11 Tf (Small or nearly sorted lists: insertion sort.) Tj ET
+BT 76 669 Td /F1 11 Tf (\225) Tj ET
+BT 90 669 Td /F1 11 Tf (Stable sorting or a guaranteed n log2 n running time: merge sort.) Tj ET
+BT 76 652 Td /F1 11 Tf (\225) Tj ET
+BT 90 652 Td /F1 11 Tf (Fast in-place sorting of large arrays: quicksort with a random pivot.) Tj ET
+BT 72 630 Td /F1 11 Tf (Most standard libraries combine these ideas, for example by switching from merge sort or) Tj ET
+BT 72 615 Td /F1 11 Tf (quicksort to insertion sort for short sublists.) Tj ET
+
+endstream
+endobj
+15 0 obj
+<< /Title (Lecture Notes: Sorting Algorithms) /Author (Avatar Flow project) /Subject (Avatar Flow sample Study_Document \(no-outline\)) /Creator (apps/explainer-buddy/scripts/generateSamplePdfs.ts) /Producer (Avatar Flow) >>
+endobj
+xref
+0 16
+0000000000 65535 f 
+0000000015 00000 n 
+0000000125 00000 n 
+0000000190 00000 n 
+0000001287 00000 n 
+0000001384 00000 n 
+0000001486 00000 n 
+0000001591 00000 n 
+0000001691 00000 n 
+0000001790 00000 n 
+0000001874 00000 n 
+0000001998 00000 n 
+0000002105 00000 n 
+0000002212 00000 n 
+0000005383 00000 n 
+0000006078 00000 n 
+trailer
+<< /Size 16 /Root 1 0 R /Info 15 0 R >>
+startxref
+6319
+%%EOF

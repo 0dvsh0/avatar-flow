@@ -1,0 +1,171 @@
+%PDF-1.7
+%‚„œ”
+1 0 obj
+<< /Type /Catalog /Pages 2 0 R /Lang (en-US) /ViewerPreferences << /DisplayDocTitle true >> >>
+endobj
+2 0 obj
+<< /Type /Pages /Kids [11 0 R] /Count 1 >>
+endobj
+3 0 obj
+<<  /Length 1044 >>
+stream
+/CIDInit /ProcSet findresource begin
+12 dict begin
+begincmap
+/CIDSystemInfo << /Registry (Adobe) /Ordering (UCS) /Supplement 0 >> def
+/CMapName /AvatarFlow-Symbol-UCS def
+/CMapType 2 def
+1 begincodespacerange
+<00> <FF>
+endcodespacerange
+60 beginbfchar
+<22> <2200>
+<24> <2203>
+<2D> <2212>
+<44> <0394>
+<46> <03A6>
+<47> <0393>
+<4C> <039B>
+<50> <03A0>
+<51> <0398>
+<53> <03A3>
+<57> <03A9>
+<58> <039E>
+<59> <03A8>
+<61> <03B1>
+<62> <03B2>
+<63> <03C7>
+<64> <03B4>
+<65> <03B5>
+<66> <03C6>
+<67> <03B3>
+<68> <03B7>
+<69> <03B9>
+<6B> <03BA>
+<6C> <03BB>
+<6D> <03BC>
+<6E> <03BD>
+<6F> <03BF>
+<70> <03C0>
+<71> <03B8>
+<72> <03C1>
+<73> <03C3>
+<74> <03C4>
+<75> <03C5>
+<77> <03C9>
+<78> <03BE>
+<79> <03C8>
+<7A> <03B6>
+<A3> <2264>
+<A5> <221E>
+<AE> <2192>
+<B3> <2265>
+<B5> <221D>
+<B6> <2202>
+<B9> <2260>
+<BA> <2261>
+<BB> <2248>
+<C6> <2205>
+<C7> <2229>
+<C8> <222A>
+<CC> <2282>
+<CE> <2208>
+<D1> <2207>
+<D5> <220F>
+<D6> <221A>
+<D7> <22C5>
+<D9> <2227>
+<DA> <2228>
+<DE> <21D2>
+<E5> <2211>
+<F2> <222B>
+endbfchar
+endcmap
+CMapName currentdict /CMap defineresource pop
+end
+end
+
+endstream
+endobj
+4 0 obj
+<< /Type /Font /Subtype /Type1 /BaseFont /Helvetica /Encoding /WinAnsiEncoding >>
+endobj
+5 0 obj
+<< /Type /Font /Subtype /Type1 /BaseFont /Helvetica-Bold /Encoding /WinAnsiEncoding >>
+endobj
+6 0 obj
+<< /Type /Font /Subtype /Type1 /BaseFont /Helvetica-Oblique /Encoding /WinAnsiEncoding >>
+endobj
+7 0 obj
+<< /Type /Font /Subtype /Type1 /BaseFont /Times-Italic /Encoding /WinAnsiEncoding >>
+endobj
+8 0 obj
+<< /Type /Font /Subtype /Type1 /BaseFont /Times-Roman /Encoding /WinAnsiEncoding >>
+endobj
+9 0 obj
+<< /Type /Font /Subtype /Type1 /BaseFont /Symbol /ToUnicode 3 0 R >>
+endobj
+10 0 obj
+<< /Font << /F1 4 0 R /F2 5 0 R /F3 6 0 R /F4 7 0 R /F5 8 0 R /F6 9 0 R >> /ProcSet [/PDF /Text /ImageC] >>
+endobj
+11 0 obj
+<< /Type /Page /Parent 2 0 R /MediaBox [0 0 612 792] /Resources 10 0 R /Contents 12 0 R >>
+endobj
+12 0 obj
+<<  /Length 2252 >>
+stream
+BT 72 700 Td /F2 20 Tf (Handout: The Water Cycle) Tj ET
+BT 72 680 Td /F3 11 Tf (Avatar Flow sample Study_Document. Self-authored for this project and MIT licensed.) Tj ET
+BT 72 665 Td /F3 11 Tf (One-page handout.) Tj ET
+BT 72 638 Td /F1 11 Tf (Water moves continuously between the oceans, the air and the land. The Sun supplies the) Tj ET
+BT 72 623 Td /F1 11 Tf (energy and gravity brings the water back down.) Tj ET
+BT 72 587 Td /F2 15 Tf (Evaporation) Tj ET
+BT 72 568 Td /F1 11 Tf (Sunlight heats water in oceans, lakes and soil until some molecules escape as invisible water) Tj ET
+BT 72 553 Td /F1 11 Tf (vapour. Plants add more vapour through their leaves, a process called transpiration.) Tj ET
+BT 72 517 Td /F2 15 Tf (Condensation) Tj ET
+BT 72 498 Td /F1 11 Tf (Rising air cools as it expands. Cool air holds less vapour, so the vapour condenses on tiny dust) Tj ET
+BT 72 483 Td /F1 11 Tf (particles into droplets that form clouds. Condensation is evaporation running in reverse: it) Tj ET
+BT 72 468 Td /F1 11 Tf (releases the heat that evaporation absorbed.) Tj ET
+BT 72 432 Td /F2 15 Tf (Precipitation) Tj ET
+BT 72 413 Td /F1 11 Tf (Cloud droplets collide and merge. When drops grow too heavy for the rising air to hold, they fall) Tj ET
+BT 72 398 Td /F1 11 Tf (as rain, or as snow and hail when the air is cold enough. Precipitation returns the water that) Tj ET
+BT 72 383 Td /F1 11 Tf (evaporation lifted.) Tj ET
+BT 72 347 Td /F2 15 Tf (Collection) Tj ET
+BT 72 328 Td /F1 11 Tf (Fallen water collects in rivers, lakes and oceans, soaks into the ground as groundwater, or is) Tj ET
+BT 72 313 Td /F1 11 Tf (stored as ice and snow. From each of these stores, evaporation starts the cycle again.) Tj ET
+BT 72 277 Td /F2 15 Tf (Quick Review) Tj ET
+BT 76 258 Td /F1 11 Tf (\225) Tj ET
+BT 90 258 Td /F1 11 Tf (Evaporation turns liquid water into vapour using the Sun's energy.) Tj ET
+BT 76 241 Td /F1 11 Tf (\225) Tj ET
+BT 90 241 Td /F1 11 Tf (Condensation turns vapour into cloud droplets as the air cools.) Tj ET
+BT 76 224 Td /F1 11 Tf (\225) Tj ET
+BT 90 224 Td /F1 11 Tf (Precipitation brings water back to the surface.) Tj ET
+BT 76 207 Td /F1 11 Tf (\225) Tj ET
+BT 90 207 Td /F1 11 Tf (Collection stores water until it evaporates again.) Tj ET
+
+endstream
+endobj
+13 0 obj
+<< /Title (Handout: The Water Cycle) /Author (Avatar Flow project) /Subject (Avatar Flow sample Study_Document \(handout\)) /Creator (apps/explainer-buddy/scripts/generateSamplePdfs.ts) /Producer (Avatar Flow) >>
+endobj
+xref
+0 14
+0000000000 65535 f 
+0000000015 00000 n 
+0000000125 00000 n 
+0000000183 00000 n 
+0000001280 00000 n 
+0000001377 00000 n 
+0000001479 00000 n 
+0000001584 00000 n 
+0000001684 00000 n 
+0000001783 00000 n 
+0000001867 00000 n 
+0000001991 00000 n 
+0000002098 00000 n 
+0000004404 00000 n 
+trailer
+<< /Size 14 /Root 1 0 R /Info 13 0 R >>
+startxref
+4633
+%%EOF
