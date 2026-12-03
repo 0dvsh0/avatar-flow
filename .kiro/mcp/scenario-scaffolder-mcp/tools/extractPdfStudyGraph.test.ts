@@ -2,13 +2,13 @@ import { copyFileSync, mkdtempSync, readFileSync, rmSync } from "node:fs";
 import { tmpdir } from "node:os";
 import path from "node:path";
 import { afterAll, describe, expect, it } from "vitest";
-import { compileStudyGraph, extractFromBytes } from "../../../../apps/explainer-buddy/src/compiler/index.js";
+import { compileStudyGraph, extractFromBytes } from "../study-graph/compiler/index.js";
 import { handleToolCall, ToolError } from "../src/server.js";
 import { EXTRACT_PDF_TOOL, ExtractPdfOutputSchema } from "../src/tools.js";
 import { extractPdfStudyGraph, isInsideRoot, REPO_ROOT, toStudyGraphOutput } from "./extractPdfStudyGraph.js";
 import { scaffolderImplementations } from "./index.js";
 
-const SAMPLE = "apps/explainer-buddy/src/content/samples/textbook-chapter-outline.pdf";
+const SAMPLE = ".kiro/mcp/scenario-scaffolder-mcp/study-graph/fixtures/textbook-chapter-outline.pdf";
 const options = { implementations: scaffolderImplementations };
 const tmp = mkdtempSync(path.join(tmpdir(), "scaffolder-pdf-"));
 afterAll(() => rmSync(tmp, { recursive: true, force: true }));
@@ -64,13 +64,13 @@ describe("extract_pdf_study_graph through handleToolCall", () => {
   });
 
   it("returns PDF_NOT_FOUND for a missing file inside the repository (17.5)", async () => {
-    expect(errorCode(await handleToolCall(EXTRACT_PDF_TOOL, { pdf_path: "apps/explainer-buddy/missing.pdf" }, options))).toBe(
+    expect(errorCode(await handleToolCall(EXTRACT_PDF_TOOL, { pdf_path: ".kiro/mcp/scenario-scaffolder-mcp/study-graph/fixtures/missing.pdf" }, options))).toBe(
       "PDF_NOT_FOUND",
     );
   });
 
   it("passes PDF_UNSUPPORTED through for a non-PDF file (17.6)", async () => {
-    expect(errorCode(await handleToolCall(EXTRACT_PDF_TOOL, { pdf_path: "apps/explainer-buddy/package.json" }, options))).toBe(
+    expect(errorCode(await handleToolCall(EXTRACT_PDF_TOOL, { pdf_path: ".kiro/mcp/scenario-scaffolder-mcp/package.json" }, options))).toBe(
       "PDF_UNSUPPORTED",
     );
   });

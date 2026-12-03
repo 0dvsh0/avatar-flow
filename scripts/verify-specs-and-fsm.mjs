@@ -1,11 +1,18 @@
-// Spec_Hook runner: validate-graphs, then Core_Package tests, explainer-buddy tests and custom-interviewer
-// tests (vitest --run), always running every step, each limited to 120 s. Exits non-zero if any step failed.
+// Spec_Hook runner: validate-graphs, then the property suites that prove the Skeleton Crew invariants,
+// always running every step, each limited to 180 s. Exits non-zero if any step failed.
+//
+//   core-tests            FSM anti-jailbreak gate, FSRS, schemas, and the GLSL uniform bounds [0,1],
+//                         barge-in flush within one tick, scheduler monotonicity (packages/avatar-os-core)
+//   avatar-gl-tests       locked 60 FPS limiter and the uniform contract
+//   exorcism-tests        App 1 (interviewer, Monaco mutations, rubric gate)
+//   browser-buddy-tests   reminder/timezone never NaN or past, DOM sanitization, deterministic routing
+//   mcp-tests             Scaffolder_MCP tools
 import { spawn, spawnSync } from "node:child_process";
 import { dirname, resolve } from "node:path";
 import { fileURLToPath } from "node:url";
 
 const ROOT = resolve(dirname(fileURLToPath(import.meta.url)), "..");
-const TIMEOUT_MS = 120_000;
+const TIMEOUT_MS = 180_000;
 const strip = (s) => s.replace(/\u001b\[[0-9;]*m/g, "");
 
 function runStep(name, args) {
@@ -38,16 +45,19 @@ function runStep(name, args) {
   });
 }
 
+const vitest = (pkg) => ["--filter", pkg, "exec", "vitest", "--run"];
+
 const graphs = await runStep("validate-graphs", ["--filter", "@avatar-flow/core", "run", "validate-graphs"]);
-const tests = await runStep("core-tests", ["--filter", "@avatar-flow/core", "exec", "vitest", "--run"]);
-// explainer-buddy Requirement 21.5: the app's tests (including its property tests) run in the Spec_Hook.
-const explainer = await runStep("explainer-buddy-tests", ["--filter", "@avatar-flow/app-explainer-buddy", "exec", "vitest", "--run"]);
-// skinwalker-interviewer Requirement 20.5: the app's tests (including its property tests) run in the Spec_Hook.
-const interviewer = await runStep("custom-interviewer-tests", ["--filter", "@avatar-flow/app-custom-interviewer", "exec", "vitest", "--run"]);
+const testSteps = [
+  await runStep("core-tests", vitest("@avatar-flow/core")),
+  await runStep("avatar-gl-tests", vitest("@avatar-flow/avatar-gl")),
+  await runStep("exorcism-tests", vitest("@avatar-flow/app-exorcism-interview")),
+  await runStep("browser-buddy-tests", vitest("@avatar-flow/app-browser-buddy")),
+  await runStep("mcp-tests", vitest("@avatar-flow/scenario-scaffolder-mcp")),
+];
 
 const ok = (r) => r.code === 0 && !r.timedOut;
 const passed = (r) => /Tests\s+(?:\d+ failed \| )?(\d+) passed/.exec(r.out)?.[1] ?? "?";
-const testSteps = [tests, explainer, interviewer];
 console.log("\n=== Spec_Hook summary ===");
 if (ok(graphs) && testSteps.every(ok)) {
   const g = /(\d+) file\(s\) checked/.exec(graphs.out)?.[1] ?? "?";

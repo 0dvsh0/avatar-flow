@@ -1,8 +1,8 @@
 /**
  * PeerConnection setup (Requirements 18.5, 31.1, 31.5).
  *
- * The offer contains exactly one video section (receive only), one audio section (send and receive) and
- * one `events` DataChannel. No WebGL/WebGPU context is created here.
+ * The offer contains exactly one audio section (send and receive) and one `events` DataChannel. The avatar is
+ * rendered locally by `<AvatarViewport />`, so no video is received. No WebGL/WebGPU context is created here.
  */
 import { ChannelReceiver, ChannelSender, type ChannelMessage, type Logger } from "@avatar-flow/core";
 import type { SdpDescription } from "./api";
@@ -12,7 +12,6 @@ export const ICE_GATHER_TIMEOUT_MS = 3_000;
 
 export interface RtcOptions {
   micStream: MediaStream;
-  onVideoStream: (s: MediaStream) => void;
   onAudioStream: (s: MediaStream) => void;
   onPeerState: (s: RTCPeerConnectionState) => void;
   onChannelOpen: (sender: ChannelSender) => void;
@@ -52,8 +51,7 @@ export function createRtcConnection(opts: RtcOptions): RtcConnection {
   const pc = opts.createPeer ? opts.createPeer() : new RTCPeerConnection();
   const now = opts.now ?? (() => Date.now());
 
-  // Section order: video (recv), audio (send and recv), data.
-  pc.addTransceiver("video", { direction: "recvonly" });
+  // Section order: audio (send and recv), data.
   const micTrack = opts.micStream.getAudioTracks()[0];
   if (micTrack) {
     pc.addTransceiver(micTrack, { direction: "sendrecv", streams: [opts.micStream] });
@@ -74,8 +72,7 @@ export function createRtcConnection(opts: RtcOptions): RtcConnection {
 
   pc.ontrack = (ev) => {
     const stream = ev.streams[0] ?? new MediaStream([ev.track]);
-    if (ev.track.kind === "video") opts.onVideoStream(stream);
-    else if (ev.track.kind === "audio") opts.onAudioStream(stream);
+    if (ev.track.kind === "audio") opts.onAudioStream(stream);
   };
   pc.onconnectionstatechange = () => opts.onPeerState(pc.connectionState);
 

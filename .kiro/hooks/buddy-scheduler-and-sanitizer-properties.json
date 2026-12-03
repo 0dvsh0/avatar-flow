@@ -1,0 +1,16 @@
+{
+  "version": "v1",
+  "hooks": [
+    {
+      "name": "BrowserBuddy scheduler, timezone and sanitizer properties",
+      "trigger": "PostFileSave",
+      "description": "Runs fast-check properties: reminders and time conversion never yield NaN or past timestamps, scraped DOM output is sanitized, routing is deterministic, spoken turns stay within 30 words.",
+      "matcher": "apps[\\\\/]browser-buddy[\\\\/](src|extension)[\\\\/]",
+      "action": {
+        "type": "command",
+        "command": "pnpm --filter @avatar-flow/app-browser-buddy exec vitest --run",
+        "timeout": 300
+      }
+    }
+  ]
+}

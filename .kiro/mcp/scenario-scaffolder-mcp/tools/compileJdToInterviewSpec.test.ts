@@ -1,13 +1,13 @@
 import { readFileSync } from "node:fs";
 import { describe, expect, it } from "vitest";
-import { compile } from "../../../../apps/custom-interviewer/src/compiler/index.js";
+import { compile } from "../../../../apps/exorcism-interview/src/compiler/index.js";
 import { handleToolCall, ToolError } from "../src/server.js";
 import { COMPILE_JD_TOOL, EXTRACT_PDF_TOOL, InterviewSpecSchema } from "../src/tools.js";
 import { COMPILE_DEFAULTS, compileJdImplementations, compileJdToInterviewSpec } from "./compileJdToInterviewSpec.js";
 import { scaffolderImplementations } from "./index.js";
 
 const JD = readFileSync(
-  new URL("../../../../apps/custom-interviewer/src/content/sampleJds/backend-node.txt", import.meta.url),
+  new URL("../../../../apps/exorcism-interview/src/content/sampleJds/backend-node.txt", import.meta.url),
   "utf8",
 );
 

@@ -1,4 +1,4 @@
-"""Turn pipeline: Lane_A -> Clause_Splitter -> TTS -> audio track and Avatar_Worker.
+"""Turn pipeline: Lane_A -> Clause_Splitter -> TTS -> audio track.
 
 One :class:`TurnPipeline` serves one Session. For each ``turn_request`` it runs
 three cooperating tasks inside a TaskGroup:
@@ -7,11 +7,13 @@ three cooperating tasks inside a TaskGroup:
   puts each Clause on a queue (Req 24.5);
 * synthesis: takes Clauses in order and synthesizes them in a worker thread, so
   Clause n+1 is being synthesized while Clause n plays (Req 20.13);
-* playback: hands each synthesized Clause to the outgoing audio queue and to the
-  Avatar_Worker speech buffer, and sends ``clause_started`` (Req 24.14, 24.15).
+* playback: hands each synthesized Clause to the outgoing audio queue and sends
+  ``clause_started`` with the Clause text (Req 24.14, 24.15). The client's
+  ``<AvatarViewport />`` turns that text into visemes on its audio clock
+  (core-glsl-multilingual Req 4), so the Runtime renders no video.
 
-Every turn carries a generation token. Barge_In bumps the token, flushes audio and
-speech synchronously (before any ``await``, so the flush is bounded by one 10 ms
+Every turn carries a generation token. Barge_In bumps the token, flushes audio
+synchronously (before any ``await``, so the flush is bounded by one 10 ms
 frame, Req 23.3) and every stage discards output whose token is stale (Req 23.6).
 """
 from __future__ import annotations
@@ -19,7 +21,6 @@ from __future__ import annotations
 import asyncio
 import json
 import time
-import uuid
 from collections.abc import Callable
 from dataclasses import dataclass, field
 from typing import Any
@@ -28,10 +29,7 @@ from ..llm.lane_a import LaneAResult, TurnRequest
 from ..llm.prompt_builder import (
     PromptPersona,
     TranscriptTurn,
-    _highlighted_passage,
-    _is_explainer_context,
     build_turn_prompt,
-    learner_question,
 )
 from ..media.resample import resample
 from ..media.tracks import FRAME_SAMPLES, AudioFrame10ms, OutgoingAudioQueue
@@ -77,7 +75,6 @@ class _Turn:
     emotion: tuple[str, float] | None = None
     emotion_applied: bool = False
     spec_task: asyncio.Task[None] | None = None
-    direct_answer: bool = False
 
 
 @dataclass
@@ -104,7 +101,6 @@ class TurnPipeline:
         channel: Any,
         lane_a: Any,
         tts: Any,
-        worker: Any,
         audio_out: OutgoingAudioQueue,
         persona: PromptPersona,
         default_intensity: float,
@@ -114,12 +110,10 @@ class TurnPipeline:
         clock_ms: Callable[[], int] = lambda: int(time.monotonic() * 1000),
         perf: Callable[[], float] = time.perf_counter,
         on_speaking: Callable[[str | None], None] | None = None,
-        on_speech_queued: Callable[[], None] | None = None,
     ) -> None:
         self.channel = channel
         self.lane_a = lane_a
         self.tts = tts
-        self.worker = worker
         self.audio_out = audio_out
         self.persona = persona
         self.default_intensity = default_intensity
@@ -130,14 +124,12 @@ class TurnPipeline:
         self._clock_ms = clock_ms
         self._perf = perf
         self._on_speaking = on_speaking
-        self._on_speech_queued = on_speech_queued
         self.generation = 0
         self._turn: _Turn | None = None
         self._pending_stages: dict[str, int] = {}
         self._flush_probe: tuple[str, float] | None = None
         self._last_payload: dict[str, Any] | None = None
         self._spec: _SpecRun | None = None
-        self._selection_consumed: bool = False
 
     # ------------------------------------------------------------------ inputs
 
@@ -161,59 +153,10 @@ class TurnPipeline:
             self.start_turn(payload)
         elif kind == "workspace_command" and payload.get("type") == "SET_MOOD":
             self.set_mood(payload)
-        elif kind == "workspace_command" and payload.get("type") == "STORE_SELECTION":
-            self._handle_store_selection(payload)
-
-    def _handle_store_selection(self, cmd: dict[str, Any]) -> None:
-        """Reactive-mode: merge selection into context and emit a turn immediately when the
-        learner has just asked a question in an Explainer Buddy stage (closes root cause 1)."""
-        selection = cmd.get("selection")
-
-        # Merge selection into a copy of the last payload's context so that
-        # _highlighted_passage() and _is_explainer_context() can inspect it.
-        if self._last_payload is not None:
-            base_ctx: dict[str, Any] = dict(self._last_payload.get("context") or {})
-        else:
-            base_ctx = {}
-        if isinstance(selection, dict) and selection.get("text", "").strip():
-            base_ctx["selection"] = selection
-
-        ctx = self._compact_context(base_ctx)
-
-        # Only emit a reactive turn when all three bug-condition predicates are true.
-        if not (
-            _is_explainer_context(ctx)
-            and learner_question(self.transcript, ctx) is not None
-            and _highlighted_passage(ctx) is not None
-        ):
-            # Store the selection for the next ordinary turn_request regardless.
-            if self._last_payload is not None and isinstance(selection, dict) and selection.get("text", "").strip():
-                existing_ctx = self._last_payload.get("context")
-                if isinstance(existing_ctx, dict):
-                    existing_ctx["selection"] = selection
-                else:
-                    self._last_payload["context"] = {"selection": selection}
-            return
-
-        # Build a synthesized turn_request from the last known payload.
-        base = dict(self._last_payload)  # type: ignore[arg-type]
-        base["turn_id"] = str(uuid.uuid4())
-        base["context"] = base_ctx
-        self.start_turn(base)
-        # Mark the selection as consumed so a subsequent stage-timeout turn_request
-        # for the same selection does not re-emit another direct-answer turn.
-        self._selection_consumed = True
 
     def set_mood(self, cmd: dict[str, Any]) -> None:
-        """SET_MOOD: move the Expression_Blender target and ack (Req 16.22)."""
-        self.worker.set_expression(cmd["emotion"], float(cmd["intensity"]))
+        """SET_MOOD: the client's Avatar_Engine applies the emotion; the Runtime only acks (Req 16.22)."""
         self.channel.emit("workspace_ack", {"command_id": cmd["command_id"], "status": "applied"})
-
-    def note_video_frame(self) -> None:
-        """First speech-driven video frame of the active turn (Req 36.1)."""
-        turn = self._turn
-        if turn is not None:
-            turn.stages.mark("first_video_frame", self._clock_ms())
 
     def audio_frame_popped(self, frame: AudioFrame10ms) -> None:
         """Called by the audio track for each frame it pulls. Completes a pending flush measurement."""
@@ -226,9 +169,6 @@ class TurnPipeline:
         self.channel.emit("metrics", barge_in_flush_payload(turn_id, flush_ms))
 
     # ------------------------------------------------------------------ turn start
-
-    def set_speech_wakeup(self, fn: Callable[[], None] | None) -> None:
-        self._on_speech_queued = fn
 
     def _spec_key(self, payload: dict[str, Any]) -> tuple[str, tuple[str, ...], str]:
         return (
@@ -267,15 +207,6 @@ class TurnPipeline:
             if self._turn.id == turn_id:
                 return None
             self.barge_in()  # a new request supersedes a turn that never finished
-        # Guard: if the selection was already consumed by a reactive STORE_SELECTION turn,
-        # strip it from the context so the timeout-driven turn does not re-derive a
-        # direct-answer prompt for the same selection.
-        if self._selection_consumed:
-            ctx = payload.get("context")
-            if isinstance(ctx, dict):
-                ctx.pop("selection", None)
-                ctx.pop("last_selection", None)
-            self._selection_consumed = False
         self._last_payload = payload
         stages = TurnStages()
         stages.mark("turn_request", self._clock_ms())
@@ -299,16 +230,6 @@ class TurnPipeline:
             payload,
             stages,
             spec_task=matched_spec.task if matched_spec is not None else None,
-        )
-        # Derive the direct_answer flag: True only when all three bug-condition
-        # predicates hold (Explainer stage + learner question + active highlight).
-        # When _selection_consumed was True the selection keys were already popped
-        # above, so _highlighted_passage will correctly return None here.
-        _ctx = self._compact_context(payload.get("context"))
-        turn.direct_answer = (
-            _is_explainer_context(_ctx)
-            and learner_question(self.transcript, _ctx) is not None
-            and _highlighted_passage(_ctx) is not None
         )
         self._turn = turn
         if matched_spec is not None:
@@ -370,7 +291,6 @@ class TurnPipeline:
         turn.interrupted = True
         self.generation += 1  # stale-token drop for every stage (Req 23.6)
         self.audio_out.flush()
-        self.worker.flush_speech()
         self._flush_probe = (turn.id, t0)
         self._cancel_speculative()
         if turn.spec_task is not None and not turn.spec_task.done():
@@ -399,7 +319,6 @@ class TurnPipeline:
         turn.interrupted = True
         self.generation += 1
         self.audio_out.flush()
-        self.worker.flush_speech()
         if turn.spec_task is not None and not turn.spec_task.done():
             turn.spec_task.cancel()
         task = turn.task
@@ -657,9 +576,6 @@ class TurnPipeline:
                 break
             if not await self._wait_drain(turn, DRAIN_THRESHOLD_SAMPLES, prev_duration + DRAIN_SLACK_S):
                 return
-            self.worker.push_speech(item.pcm16k)
-            if self._on_speech_queued is not None:
-                self._on_speech_queued()
             if not self.audio_out.push(item.pcm48k, turn.audio_gen):
                 return  # flushed in the meantime
             prev_duration = item.duration_s
@@ -696,11 +612,10 @@ class TurnPipeline:
     # ------------------------------------------------------------------ helpers
 
     def _maybe_apply_emotion(self, turn: _Turn) -> None:
-        """Set the Expression_Blender target once the first Clause plays and the fields are known (Req 24.6)."""
+        """Record that the emotion took effect with the first Clause (Req 24.6). The client renders it."""
         if turn.emotion is None or not turn.first_started or turn.emotion_applied:
             return
         turn.emotion_applied = True
-        self.worker.set_expression(turn.emotion[0], turn.emotion[1])
 
     def _send_metrics(self, turn: _Turn, outcome: str) -> None:
         """Exactly one turn `metrics` message; written to the log when the channel is closed (Req 36.9)."""

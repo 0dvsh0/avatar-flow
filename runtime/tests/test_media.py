@@ -3,7 +3,6 @@ from hypothesis import given, settings, strategies as st
 
 from avatar_runtime.media.audio_in import AudioIn
 from avatar_runtime.media.resample import StreamingResampler, resample
-from avatar_runtime.media.sync import PtsAssigner, CaptureClock, av_skew_ms
 from avatar_runtime.media.tracks import FRAME_SAMPLES, OutgoingAudioQueue
 
 
@@ -40,17 +39,6 @@ def test_fanout_identical_samples_in_order():
     ai.close()
     a, b, c = (np.concatenate(g) for g in got)
     assert a.size == 3200 and np.array_equal(a, b) and np.array_equal(a, c)
-
-
-def test_pts_shared_and_monotonic():
-    """Validates: Requirements 26.8"""
-    t = [0.0]
-    pa = PtsAssigner(CaptureClock(lambda: t[0]))
-    s1 = pa.stamp(0.2)
-    t[0] = 0.05
-    s2 = pa.stamp(0.2)
-    assert s2.pts_s >= s1.pts_s + 0.2
-    assert av_skew_ms(s2.audio_pts, s2.video_pts) <= 40.0
 
 
 def test_queue_silence_and_flush():

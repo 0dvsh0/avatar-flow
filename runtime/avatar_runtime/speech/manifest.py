@@ -24,7 +24,7 @@ def resolve_model_path(manifest_path: Path | str, base_dir: Path | str, name: st
 
 
 def require_cpu(device: str, component: str) -> None:
-    """VRAM isolation: only the Avatar_Worker may use CUDA."""
+    """VRAM isolation: no Runtime component allocates CUDA memory (vram-isolation-rules)."""
     if device != "cpu":
         raise ValueError(f"{component} must run on the CPU, got device {device!r}")
 

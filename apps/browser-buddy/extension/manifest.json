@@ -1,0 +1,27 @@
+{
+  "manifest_version": 3,
+  "name": "BrowserBuddy",
+  "version": "0.1.0",
+  "description": "A luminous floating companion spirit: voice reminders, instant time conversion, live search and full-page scraping. 100% open source, local voice.",
+  "minimum_chrome_version": "116",
+  "action": { "default_title": "Open BrowserBuddy" },
+  "side_panel": { "default_path": "sidepanel.html" },
+  "background": { "service_worker": "background.js", "type": "module" },
+  "content_scripts": [
+    { "matches": ["http://*/*", "https://*/*"], "js": ["content.js"], "run_at": "document_idle", "all_frames": false }
+  ],
+  "permissions": ["alarms", "storage", "sidePanel", "offscreen", "notifications", "downloads", "activeTab", "tabs"],
+  "host_permissions": [
+    "http://127.0.0.1:8001/*",
+    "http://localhost:8001/*",
+    "https://html.duckduckgo.com/*",
+    "https://api.duckduckgo.com/*",
+    "https://en.wikipedia.org/*",
+    "https://api.github.com/*"
+  ],
+  "optional_host_permissions": ["http://*/*", "https://*/*"],
+  "web_accessible_resources": [{ "resources": ["worklet.js"], "matches": ["http://*/*", "https://*/*"] }],
+  "content_security_policy": {
+    "extension_pages": "script-src 'self'; object-src 'self'; worker-src 'self'; connect-src 'self' http://127.0.0.1:8001 http://localhost:8001 https://html.duckduckgo.com https://api.duckduckgo.com https://en.wikipedia.org https://api.github.com https:; img-src 'self' data:; style-src 'self'"
+  }
+}

@@ -26,8 +26,8 @@ class UploadStore:
         self,
         root: Path,
         *,
-        face_detector: FaceDetector | None,
-        portrait_size: int,
+        face_detector: FaceDetector | None = None,
+        portrait_size: int = 512,
         default_portrait: bytes | None = None,
     ) -> None:
         self.root = Path(root)
@@ -43,8 +43,6 @@ class UploadStore:
 
     def add_portrait(self, data: bytes) -> str:
         """Validate, crop and store a portrait. Raises PortraitError and stores nothing on rejection."""
-        if self.face_detector is None:
-            raise RuntimeError("no face detector configured")
         import hashlib
 
         sha = hashlib.sha256(data).hexdigest()

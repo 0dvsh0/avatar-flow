@@ -7,3 +7,4 @@ export * from "./workspace/index";
 export * from "./plugin/index";
 export * from "./injection/index";
 export * from "./reference/index";
+export * from "./avatar/index";

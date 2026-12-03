@@ -1,4 +1,4 @@
-"""POST /purge: delete cached Avatar_Conditioning, Speaker_Conditionals and stored uploads (Req 19.14-19.16)."""
+"""POST /purge: delete cached Speaker_Conditionals and stored uploads (Req 19.14-19.16)."""
 from __future__ import annotations
 
 import asyncio
@@ -18,7 +18,6 @@ def build_purge_router() -> APIRouter:
         try:
             with state.sessions.exclusive():  # no Session may start while deleting
                 def delete_all() -> None:
-                    state.services.worker.conditioning_cache.purge()
                     state.services.speaker_cache.clear()
                     state.uploads.purge()
 

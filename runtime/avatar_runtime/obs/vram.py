@@ -1,4 +1,4 @@
-"""Avatar_Worker CUDA memory reporting (Req 4.7, 4.8).
+"""CUDA memory guard (Req 4.7, 4.8): no Runtime component should allocate any.
 
 The probe returns ``(current_bytes, peak_bytes)`` for the process that hosts the
 Avatar_Worker, or ``None`` when no CUDA device is usable. torch is imported lazily.

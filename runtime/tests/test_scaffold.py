@@ -15,7 +15,7 @@ def test_config_and_manifest_parse():
     entries = json.loads((ROOT / "model_manifest.json").read_text(encoding="utf-8"))
     assert entries and len({e["name"] for e in entries}) == len(entries)
     for e in entries:
-        assert set(e) == {"name", "path", "sha256", "source_url", "license"}
-        assert all(isinstance(v, str) and v for v in e.values())
+        assert {"name", "path", "sha256", "source_url", "license"} <= set(e) <= {"name", "path", "sha256", "source_url", "license", "optional"}
+        assert all(isinstance(v, str) and v for k, v in e.items() if k != "optional")
     # Names the runtime resolves by default (config.llm.model and the speech wrappers).
     assert {"qwen3.5-2b", "chatterbox-nano", "whisper-base-int8"} <= {e["name"] for e in entries}

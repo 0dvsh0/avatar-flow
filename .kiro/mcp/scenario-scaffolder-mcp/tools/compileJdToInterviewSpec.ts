@@ -2,7 +2,7 @@
  * `compile_jd_to_interview_spec` implementation (skinwalker-interviewer Req 16).
  * Calls the same `compile` export as the app. Pure and offline: no network, clock or random source.
  */
-import { compile, type CompileSettings } from "../../../../apps/custom-interviewer/src/compiler/index.js";
+import { compile, type CompileSettings } from "../../../../apps/exorcism-interview/src/compiler/index.js";
 import { ToolError, type ToolImplementations } from "../src/server.js";
 import type { CompileJdInput, InterviewSpecOutput } from "../src/tools.js";
 

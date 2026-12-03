@@ -7,5 +7,5 @@
     "types": ["node"],
     "noEmit": true
   },
-  "include": ["src", "tools", "../../../apps/explainer-buddy/src/vite-env.d.ts"]
+  "include": ["src", "tools", "study-graph"]
 }

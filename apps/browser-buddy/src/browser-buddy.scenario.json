@@ -1,0 +1,59 @@
+{
+  "id": "browser-buddy",
+  "version": 1,
+  "initial": "companion",
+  "defaultMode": "reactive",
+  "states": [
+    {
+      "id": "companion",
+      "kind": "normal",
+      "assessable": ["helped"],
+      "allowedWorkspace": ["SHOW_CARD", "SET_MOOD"],
+      "allowedEmotions": ["neutral", "warm", "curious", "impressed", "skeptical"],
+      "defaultEmotion": "warm",
+      "fallbackLine": "I'm here. Ask me anything about this page."
+    },
+    {
+      "id": "farewell",
+      "kind": "pass",
+      "assessable": [],
+      "allowedWorkspace": ["SHOW_CARD", "SET_MOOD"],
+      "allowedEmotions": ["neutral", "warm", "impressed"],
+      "defaultEmotion": "warm",
+      "fallbackLine": "Happy to help. See you next time."
+    },
+    {
+      "id": "dismissed",
+      "kind": "fail",
+      "assessable": [],
+      "allowedWorkspace": ["SET_MOOD"],
+      "allowedEmotions": ["neutral", "stern"],
+      "defaultEmotion": "neutral",
+      "fallbackLine": "Okay, I'll stay quiet."
+    }
+  ],
+  "transitions": [
+    {
+      "id": "companion-to-farewell",
+      "from": "companion",
+      "to": "farewell",
+      "guard": { "op": "rubric", "node": "helped", "status": "verified" }
+    },
+    {
+      "id": "companion-to-dismissed",
+      "from": "companion",
+      "to": "dismissed",
+      "guard": { "op": "gte", "left": { "ref": "tension" }, "right": { "lit": 0.95 } },
+      "priority": -1
+    }
+  ],
+  "rubric": [
+    {
+      "id": "helped",
+      "required": true,
+      "policy": "llm_assessed",
+      "prerequisites": []
+    }
+  ],
+  "tension": { "initial": 0, "decayPerSec": 0.02, "rules": [] }
+}

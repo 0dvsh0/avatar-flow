@@ -4,12 +4,12 @@
     {
       "name": "Verify specs and FSM",
       "trigger": "PostFileSave",
-      "matcher": "(\\.scenario\\.json$)|(packages[\\\\/]avatar-os-core[\\\\/]src[\\\\/].*\\.ts$)|(\\.kiro[\\\\/]specs[\\\\/])|(apps[\\\\/](explainer-buddy|custom-interviewer)[\\\\/](src|scripts)[\\\\/])",
+      "matcher": "(\\.scenario\\.json$)|(packages[\\\\/](avatar-os-core|avatar-gl)[\\\\/](src|scripts)[\\\\/].*\\.ts$)|(\\.kiro[\\\\/]specs[\\\\/])|(apps[\\\\/](exorcism-interview|browser-buddy)[\\\\/](src|scripts)[\\\\/])",
       "action": {
         "type": "command",
         "command": "node scripts/verify-specs-and-fsm.mjs"
       },
-      "timeout": 540
+      "timeout": 900
     }
   ]
 }

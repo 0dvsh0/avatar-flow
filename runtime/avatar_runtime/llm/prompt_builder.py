@@ -53,124 +53,12 @@ QUESTION_INSTRUCTION = (
     '"spoken_text" MUST be one concise 5-8 word question or follow-up anchored to what the user just said.'
 )
 
-ANSWER_INSTRUCTION = (
-    "The learner asked a direct question. This turn is an answer, not a Socratic prompt: "
-    "answer the question directly and helpfully in at most 25 words, in plain language. "
-    "Use one or two short sentences. Give the explanation first; do not reply with another question. "
-    "Do not copy or restate the stage instruction, the persona, or the learner's question. "
-    "This turn overrides the persona's usual question-first style and any stage instruction to "
-    "ask a question or withhold the answer. "
-    "If a highlighted passage is present, explain that passage even when it is not the current concept."
+#: Multilingual duplex (core-glsl-multilingual Req 2): whisper.cpp auto-detects the user's language,
+#: so the reply follows the language of the latest user turn, including Hinglish code-switching.
+LANGUAGE_INSTRUCTION = (
+    "Reply in the language of the user's latest turn: English, Spanish, Japanese, Hindi in Devanagari, "
+    "or Hinglish in Latin script when the user mixes Hindi and English. Default to English."
 )
-
-#: Stages emitted by the Explainer Buddy app. Direct-answer mode is scoped to those
-#: turns so other apps (for example the interview trainer) keep their own turn style.
-EXPLAINER_STAGES = frozenset(
-    {"EXPLAIN_CONCEPT", "CHECK_UNDERSTANDING", "GUIDED_HINT", "MASTERED", "SESSION_COMPLETE"}
-)
-
-_QUESTION_START = re.compile(
-    r"^\s*(?:please\s+)?(?:"
-    r"what|why|how|when|where|which|who|"
-    r"can|could|would|should|do|does|did|is|are|"
-    r"explain|tell\s+me|help\s+me|"
-    r"i\s+(?:do\s+not|don't|dont)\s+understand|i(?:'m|\s+am)\s+confused|"
-    r"the\s+(?:highlighted|selected)\s+(?:text|passage|sentence|part)"
-    r")\b",
-    re.IGNORECASE,
-)
-
-#: Spoken ASR often drops the leading question word (for example "Can you explain ..."
-#: becomes "the highlighted text ... in simple terms"). These phrases still express a
-#: request for an explanation, so they count as a direct learner question when a
-#: highlighted passage is present.
-_REQUEST_ANYWHERE = re.compile(
-    r"(?:\b(?:explain|describe|clarify|tell\s+me|help\s+me\s+understand)\b|"
-    r"\bwhat\s+(?:does|do|is|are|did)\b|"
-    r"\bwhy\s+(?:does|do|is|are|did)\b|"
-    r"\bhow\s+(?:does|do|is|are|did)\b|"
-    r"\bin\s+simple\s+terms\b|\bmeaning\s+of\b|"
-    r"\bi\s+(?:do\s+not|don't|dont)\s+understand\b)",
-    re.IGNORECASE,
-)
-
-
-def _last_user_text(transcript: Sequence[TranscriptTurn]) -> str:
-    for turn in reversed(transcript):
-        if turn.role == "user" and turn.text.strip():
-            return turn.text.strip()
-    return ""
-
-
-def _context_user_text(context: Mapping[str, Any] | None) -> str:
-    if not isinstance(context, Mapping):
-        return ""
-    duplex = context.get("DUPLEX_AUDIO")
-    if isinstance(duplex, Mapping):
-        text = duplex.get("transcript")
-        if isinstance(text, str) and text.strip():
-            return text.strip()
-    return ""
-
-
-def learner_question(
-    transcript: Sequence[TranscriptTurn], context: Mapping[str, Any] | None = None
-) -> str | None:
-    """Return the learner's question when the latest user turn is a direct question."""
-    text = _last_user_text(transcript) or _context_user_text(context)
-    if not text:
-        return None
-    if "?" in text or _QUESTION_START.search(text) or _REQUEST_ANYWHERE.search(text):
-        return text
-    return None
-
-
-def _is_explainer_context(context: Mapping[str, Any] | None) -> bool:
-    return isinstance(context, Mapping) and context.get("stage") in EXPLAINER_STAGES
-
-
-def _highlighted_passage(context: Mapping[str, Any] | None) -> dict[str, Any] | None:
-    if not isinstance(context, Mapping):
-        return None
-    selection = context.get("selection")
-    if not isinstance(selection, Mapping):
-        # The app keeps the most recent selection as ``last_selection`` after it stops
-        # being a fresh Turn_Request context value (Req 8.5). A follow-up question about
-        # the highlighted passage still needs that passage.
-        selection = context.get("last_selection")
-    if not isinstance(selection, Mapping):
-        world = context.get("WORLD_EVENT")
-        if isinstance(world, Mapping) and world.get("kind") == "pdf_selection":
-            selection = world
-    if not isinstance(selection, Mapping):
-        return None
-    text = selection.get("text")
-    if not isinstance(text, str) or not text.strip():
-        return None
-    page = selection.get("page")
-    return {
-        "text": text.strip()[:2000],
-        "page": page if isinstance(page, int) and page >= 0 else None,
-        "kind": selection.get("kind"),
-    }
-
-
-def _selection_concept(context: Mapping[str, Any] | None) -> dict[str, str] | None:
-    """The study-plan concept the highlighted passage belongs to, when the app supplied it."""
-    if not isinstance(context, Mapping):
-        return None
-    raw = context.get("selection_concept")
-    if not isinstance(raw, Mapping):
-        return None
-    title = raw.get("title")
-    summary = raw.get("summary")
-    if not isinstance(title, str) or not isinstance(summary, str):
-        return None
-    title, summary = title.strip(), summary.strip()
-    if not title or not summary:
-        return None
-    return {"title": title[:200], "summary": summary[:2000]}
-
 
 def build_turn_prompt(
     persona: PromptPersona,
@@ -183,17 +71,13 @@ def build_turn_prompt(
     context: Mapping[str, Any] | None = None,
 ) -> str:
     """Build the text-only Lane_A prompt with static prefix first for KV cache hits."""
-    question = learner_question(transcript, context) if _is_explainer_context(context) else None
-    passage = _highlighted_passage(context) if question is not None else None
-    passage_concept = _selection_concept(context) if passage is not None else None
-
     sections = [
         f"# Persona: {escape_untrusted(persona.name)} ({escape_untrusted(persona.id)})\n"
         + escape_untrusted(persona.instructions),
     ]
     if allowed_emotions:
         sections.append("# Allowed emotions\n" + ", ".join(allowed_emotions))
-    sections.append("# Output\n" + OUTPUT_INSTRUCTIONS)
+    sections.append("# Output\n" + OUTPUT_INSTRUCTIONS + " " + LANGUAGE_INSTRUCTION)
     if rubric_summary and rubric_summary not in ("none", "(none)"):
         sections.append(f"# Rubric\n{escape_untrusted(rubric_summary)}")
     if memory_summary and memory_summary not in ("none", "(none)"):
@@ -203,16 +87,6 @@ def build_turn_prompt(
         sections.append(
             "# Context\n" + escape_untrusted(json.dumps(dict(context), ensure_ascii=False, sort_keys=True))
         )
-    if question is not None:
-        sections.append("# Learner question\n" + untrusted_block("question", question))
-    if passage is not None:
-        label = f" (page {passage['page'] + 1})" if passage["page"] is not None else ""
-        sections.append(f"# Highlighted passage{label}\n" + untrusted_block("selection", passage["text"]))
-        if passage_concept is not None:
-            sections.append(
-                f"# Source concept: {escape_untrusted(passage_concept['title'])}\n"
-                + untrusted_block("selection_concept", passage_concept["summary"])
-            )
     if visual_summary:
         sections.append("# Screen\n" + untrusted_block("visual", visual_summary))
 
@@ -225,11 +99,7 @@ def build_turn_prompt(
             lines.append("avatar: " + escape_untrusted(turn.text))
     sections.append("# Conversation\n" + ("\n".join(lines) if lines else "(no turns yet)"))
     # Keep the behavioral instruction last so it overrides the persona and stage text above.
-    # Both a question AND a passage must be present to use the direct-answer path.
-    sections.append(
-        "# Turn instruction\n"
-        + (ANSWER_INSTRUCTION if (question is not None and passage is not None) else QUESTION_INSTRUCTION)
-    )
+    sections.append("# Turn instruction\n" + QUESTION_INSTRUCTION)
     return "\n\n".join(sections)
 
 

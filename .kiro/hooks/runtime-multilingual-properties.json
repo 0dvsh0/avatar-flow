@@ -1,0 +1,16 @@
+{
+  "version": "v1",
+  "hooks": [
+    {
+      "name": "Runtime multilingual and barge-in tests",
+      "trigger": "PostFileSave",
+      "description": "Runs the Python tests for language detection, TTS routing, /buddy endpoints, the turn pipeline barge-in flush and the startup gate.",
+      "matcher": "runtime[\\\\/](avatar_runtime|tests)[\\\\/].*\\.py$",
+      "action": {
+        "type": "command",
+        "command": "cd runtime && .venv/Scripts/python.exe -m pytest tests/test_multilingual.py tests/test_turn_pipeline.py tests/test_startup.py -q",
+        "timeout": 300
+      }
+    }
+  ]
+}

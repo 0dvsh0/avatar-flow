@@ -98,7 +98,7 @@ async def amain(args: argparse.Namespace) -> int:
 def main(argv: list[str] | None = None) -> int:
     p = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
     p.add_argument("--settings", help="path to config.toml (default runtime/config.toml)")
-    p.add_argument("--portrait", help="portrait image; starts the Avatar_Worker so video load is present")
+    p.add_argument("--portrait", help="ignored: the avatar renders in the browser")
     return asyncio.run(amain(p.parse_args(argv)))
 
 

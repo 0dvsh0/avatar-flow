@@ -16,6 +16,9 @@ importers:
       '@modelcontextprotocol/sdk':
         specifier: ^1.12.0
         version: 1.32.2(zod@3.25.76)
+      pdfjs-dist:
+        specifier: 4.10.38
+        version: 4.10.38
       zod:
         specifier: ^3.25.0
         version: 3.25.76
@@ -29,6 +32,40 @@ importers:
       tsx:
         specifier: ^4.19.0
         version: 4.23.15
+      typescript:
+        specifier: ^5.6.0
+        version: 5.9.3
+      vitest:
+        specifier: ^2.1.0
+        version: 2.1.9(@types/node@20.19.43)(jsdom@25.0.1)
+
+  apps/browser-buddy:
+    dependencies:
+      '@avatar-flow/avatar-gl':
+        specifier: workspace:*
+        version: link:../../packages/avatar-gl
+      '@avatar-flow/core':
+        specifier: workspace:*
+        version: link:../../packages/avatar-os-core
+      '@mozilla/readability':
+        specifier: ^0.5.0
+        version: 0.5.0
+      zod:
+        specifier: ^3.23.8
+        version: 3.25.76
+    devDependencies:
+      '@types/chrome':
+        specifier: ^0.0.270
+        version: 0.0.270
+      esbuild:
+        specifier: ^0.21.5
+        version: 0.21.5
+      fast-check:
+        specifier: ^3.23.2
+        version: 3.23.2
+      jsdom:
+        specifier: ^25.0.1
+        version: 25.0.1
       typescript:
         specifier: ^5.6.0
         version: 5.9.3
@@ -55,7 +92,7 @@ importers:
         specifier: ^2.1.0
         version: 2.1.9(@types/node@20.19.43)(jsdom@25.0.1)
 
-  apps/custom-interviewer:
+  apps/exorcism-interview:
     dependencies:
       '@avatar-flow/core':
         specifier: workspace:*
@@ -92,51 +129,17 @@ importers:
         specifier: ^2.1.0
         version: 2.1.9(@types/node@20.19.43)(jsdom@25.0.1)
 
-  apps/explainer-buddy:
-    dependencies:
-      '@avatar-flow/core':
-        specifier: workspace:*
-        version: link:../../packages/avatar-os-core
-      pdfjs-dist:
-        specifier: 4.10.38
-        version: 4.10.38
-      zod:
-        specifier: ^3.23.8
-        version: 3.25.76
-    devDependencies:
-      '@types/react':
-        specifier: ^18.3.5
-        version: 18.3.31
-      fast-check:
-        specifier: ^3.23.2
-        version: 3.23.2
-      jsdom:
-        specifier: ^25.0.1
-        version: 25.0.1
-      react:
-        specifier: ^18.3.1
-        version: 18.3.1
-      typescript:
-        specifier: ^5.6.0
-        version: 5.9.3
-      vite-node:
-        specifier: ^2.1.0
-        version: 2.1.9(@types/node@20.19.43)
-      vitest:
-        specifier: ^2.1.0
-        version: 2.1.9(@types/node@20.19.43)(jsdom@25.0.1)
-
   client:
     dependencies:
       '@avatar-flow/app-core-demo':
         specifier: workspace:*
         version: link:../apps/core-demo
-      '@avatar-flow/app-custom-interviewer':
+      '@avatar-flow/app-exorcism-interview':
         specifier: workspace:*
-        version: link:../apps/custom-interviewer
-      '@avatar-flow/app-explainer-buddy':
+        version: link:../apps/exorcism-interview
+      '@avatar-flow/avatar-gl':
         specifier: workspace:*
-        version: link:../apps/explainer-buddy
+        version: link:../packages/avatar-gl
       '@avatar-flow/core':
         specifier: workspace:*
         version: link:../packages/avatar-os-core
@@ -171,6 +174,22 @@ importers:
       vite:
         specifier: ^5.4.8
         version: 5.4.21(@types/node@20.19.43)
+      vitest:
+        specifier: ^2.1.0
+        version: 2.1.9(@types/node@20.19.43)(jsdom@25.0.1)
+
+  packages/avatar-gl:
+    dependencies:
+      '@avatar-flow/core':
+        specifier: workspace:*
+        version: link:../avatar-os-core
+    devDependencies:
+      fast-check:
+        specifier: ^3.23.2
+        version: 3.23.2
+      typescript:
+        specifier: ^5.6.0
+        version: 5.9.3
       vitest:
         specifier: ^2.1.0
         version: 2.1.9(@types/node@20.19.43)(jsdom@25.0.1)
@@ -654,6 +673,10 @@ packages:
       '@cfworker/json-schema':
         optional: true
 
+  '@mozilla/readability@0.5.0':
+    resolution: {integrity: sha512-Z+CZ3QaosfFaTqvhQsIktyGrjFjSC0Fa4EMph4mqKnWhmyoGICsV/8QK+8HpXut6zV7zwfWwqDmEjtk1Qf6EgQ==}
+    engines: {node: '>=14.0.0'}
+
   '@napi-rs/canvas-android-arm64@0.1.100':
     resolution: {integrity: sha512-hjhCKhntPv9+t4ckHymdx0phYNcVW+GKQR6Lzw2zE+pOVjOplSmtx9nNNknTjbEDLcuLZqA1y8ufKg1XfgftzQ==}
     engines: {node: '>= 10'}
@@ -873,8 +896,20 @@ packages:
   '@types/babel__traverse@7.28.0':
     resolution: {integrity: sha512-8PvcXf70gTDZBgt9ptxJ8elBeBjcLOAcOtoO/mPJjtji1+CdGbHgm77om1GrsPxsiE+uXIpNSK64UYaIwQXd4Q==}
 
+  '@types/chrome@0.0.270':
+    resolution: {integrity: sha512-ADvkowV7YnJfycZZxL2brluZ6STGW+9oKG37B422UePf2PCXuFA/XdERI0T18wtuWPx0tmFeZqq6MOXVk1IC+Q==}
+
   '@types/estree@1.0.10':
     resolution: {integrity: sha512-lTyOMnOcmRBzdCv6/4zUZCrEhV0xrqQiUZBZtVcbmLHBXKLnN8q89v/wKRF/Q0HbwVsqbIG3o5HDoFl9sduM+g==}
+
+  '@types/filesystem@0.0.36':
+    resolution: {integrity: sha512-vPDXOZuannb9FZdxgHnqSwAG/jvdGM8Wq+6N4D/d80z+D4HWH+bItqsZaVRQykAn6WEVeEkLm2oQigyHtgb0RA==}
+
+  '@types/filewriter@0.0.33':
+    resolution: {integrity: sha512-xFU8ZXTw4gd358lb2jw25nxY9QAgqn2+bKKjKOYfNCzN4DKCFetK7sPtrlpg66Ywe3vWY9FNxprZawAh9wfJ3g==}
+
+  '@types/har-format@1.2.16':
+    resolution: {integrity: sha512-fluxdy7ryD3MV6h8pTfTYpy/xQzCFC7m89nOH9y94cNqJ1mDIDPut7MnRHI3F6qRmh/cT2fUjG1MLdCNb4hE9A==}
 
   '@types/node@20.19.43':
     resolution: {integrity: sha512-6oYBAi5ikg4Pl+kGsoYtawUMBT2zZMCvPNF7pVLnHZfd1zf38DRiWn/gT01RYCdUqkv7Fhr+C9ot4/tb+2sVvA==}
@@ -2069,6 +2104,8 @@ snapshots:
     transitivePeerDependencies:
       - supports-color
 
+  '@mozilla/readability@0.5.0': {}
+
   '@napi-rs/canvas-android-arm64@0.1.100':
     optional: true
 
@@ -2220,7 +2257,20 @@ snapshots:
     dependencies:
       '@babel/types': 7.29.15
 
+  '@types/chrome@0.0.270':
+    dependencies:
+      '@types/filesystem': 0.0.36
+      '@types/har-format': 1.2.16
+
   '@types/estree@1.0.10': {}
+
+  '@types/filesystem@0.0.36':
+    dependencies:
+      '@types/filewriter': 0.0.33
+
+  '@types/filewriter@0.0.33': {}
+
+  '@types/har-format@1.2.16': {}
 
   '@types/node@20.19.43':
     dependencies:

@@ -1,4 +1,10 @@
-"""ASR_Engine interface, fake and whisper.cpp wrapper (Req 22.7)."""
+"""ASR_Engine interface, fake and whisper.cpp wrapper (Req 22.7).
+
+whisper.cpp runs with ``language="auto"`` (core-glsl-multilingual Req 2): it detects the
+language of every utterance, so English, Spanish, Japanese, Hindi and code-switched
+Hinglish all transcribe without a mode switch. The multilingual ``ggml-base`` model is the
+default; ``ggml-small`` is used when provisioned for better Hinglish accuracy.
+"""
 
 from __future__ import annotations
 
@@ -51,11 +57,12 @@ class FakeAsrEngine:
 
 
 class WhisperCppAsrEngine:
-    """whisper.cpp (``base`` or ``distil-small`` int8) on the CPU, loaded lazily."""
+    """whisper.cpp (multilingual ``base`` or ``small``) on the CPU, loaded lazily."""
 
-    def __init__(self, model_path: Path | str, device: str = "cpu", n_threads: int = 4) -> None:
+    def __init__(self, model_path: Path | str, device: str = "cpu", n_threads: int = 4, language: str = "auto") -> None:
         require_cpu(device, "ASR_Engine")
         self._model_path = str(model_path)
+        self.language = language
         self._n_threads = n_threads
         self._model = None
         self._lock = threading.Lock()
@@ -82,7 +89,7 @@ class WhisperCppAsrEngine:
                 single_segment=True,
                 no_timestamps=False,
                 no_context=True,
-                language="en",
+                language=self.language,
                 greedy={"best_of": 1},
                 temperature=0.0,
                 temperature_inc=0.0,

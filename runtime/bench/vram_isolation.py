@@ -7,7 +7,7 @@ Checks:
   1. Every process in the Runtime_Process_Tree other than the Runtime process itself uses 0 MiB of GPU
      memory (absent from ``--query-compute-apps`` or listed with 0 MiB). A listed process whose memory
      nvidia-smi reports as N/A cannot be shown to use 0 MiB, so it fails.
-  2. The Runtime process (Avatar_Worker host) uses at most the ceiling, per nvidia-smi.
+  2. The Runtime process uses no VRAM at all (the avatar renders in the browser), per nvidia-smi.
   3. If ``--health-url`` is given, /health ``vram.peak_mib`` <= ceiling and the monitor is available.
 Under WSL2 some drivers do not list per-process rows; the script then prints a note and check 1 relies on
 the tree having no listed rows, which you should confirm with the Windows-side ``nvidia-smi`` as well.

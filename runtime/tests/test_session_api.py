@@ -3,22 +3,16 @@ from __future__ import annotations
 
 import asyncio
 import io
-import json
 import wave
-from pathlib import Path
 
 import numpy as np
 import pytest
 from fastapi.testclient import TestClient
 from PIL import Image
 
-from avatar_runtime.avatar.channel_map import blender_config_from_json
-from avatar_runtime.avatar.portrait import FaceBox
-from avatar_runtime.avatar.worker import AvatarWorker, ChunkResult, FakeBackend
 from avatar_runtime.config import PathsConfig, Settings
 from avatar_runtime.llm.lane_a import LaneA
 from avatar_runtime.main import create_app
-from avatar_runtime.media.sync import PtsAssigner
 from avatar_runtime.memory.embedding import FakeEmbeddingEncoder
 from avatar_runtime.obs.vram import VramMonitor
 from avatar_runtime.services import RuntimeServices
@@ -26,9 +20,7 @@ from avatar_runtime.session.events_channel import EventsChannel
 from avatar_runtime.session.manager import SessionManager, validate_persona
 from avatar_runtime.session.peer import (
     ConnectionWatchdog,
-    MediaPump,
     PeerError,
-    VideoFrameSource,
     validate_offer_sdp,
 )
 from avatar_runtime.session.uploads import UploadStore
@@ -40,17 +32,11 @@ from avatar_runtime.startup import Environment
 
 from .test_turn_pipeline import FakeChannel
 
-ROOT = Path(__file__).resolve().parents[1]
-CFG = blender_config_from_json(
-    json.loads((ROOT / "channel_map.json").read_text(encoding="utf-8")),
-    json.loads((ROOT / "preset_table.json").read_text(encoding="utf-8")),
-    300,
-)
 ORIGIN = "http://127.0.0.1:5173"
 H = {"Origin": ORIGIN}
 ENV = Environment((3, 11, 0), "Linux", "5.15.0-microsoft-standard-WSL2")
 PERSONA = {"id": "pat", "name": "Pat", "style": "calm", "defaultEmotion": "neutral", "defaultIntensity": 0.5}
-OFFER = "v=0\r\nm=audio 9 UDP/TLS/RTP/SAVPF 111\r\nm=video 9 UDP/TLS/RTP/SAVPF 96\r\nm=application 9 UDP/DTLS/SCTP webrtc-datachannel\r\n"
+OFFER = "v=0\r\nm=audio 9 UDP/TLS/RTP/SAVPF 111\r\nm=application 9 UDP/DTLS/SCTP webrtc-datachannel\r\n"
 
 
 class FakePeer:
@@ -83,7 +69,6 @@ class StubLaneB:
 
 def make_services(**over) -> RuntimeServices:
     base = dict(
-        worker=AvatarWorker(FakeBackend(), CFG),
         speaker_cache=SpeakerConditionalsCache(),
         encoder=FakeEmbeddingEncoder(),
         tts=FakeTtsEngine(0.02),
@@ -91,8 +76,6 @@ def make_services(**over) -> RuntimeServices:
         vad_factory=lambda: Vad(EnergyVadModel(), 700),
         lane_a=LaneA(port=1),
         lane_b_factory=StubLaneB,
-        face_detector=lambda rgb: [FaceBox(200, 200, 150, 150)],
-        default_portrait=b"default-portrait",
         portrait_size=64,
     )
     base.update(over)
@@ -142,7 +125,7 @@ def test_health_reports_components_vram_schema_and_counters(tmp_path):
     with client as c:
         body = c.get("/health").json()
     assert body["ready"] is True
-    assert set(body["components"]) == {"avatar_worker", "tts_engine", "vad", "asr_engine", "llm_server", "embedding_encoder"}
+    assert set(body["components"]) == {"tts_engine", "vad", "asr_engine", "llm_server", "embedding_encoder"}
     assert body["vram"] == {"available": True, "current_mib": 100, "peak_mib": 200, "ceiling_mib": 6656}
     assert body["memory"]["state"] == "ready"
     assert body["schema_versions"]["channel_message"] == 1
@@ -243,10 +226,7 @@ def test_session_lifecycle_busy_offer_end_and_cache_retention(tmp_path):
         assert c.delete(f"/sessions/{sid}", headers=H).json() == {"ended": True}
         assert FakePeer.instances[0].closed
         assert c.delete(f"/sessions/{sid}", headers=H).status_code == 404
-        cache = services.worker.conditioning_cache
-        assert len(cache) == 1  # Avatar_Conditioning is retained (18.8)
         assert create(c).status_code == 200  # a new Session can start
-        assert len(cache) == 1  # and reuses the cached conditioning (19.11)
 
 
 def test_voice_conditionals_computed_once_and_cached_across_sessions(tmp_path):
@@ -271,17 +251,6 @@ def test_voice_conditioning_failure_rejects_session_and_caches_nothing(tmp_path)
         assert (r.status_code, r.json()["code"]) == (500, "VOICE_CONDITIONING_FAILED")
         assert c.get("/health").json()["session_active"] is False
     assert len(services.speaker_cache) == 0
-
-
-def test_avatar_conditioning_failure_aborts_session_start(tmp_path):
-    services = make_services()
-    services.worker._cache._prepare = lambda b: (_ for _ in ()).throw(RuntimeError("boom"))
-    client, _ = make_client(tmp_path, services)
-    with client as c:
-        r = create(c)
-        assert (r.status_code, r.json()["code"]) == (500, "AVATAR_CONDITIONING_FAILED")
-        assert c.get("/health").json()["session_active"] is False
-    assert len(services.worker.conditioning_cache) == 0
 
 
 def test_create_references_rejected_or_unknown_uploads(tmp_path):
@@ -313,17 +282,19 @@ def test_portrait_upload_validates_and_stores(tmp_path):
     with client as c:
         r = c.post("/uploads/portrait", content=image_bytes(640, 640, "PNG"))
         assert r.status_code == 200 and len(r.json()["sha256"]) == 64
-        assert c.post("/uploads/portrait", content=image_bytes(300, 300, "PNG")).json() == {"code": "IMAGE_TOO_SMALL"}
+        assert c.post("/uploads/portrait", content=image_bytes(300, 300, "PNG")).json() == {"code": "IMAGE_TOO_SMALL"}  # still validated
         assert c.post("/uploads/portrait", content=b"junk").json() == {"code": "UNSUPPORTED_IMAGE"}
         r = c.post("/uploads/portrait", content=b"\x89PNG\r\n\x1a\n" + b"\0" * 10_485_800)
         assert (r.status_code, r.json()) == (413, {"code": "IMAGE_TOO_LARGE"})
     assert any((tmp_path / "uploads" / "portrait").iterdir())
 
 
-def test_portrait_upload_without_face_detector_is_not_ready(tmp_path):
-    client, _ = make_client(tmp_path, make_services(face_detector=None))
+def test_portrait_upload_needs_no_face_detector_and_is_cropped_square(tmp_path):
+    client, _ = make_client(tmp_path)
     with client as c:
-        assert c.post("/uploads/portrait", content=image_bytes(640, 640, "PNG")).status_code == 503
+        assert c.post("/uploads/portrait", content=image_bytes(800, 600, "PNG")).status_code == 200
+    stored = next((tmp_path / "uploads" / "portrait").iterdir())
+    assert Image.open(stored).size == (64, 64)
 
 
 def test_frame_upload_rules(tmp_path):
@@ -353,12 +324,12 @@ def test_purge_rejected_while_session_active_and_deletes_everything_otherwise(tm
         sid = create(c, voice_sha256=sha).json()["session_id"]
         r = c.post("/purge")
         assert (r.status_code, r.json()) == (409, {"code": "SESSION_ACTIVE"})
-        assert len(services.worker.conditioning_cache) == 1 and len(services.speaker_cache) == 1
+        assert len(services.speaker_cache) == 1
         assert (tmp_path / "uploads" / "voice").exists()
 
         c.delete(f"/sessions/{sid}", headers=H)
         assert c.post("/purge").json() == {"purged": True}
-        assert len(services.worker.conditioning_cache) == 0 and len(services.speaker_cache) == 0
+        assert len(services.speaker_cache) == 0
         assert not (tmp_path / "uploads").exists()
 
 
@@ -415,9 +386,9 @@ def test_watchdog_connect_and_disconnect_timers():
 # ---------------------------------------------------------------- peer helpers, channel
 
 
-def test_offer_sdp_must_hold_one_video_one_audio():
+def test_offer_sdp_holds_one_audio_section_and_no_video():
     validate_offer_sdp(OFFER)
-    for bad in ("", "m=audio 9 x\r\n", OFFER + "m=video 9 x\r\n", OFFER + "m=audio 9 x\r\n", OFFER.replace("m=application", "m=text")):
+    for bad in ("", "m=application 9 x\r\n", OFFER + "m=video 9 x\r\n", OFFER + "m=audio 9 x\r\n", OFFER.replace("m=application", "m=text")):
         with pytest.raises(PeerError):
             validate_offer_sdp(bad)
 
@@ -426,59 +397,6 @@ def test_persona_validation_matches_strict_schema():
     assert validate_persona(PERSONA) == PERSONA
     with pytest.raises(Exception):
         validate_persona({**PERSONA, "name": ""})
-
-
-def chunk(fps=25, speaking=True, repeated=False, n=5):
-    frames = [np.full((4, 4, 3), i, dtype=np.uint8) for i in range(n)]
-    return ChunkResult(0, frames, fps, 10.0, speaking, repeated)
-
-
-def test_video_source_paces_frames_and_repeats_when_empty():
-    async def go():
-        now = [0.0]
-        slept: list[float] = []
-
-        async def sleep(s):
-            slept.append(round(s, 6))
-            now[0] += s
-
-        src = VideoFrameSource(clock=lambda: now[0], sleep=sleep)
-        pts = PtsAssigner()
-        src.push_chunk(chunk(), pts.stamp(0.2))
-        out = [await src.next() for _ in range(7)]
-        return out, slept
-
-    out, slept = asyncio.run(go())
-    assert [int(a[0, 0, 0]) for a, _ in out] == [0, 1, 2, 3, 4, 4, 4]  # last frame repeats
-    assert all(b > a for (_, a), (_, b) in zip(out, out[1:]))  # PTS strictly increasing
-    assert slept and all(abs(s - 0.04) < 1e-6 for s in slept)
-
-
-def test_media_pump_routes_chunks_and_marks_first_speech_frame():
-    import queue
-
-    class W:
-        fps = 25
-        results: queue.Queue = queue.Queue()
-
-        def request_chunk(self):
-            return True
-
-    class Turns:
-        marks = 0
-
-        def note_video_frame(self):
-            self.marks += 1
-
-    turns = Turns()
-
-    w = W()
-    w.results.put(chunk(speaking=False))
-    w.results.put(chunk(speaking=True))
-    w.results.put(chunk(speaking=True, repeated=True))
-    video = VideoFrameSource()
-    pump = MediaPump(w, video, turns)
-    assert pump.drain() == 3 and video.backlog == 15 and turns.marks == 1
 
 
 def test_events_channel_counts_invalid_messages_and_keeps_seq():

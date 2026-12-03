@@ -1,0 +1,16 @@
+{
+  "version": "v1",
+  "hooks": [
+    {
+      "name": "GLSL uniforms clamped and barge-in flush properties",
+      "trigger": "PostFileSave",
+      "description": "Runs the fast-check suites proving viseme/emotion uniforms stay in [0,1] and USER_INTERRUPT flushes the viseme queue and audio sources within one tick.",
+      "matcher": "(packages[\\\\/](avatar-os-core[\\\\/]src[\\\\/]avatar|avatar-gl[\\\\/]src)[\\\\/].*\\.ts$)|(apps[\\\\/]exorcism-interview[\\\\/]src[\\\\/]avatar[\\\\/])|(apps[\\\\/]browser-buddy[\\\\/]src[\\\\/]ui[\\\\/])",
+      "action": {
+        "type": "command",
+        "command": "pnpm --filter @avatar-flow/core exec vitest --run src/avatar && pnpm --filter @avatar-flow/avatar-gl exec vitest --run",
+        "timeout": 300
+      }
+    }
+  ]
+}

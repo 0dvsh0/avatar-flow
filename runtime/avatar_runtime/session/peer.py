@@ -2,7 +2,8 @@
 
 Everything that needs aiortc or PyAV is imported inside functions, so the module
 imports without them and tests run with fakes. The pure parts (SDP check,
-connection watchdog, video pacing, render pump) carry the logic worth testing.
+connection watchdog) carry the logic worth testing. The avatar is rendered in the
+browser (``<AvatarViewport />``), so the PeerConnection carries no video.
 
 Host candidates only: the RTCConfiguration has an empty ``iceServers`` list, so
 no STUN or TURN server is contacted.
@@ -10,18 +11,12 @@ no STUN or TURN server is contacted.
 from __future__ import annotations
 
 import asyncio
-import queue
 import re
 import time
-from collections import deque
-from collections.abc import Awaitable, Callable
+from collections.abc import Callable
 from fractions import Fraction
 from typing import Any, Protocol
 
-import numpy as np
-
-from ..avatar.worker import FRAMES_PER_CHUNK, ChunkResult
-from ..media.sync import PtsAssigner, ChunkPts, VIDEO_TIME_BASE
 from ..media.tracks import SAMPLE_RATE as TRACK_RATE
 from ..media.tracks import AudioFrame10ms, OutgoingAudioQueue
 
@@ -48,10 +43,10 @@ _MEDIA_LINE = re.compile(r"^m=(\w+) ", re.MULTILINE)
 
 
 def validate_offer_sdp(sdp: str) -> None:
-    """The PeerConnection holds exactly one video, one audio and the Events_Channel (Req 18.5)."""
+    """The PeerConnection holds exactly one audio section and the Events_Channel (Req 18.5)."""
     kinds = _MEDIA_LINE.findall(sdp or "")
-    if kinds.count("video") != 1 or kinds.count("audio") != 1 or any(k not in ("video", "audio", "application") for k in kinds):
-        raise PeerError("INVALID_OFFER", "offer must hold exactly one video and one audio section")
+    if kinds.count("audio") != 1 or any(k not in ("audio", "application") for k in kinds):
+        raise PeerError("INVALID_OFFER", "offer must hold exactly one audio section and no video")
     if kinds.count("application") > 1:
         raise PeerError("INVALID_OFFER", "offer must hold at most one data section")
 
@@ -105,213 +100,16 @@ class ConnectionWatchdog:
         self._on_expire(reason)
 
 
-# --------------------------------------------------------------------------- video
-
-
-class VideoFrameSource:
-    """Paces rendered frames at the current FPS and repeats the last frame when none is ready.
-
-    The first frame of each Chunk carries the Chunk's capture-clock PTS (Req 26.8).
-    """
-
-    def __init__(
-        self,
-        *,
-        clock: Callable[[], float] = time.monotonic,
-        sleep: Callable[[float], Awaitable[None]] = asyncio.sleep,
-        blank_shape: tuple[int, int, int] = (64, 64, 3),
-        max_backlog: int = 100,
-    ) -> None:
-        self._clock = clock
-        self._sleep = sleep
-        self._frames: deque[tuple[np.ndarray, int]] = deque(maxlen=max_backlog)
-        self._last = np.zeros(blank_shape, dtype=np.uint8)
-        self._fps = 25
-        self._due: float | None = None
-        self._pts = -1
-
-    @property
-    def backlog(self) -> int:
-        return len(self._frames)
-
-    def seed_initial(self, frame: np.ndarray) -> None:
-        """Set initial held frame before the first chunk renders so streams start non-black."""
-        if frame is not None and frame.shape == self._last.shape:
-            self._last = frame
-
-    def trim_to(self, max_frames: int = 1) -> None:
-        keep = max(0, max_frames)
-        while len(self._frames) > keep:
-            self._frames.pop()
-
-    def push_chunk(self, result: ChunkResult, pts: ChunkPts) -> None:
-        self._fps = max(1, result.fps)
-        step = VIDEO_TIME_BASE / self._fps
-        for i, frame in enumerate(result.frames):
-            self._frames.append((frame, round(pts.video_pts + i * step)))
-
-    async def next(self) -> tuple[np.ndarray, int]:
-        now = self._clock()
-        if self._due is None:
-            self._due = now
-        if self._due > now:
-            await self._sleep(self._due - now)
-        period = 1.0 / self._fps
-        self._due = max(self._due + period, self._clock() - period)  # do not accumulate unbounded lag
-        if self._frames:
-            frame, pts = self._frames.popleft()
-            self._last = frame
-        else:
-            frame, pts = self._last, self._pts + round(VIDEO_TIME_BASE / self._fps)
-        self._pts = max(pts, self._pts + 1)
-        return frame, self._pts
-
-
-class MediaPump:
-    """Drives the Avatar_Worker at Chunk cadence and routes its output to the video source."""
-
-    def __init__(
-        self,
-        worker: Any,
-        video: VideoFrameSource,
-        turns: Any,
-        *,
-        assigner: PtsAssigner | None = None,
-        sleep: Callable[[float], Awaitable[None]] = asyncio.sleep,
-    ) -> None:
-        self.worker = worker
-        self.video = video
-        self.turns = turns
-        self.assigner = assigner or PtsAssigner()
-        self._sleep = sleep
-        self._task: asyncio.Task[None] | None = None
-        self._wake: asyncio.Event | None = None
-        self._result_event: asyncio.Event | None = None
-        self._pending_wake = False
-        self._was_speaking_loop = False
-
-    def wake(self) -> None:
-        self._pending_wake = True
-        if self._wake is not None:
-            self._wake.set()
-
-    def notify_result(self) -> None:
-        if self._result_event is not None:
-            self._result_event.set()
-
-    def start(self) -> None:
-        if self._task is None:
-            self._task = asyncio.get_running_loop().create_task(self._run())
-
-    async def stop(self) -> None:
-        task, self._task = self._task, None
-        if task is not None:
-            task.cancel()
-            await asyncio.gather(task, return_exceptions=True)
-
-    def _drain_loop(self) -> int:
-        n = 0
-        while True:
-            try:
-                result: ChunkResult = self.worker.results.get_nowait()
-            except queue.Empty:
-                return n
-            n += 1
-            if result.speaking and not self._was_speaking_loop:
-                self.video.trim_to(1)
-            self._was_speaking_loop = bool(result.speaking)
-            stamp = self.assigner.stamp(len(result.frames) / max(1, result.fps))
-            self.video.push_chunk(result, stamp)
-            if result.speaking and not result.repeated:
-                self.turns.note_video_frame()
-
-    async def _run(self) -> None:
-        self._wake = asyncio.Event()
-        self._result_event = asyncio.Event()
-        while True:
-            self.worker.request_chunk()
-            period = FRAMES_PER_CHUNK / max(1, self.worker.fps)
-            if self._sleep is asyncio.sleep:
-                deadline = time.monotonic() + period
-                woken = False
-                while True:
-                    if self._pending_wake or self._wake.is_set():
-                        self._pending_wake = False
-                        self._wake.clear()
-                        woken = True
-                        break
-                    rem = deadline - time.monotonic()
-                    if rem <= 0:
-                        break
-                    try:
-                        await asyncio.wait_for(self._wake.wait(), timeout=rem)
-                        self._pending_wake = False
-                        self._wake.clear()
-                        woken = True
-                        break
-                    except asyncio.TimeoutError:
-                        break
-                if woken:
-                    self._drain_loop()
-                    self.video.trim_to(1)
-                    self._result_event.clear()
-                    self.worker.request_chunk()
-                    wait_end = time.monotonic() + period * 2.0
-                    while not self._was_speaking_loop:
-                        if self._drain_loop() > 0 and self._was_speaking_loop:
-                            break
-                        rem = wait_end - time.monotonic()
-                        if rem <= 0:
-                            break
-                        self._result_event.clear()
-                        if not self.worker.results.empty():
-                            continue
-                        try:
-                            await asyncio.wait_for(self._result_event.wait(), timeout=rem)
-                        except asyncio.TimeoutError:
-                            break
-                    self._drain_loop()
-                else:
-                    self._drain_loop()
-            else:
-                await self._sleep(period)
-                self.drain()
-
-    def drain(self) -> int:
-        n = 0
-        while True:
-            try:
-                result: ChunkResult = self.worker.results.get_nowait()
-            except queue.Empty:
-                return n
-            n += 1
-            stamp = self.assigner.stamp(len(result.frames) / max(1, result.fps))
-            self.video.push_chunk(result, stamp)
-            if result.speaking and not result.repeated:
-                self.turns.note_video_frame()
-
-
 # --------------------------------------------------------------------------- aiortc glue
 
 
-def make_tracks(
-    video: VideoFrameSource,
+def make_audio_track(
     audio_out: OutgoingAudioQueue,
     on_audio_frame: Callable[[AudioFrame10ms], None],
-) -> tuple[Any, Any]:
-    """Build the outgoing video and audio tracks. Imports aiortc and PyAV lazily."""
+) -> Any:
+    """Build the outgoing speech track. Imports aiortc and PyAV lazily."""
     import av  # type: ignore[import-not-found]
     from aiortc import MediaStreamTrack  # type: ignore[import-not-found]
-
-    class AvatarVideoTrack(MediaStreamTrack):
-        kind = "video"
-
-        async def recv(self) -> Any:
-            array, pts = await video.next()
-            frame = av.VideoFrame.from_ndarray(array, format="rgb24")
-            frame.pts = pts
-            frame.time_base = Fraction(1, VIDEO_TIME_BASE)
-            return frame
 
     class AvatarAudioTrack(MediaStreamTrack):
         kind = "audio"
@@ -337,16 +135,15 @@ def make_tracks(
             frame.time_base = Fraction(1, TRACK_RATE)
             return frame
 
-    return AvatarVideoTrack(), AvatarAudioTrack()
+    return AvatarAudioTrack()
 
 
 class AiortcPeer:
-    """One RTCPeerConnection: video out, audio out, audio in and the `events` DataChannel."""
+    """One RTCPeerConnection: audio out, audio in and the `events` DataChannel."""
 
     def __init__(
         self,
         *,
-        video: VideoFrameSource,
         audio_out: OutgoingAudioQueue,
         on_audio_frame: Callable[[AudioFrame10ms], None],
         on_remote_audio: Callable[[Any], None],
@@ -354,7 +151,6 @@ class AiortcPeer:
         on_state: Callable[[str], None],
         log: Any,
     ) -> None:
-        self._video = video
         self._audio_out = audio_out
         self._on_audio_frame = on_audio_frame
         self._on_remote_audio = on_remote_audio
@@ -401,9 +197,7 @@ class AiortcPeer:
 
         await pc.setRemoteDescription(RTCSessionDescription(sdp=sdp, type=type))
         disable_audio_prefetch()
-        video_track, audio_track = make_tracks(self._video, self._audio_out, self._on_audio_frame)
-        pc.addTrack(video_track)
-        pc.addTrack(audio_track)
+        pc.addTrack(make_audio_track(self._audio_out, self._on_audio_frame))
         answer = await pc.createAnswer()
         await pc.setLocalDescription(answer)
         return {"sdp": pc.localDescription.sdp, "type": pc.localDescription.type}

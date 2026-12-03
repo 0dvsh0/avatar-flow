@@ -47,14 +47,23 @@ export const BANNED_DEPENDENCIES: readonly string[] = [
   "assemblyai",
   "cohere",
   "groq",
+  "@babylonjs/*",
+  "babylonjs*",
+  "@gltf-transform/*",
+  "gaussian-splat*",
+  "@mkkellogg/gaussian-splats-3d",
+  "@react-three/*",
+  "audio2face*",
 ];
 
-export const DIRECT_DEPENDENCY_DIRS: readonly string[] = ["runtime", "client", "packages/avatar-os-core", "apps/custom-interviewer", "apps/explainer-buddy"];
+export const DIRECT_DEPENDENCY_DIRS: readonly string[] = ["runtime", "client", "packages/avatar-os-core", "packages/avatar-gl", "apps/exorcism-interview", "apps/browser-buddy"];
 
 export const STEERING_FILES: readonly string[] = [
   ".kiro/steering/vram-isolation-rules.md",
   ".kiro/steering/latency-and-clause-streaming.md",
   ".kiro/steering/skeleton-plugin-contracts.md",
+  ".kiro/steering/open-source-no-heavy-3d.md",
+  ".kiro/steering/deterministic-tool-routing.md",
 ];
 
 const CONTAINER_FILE_NAMES = new Set([

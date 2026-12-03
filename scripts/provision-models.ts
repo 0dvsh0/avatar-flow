@@ -10,7 +10,7 @@
  *   --only      restrict to the named entries (repeatable)
  *   --pin       write the computed SHA-256 into entries whose sha256 is still the UNPINNED placeholder
  *
- * Environment: HF_TOKEN is sent as a bearer token to huggingface.co only (needed for gated repos such as AVTR-1).
+ * Environment: HF_TOKEN is sent as a bearer token to huggingface.co only (needed for gated repos).
  *
  * Exit code 0 only when every selected file is present and matches its SHA-256. A mismatching file is deleted,
  * reported by name, and the exit code is non-zero. A file whose sha256 is still the placeholder is reported and

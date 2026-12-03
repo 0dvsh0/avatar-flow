@@ -1,0 +1,22 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>BrowserBuddy</title>
+    <link rel="stylesheet" href="sidepanel.css" />
+  </head>
+  <body>
+    <header>
+      <canvas id="spirit" role="img" aria-label="BrowserBuddy spirit"></canvas>
+      <p id="status" role="status" aria-live="polite">idle</p>
+      <button id="mic" type="button">Start listening</button>
+    </header>
+    <ol id="log" aria-live="polite" aria-label="Conversation"></ol>
+    <form id="typed" autocomplete="off">
+      <label for="text" class="sr">Type to BrowserBuddy</label>
+      <input id="text" type="text" placeholder="Remind me in 30 mins… / What is 3 PM PST in IST? / Scrape this full page" maxlength="600" />
+    </form>
+    <script src="sidepanel.js" type="module"></script>
+  </body>
+</html>

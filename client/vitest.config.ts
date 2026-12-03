@@ -12,7 +12,7 @@ export default mergeConfig(
       alias: {
         "monaco-editor": resolve(
           here,
-          "../apps/custom-interviewer/node_modules/monaco-editor/esm/vs/editor/editor.main.js",
+          "../apps/exorcism-interview/node_modules/monaco-editor/esm/vs/editor/editor.main.js",
         ),
       },
     },

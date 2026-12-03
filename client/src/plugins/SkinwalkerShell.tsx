@@ -17,7 +17,7 @@ import {
   workspace as workspaceMod,
   type DueCompetency,
   type LifecycleNotice,
-} from "@avatar-flow/app-custom-interviewer";
+} from "@avatar-flow/app-exorcism-interview";
 import type {
   AppPanelProps,
   ChannelMessage,
@@ -29,6 +29,7 @@ import type {
   ScenarioGraph,
 } from "@avatar-flow/core";
 import { useEffect, useMemo, useRef, useState } from "react";
+import { AvatarViewport, useAvatarRig } from "../avatar";
 import type { FxPreset } from "../fx/presets";
 import { FsmHost } from "../runtime/fsmHost";
 import { createMemoryClient } from "../runtime/memoryClient";
@@ -37,7 +38,6 @@ import { PresenceSensor, type PresenceWorkerLike } from "../sensors/presence";
 import { mapApiError, uploadBytes } from "../session/api";
 import { useSession, type FsmHostLike, type SensorHandle } from "../session/useSession";
 import {
-  AvatarVideo,
   Captions,
   ConnectionBadge,
   Controls,
@@ -105,7 +105,7 @@ export function SkinwalkerShell({
   const telemetryRef = useRef<{ ctrl: VocalTelemetryController; dispose: () => void; closeCtx: () => void } | null>(null);
   const sessionRef = useRef<ReturnType<typeof useSession> | null>(null);
   const runRef = useRef<ActiveInterviewRun | null>(null);
-  const videoRef = useRef<HTMLVideoElement | null>(null);
+  const avatarMessageRef = useRef<(m: ChannelMessage) => void>(() => {});
   const audioElRef = useRef<HTMLAudioElement | null>(null);
 
   const finalizeRun = async (run: ActiveInterviewRun, finalSnap: FsmSnapshot) => {
@@ -158,6 +158,7 @@ export function SkinwalkerShell({
         }
       },
       handleMessage: (m: ChannelMessage) => {
+        avatarMessageRef.current(m);
         if (m.type === "playback_event") {
           setCaption((prev) => nextCaption(prev, { type: m.payload.kind, ...("text" in m.payload ? { text: m.payload.text } : {}) }));
         } else if (m.type === "perception_event" && m.payload.kind === "DUPLEX_AUDIO" && m.payload.is_final && typeof m.payload.transcript === "string") {
@@ -197,9 +198,9 @@ export function SkinwalkerShell({
   sessionRef.current = session;
   const { view } = session;
 
-  useEffect(() => {
-    if (videoRef.current) videoRef.current.srcObject = view.videoStream;
-  }, [view.videoStream]);
+  // GLSL interviewer face (app1-interrogator Req 1): haunted or realistic, chosen by the Interview_Mode.
+  const rig = useAvatarRig(plugin, view.audioStream, snapshot?.tension, runRef.current ? activeMode : setupValues.mode);
+  avatarMessageRef.current = rig.onMessage;
 
   useEffect(() => {
     const stream = view.audioStream;
@@ -518,7 +519,14 @@ export function SkinwalkerShell({
       }
       video={
         <>
-          <AvatarVideo ref={videoRef} />
+          <AvatarViewport
+            engine={rig.engine}
+            faceBody={rig.faceBody}
+            portrait={setupValues.portrait}
+            clock={rig.clock}
+            onFps={(fps) => setHudMetrics((m) => ({ ...m, fps }))}
+            label={activeMode === "haunted" ? "Haunted interviewer" : "Interviewer"}
+          />
           <audio ref={audioElRef} autoPlay playsInline hidden />
         </>
       }

@@ -1,5 +1,4 @@
 import { describe, expect, it } from "vitest";
-import { EXPLAINER_PRESET_OPTIONS, toWorldEventPerception, worldEventPriority } from "./ExplainerShell";
 import { registeredIds, resolvePlugin, unknownIdMessage } from "./registry";
 
 describe("registered plugins", () => {
@@ -10,38 +9,25 @@ describe("registered plugins", () => {
     expect(registeredIds()).toContain("core-demo");
   });
 
-  it("resolves explainer-buddy through loadPlugin with no graph errors", () => {
-    const r = resolvePlugin("explainer-buddy");
+  it("resolves the interviewer with its GLSL faces and no longer registers explainer-buddy", () => {
+    const r = resolvePlugin("skinwalker-interviewer");
     expect(r.kind).toBe("ok");
     if (r.kind === "ok") {
-      expect(r.plugin.id).toBe("explainer-buddy");
-      expect(r.plugin.sensors).toEqual({ webcam: "optional", screen: "optional" });
+      expect(Object.keys(r.plugin.avatar?.faces ?? {})).toEqual(["haunted", "realistic"]);
+      expect(r.plugin.avatar?.usesPortrait).toBe(true);
     }
+    expect(registeredIds()).not.toContain("explainer-buddy");
+    expect(resolvePlugin("explainer-buddy").kind).toBe("unknown");
+  });
+
+  it("rejects an avatar block whose defaultFace is not one of its faces", () => {
+    const r = resolvePlugin("skinwalker-interviewer");
+    if (r.kind !== "ok") throw new Error("expected ok");
+    const broken = { ...r.plugin, id: "broken", avatar: { faces: { a: "x" }, defaultFace: "b", usesPortrait: false } };
+    const res = resolvePlugin("broken", [broken]);
+    expect(res.kind).toBe("contract");
   });
 });
-
-describe("Explainer WORLD_EVENT priority", () => {
-  it("keeps the event's own priority and defaults to normal", () => {
-    expect(toWorldEventPerception("explainer-buddy", { subtype: "pdf_selection", payload: {}, priority: "high" }, 12.4)).toMatchObject({
-      kind: "WORLD_EVENT",
-      ts: 12,
-      priority: "high",
-      subtype: "pdf_selection",
-    });
-    expect(worldEventPriority({ subtype: "page_viewed", payload: {}, priority: "low" })).toBe("low");
-    expect(worldEventPriority({ subtype: "x", payload: {} })).toBe("normal");
-    expect(worldEventPriority({ subtype: "x", payload: {}, priority: "urgent" })).toBe("normal");
-  });
-
-  it("gives every Tutor_Preset option a Persona", () => {
-    expect(EXPLAINER_PRESET_OPTIONS.map((o) => [o.id, o.persona?.id])).toEqual([
-      ["warm-tutor", "warm-tutor"],
-      ["socratic-professor", "socratic-professor"],
-      ["exam-coach", "exam-coach"],
-    ]);
-  });
-});
-
 describe("plugin registry lookup", () => {
   const candidates = [{ id: "alpha" }, { id: "beta" }, { id: "alpha" }, 42];
 

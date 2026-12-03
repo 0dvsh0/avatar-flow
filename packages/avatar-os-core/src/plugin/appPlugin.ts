@@ -32,6 +32,20 @@ export interface AppPlugin<Component = unknown> {
   worldEventSchemas: Record<string, z.ZodTypeAny>;
   sensors: { webcam: SensorRequirement; screen: SensorRequirement };
   fx?: { haunted: boolean };
+  /**
+   * GLSL faces for `<AvatarViewport />` (core-glsl-multilingual Req 6). Fragment bodies only: the
+   * Client_Shell owns the single WebGL2 context. Absent: the shell's default studio face.
+   */
+  avatar?: AvatarFaces;
+}
+
+/** Face shader bodies keyed by name, plus an optional selector evaluated on every frame batch. */
+export interface AvatarFaces {
+  faces: Record<string, string>;
+  defaultFace: string;
+  selectFace?: () => string;
+  /** True when the face samples the uploaded reference portrait. */
+  usesPortrait: boolean;
 }
 
 const COMMAND_TYPES = ["MUTATE_CODE", "HIGHLIGHT_BBOX", "SHOW_CARD", "SET_MOOD", "TICK_TIMER"] as const;
@@ -69,6 +83,18 @@ export const AppPluginSchema = z.strictObject({
   worldEventSchemas: WorldEventSchemasSchema,
   sensors: z.strictObject({ webcam: sensor, screen: sensor }),
   fx: z.strictObject({ haunted: z.boolean() }).optional(),
+  avatar: z
+    .strictObject({
+      faces: z.record(z.string().min(1).max(40), z.string().min(1).max(65_536)),
+      defaultFace: z.string().min(1).max(40),
+      selectFace: z.custom<() => string>((v) => typeof v === "function", { message: "must be a function" }).optional(),
+      usesPortrait: z.boolean(),
+    })
+    .refine((a) => Object.keys(a.faces).length > 0 && a.defaultFace in a.faces, {
+      message: "defaultFace must name one of faces",
+      path: ["defaultFace"],
+    })
+    .optional(),
 });
 
 export interface PluginFieldError {

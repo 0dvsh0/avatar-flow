@@ -1,7 +1,9 @@
 """Portrait_Validator (Requirement 19.1-19.9).
 
-Pillow and numpy are imported lazily so importing the module stays cheap. The
-face detector is injected (CPU only; no GPU allocation here).
+The validated portrait is the reference image the client's GLSL face samples
+(app1-interrogator Req 1); the Runtime never renders it. Pillow and numpy are
+imported lazily. A face detector may be injected (CPU only); without one the
+portrait is centre-cropped with the head-and-shoulders bias of 19.8.
 """
 
 from __future__ import annotations
@@ -12,7 +14,6 @@ import math
 import threading
 from collections.abc import Callable, Sequence
 from dataclasses import dataclass
-from pathlib import Path
 from typing import Any
 
 MAX_PORTRAIT_BYTES = 10_485_760
@@ -77,7 +78,7 @@ def crop_window(face: FaceBox, out_size: int) -> tuple[float, float, float]:
     return cx - side / 2, cy - FACE_CENTER_Y * side, side
 
 
-def validate_portrait(data: bytes, detector: FaceDetector, output_size: int) -> ValidatedPortrait:
+def validate_portrait(data: bytes, detector: FaceDetector | None, output_size: int) -> ValidatedPortrait:
     """Validate and crop an uploaded portrait. Pure: stores nothing."""
     if len(data) > MAX_PORTRAIT_BYTES:  # 19.3, before decoding
         raise PortraitError(IMAGE_TOO_LARGE)
@@ -99,7 +100,11 @@ def validate_portrait(data: bytes, detector: FaceDetector, output_size: int) -> 
         raise PortraitError(IMAGE_TOO_SMALL)
 
     rgb = np.asarray(img)
-    faces = list(detector(rgb))
+    if detector is None:
+        side = float(min(width, height))
+        faces = [FaceBox((width - side / 3) / 2, max(0.0, height * 0.4 - side / 6), side / 3, side / 3)]
+    else:
+        faces = list(detector(rgb))
     if len(faces) == 0:  # 19.5
         raise PortraitError(NO_FACE)
     if len(faces) >= 2:  # 19.6
@@ -142,7 +147,7 @@ class PortraitStore:
             self._stored = portrait
         return portrait.sha256
 
-    def upload(self, data: bytes, detector: FaceDetector, output_size: int) -> str:
+    def upload(self, data: bytes, detector: FaceDetector | None, output_size: int) -> str:
         """Validate then store; returns the SHA-256 of `data` (19.9)."""
         return self.store(validate_portrait(data, detector, output_size))
 
@@ -156,80 +161,3 @@ class PortraitStore:
             self._stored = None
 
 
-class OnnxScrfdFaceDetector:
-    """CPU InsightFace SCRFD face detector (``insightface_det.onnx``)."""
-
-    def __init__(self, model_path: Path | str, *, threshold: float = 0.5, nms_threshold: float = 0.4) -> None:
-        self._model_path = Path(model_path)
-        self._threshold = threshold
-        self._nms_threshold = nms_threshold
-        self._session: Any = None
-
-    def _load(self) -> Any:
-        if self._session is None:
-            import onnxruntime as ort  # type: ignore[import-not-found]
-
-            opts = ort.SessionOptions()
-            opts.log_severity_level = 3
-            self._session = ort.InferenceSession(
-                str(self._model_path), sess_options=opts, providers=["CPUExecutionProvider"]
-            )
-        return self._session
-
-    def __call__(self, rgb: Any) -> list[FaceBox]:
-        import numpy as np
-        from PIL import Image
-
-        arr = np.asarray(rgb, dtype=np.uint8)
-        h, w = arr.shape[:2]
-        scale = min(512.0 / max(1, w), 512.0 / max(1, h))
-        nw, nh = max(1, int(w * scale)), max(1, int(h * scale))
-        resized = np.asarray(Image.fromarray(arr).resize((nw, nh), Image.BILINEAR), dtype=np.float32)
-        canvas = np.zeros((512, 512, 3), dtype=np.float32)
-        canvas[:nh, :nw, :] = resized
-        bgr = (canvas[..., ::-1] - 127.5) / 128.0
-        blob = np.transpose(bgr, (2, 0, 1))[None, ...].astype(np.float32)
-
-        sess = self._load()
-        in_name = sess.get_inputs()[0].name
-        outs = sess.run(None, {in_name: blob})
-        boxes, scores = [], []
-        for idx, stride in enumerate((8, 16, 32)):
-            sc = outs[idx].reshape(-1)
-            bx = outs[idx + 3] * stride
-            fw = 512 // stride
-            ys, xs = np.mgrid[:fw, :fw]
-            centers = np.repeat(np.stack([xs, ys], axis=-1).reshape(-1, 2) * stride, 2, axis=0)
-            keep = np.where(sc >= self._threshold)[0]
-            if keep.size == 0:
-                continue
-            c, b = centers[keep], bx[keep]
-            boxes.append(
-                np.stack(
-                    [(c[:, 0] - b[:, 0]) / scale, (c[:, 1] - b[:, 1]) / scale, (c[:, 0] + b[:, 2]) / scale, (c[:, 1] + b[:, 3]) / scale],
-                    axis=1,
-                )
-            )
-            scores.append(sc[keep])
-        if not boxes:
-            return []
-        b_all = np.concatenate(boxes, axis=0)
-        s_all = np.concatenate(scores, axis=0)
-        order = s_all.argsort()[::-1]
-        out: list[FaceBox] = []
-        while order.size > 0:
-            i = order[0]
-            x1, y1, x2, y2 = b_all[i]
-            out.append(FaceBox(float(x1), float(y1), float(x2 - x1), float(y2 - y1)))
-            xx1 = np.maximum(x1, b_all[order[1:], 0])
-            yy1 = np.maximum(y1, b_all[order[1:], 1])
-            xx2 = np.minimum(x2, b_all[order[1:], 2])
-            yy2 = np.minimum(y2, b_all[order[1:], 3])
-            inter = np.maximum(0.0, xx2 - xx1) * np.maximum(0.0, yy2 - yy1)
-            area_i = max(0.0, float(x2 - x1)) * max(0.0, float(y2 - y1))
-            area_o = np.maximum(0.0, b_all[order[1:], 2] - b_all[order[1:], 0]) * np.maximum(
-                0.0, b_all[order[1:], 3] - b_all[order[1:], 1]
-            )
-            iou = inter / np.maximum(area_i + area_o - inter, 1e-6)
-            order = order[1:][iou <= self._nms_threshold]
-        return out

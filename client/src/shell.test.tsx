@@ -39,17 +39,16 @@ describe("plugin-load error pages", () => {
     expect(startButtons.every((b) => b.includes("disabled"))).toBe(true);
   });
 
-  it("explainer-buddy mounts the study setup form, tutor workspace and mastery HUD", () => {
-    const r = resolvePlugin("explainer-buddy");
-    expect(r.kind).toBe("ok");
-    if (r.kind !== "ok") return;
+  it("mounts a single avatar viewport canvas in place of the old video element", () => {
+    const r = resolvePlugin("skinwalker-interviewer");
+    if (r.kind !== "ok") throw new Error("expected ok");
     const html = render(r);
-    expect(html).toContain("Explainer Buddy");
-    expect(html).toContain("Tutor workspace");
-    expect(html).toContain("Mastery progress");
-    expect(html).toContain("Warm Tutor");
+    expect(html.match(/data-avatar-viewport/g) ?? []).toHaveLength(1);
+    expect(html).not.toContain("<video");
+    const demo = resolvePlugin("core-demo");
+    if (demo.kind !== "ok") throw new Error("expected ok");
+    expect(render(demo).match(/<canvas/g) ?? []).toHaveLength(1);
   });
-
   it("Errors avoids duplicating the input label prefix", () => {
     const html = renderToString(
       <Errors errors={[{ id: "1", input: "portrait", message: "Portrait: no face was found [NO_FACE]." }]} />,

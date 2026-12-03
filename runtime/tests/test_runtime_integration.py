@@ -1,16 +1,13 @@
 """Runtime integration gaps (task 11.6): cases not already covered by the per-module test files.
 
 Covers Req 18.3, 18.13, 20.2, 20.4, 23.6, 24.12, 24.13, 28.6 on top of test_turn_pipeline.py,
-test_session_api.py, test_llm.py and test_avatar_worker.py.
+test_session_api.py, test_llm.py.
 """
 from __future__ import annotations
 
 import asyncio
 import threading
-from types import SimpleNamespace
 
-from avatar_runtime.avatar.fps import FpsChange
-from avatar_runtime.session.manager import SessionManager
 from avatar_runtime.speech.tts import FakeTtsEngine
 
 from .fake_llm import Plan
@@ -86,7 +83,7 @@ def test_barge_in_discards_tts_audio_finishing_after_the_declaration():
             return h
 
     h = run(go())
-    assert h.audio_out.buffered_samples == 0 and len(h.worker.speech) == 0
+    assert h.audio_out.buffered_samples == 0
     assert not of_type(h, "playback_event", "clause_started")
     assert len(of_type(h, "playback_event", "interrupted")) == 1
 
@@ -128,13 +125,3 @@ def test_voice_upload_undecodable_and_duration_bounds(tmp_path):
             assert c.post("/uploads/voice", content=wav_bytes(seconds)).status_code == 200
     stored = list((tmp_path / "uploads" / "voice").glob("*"))
     assert len(stored) == 2  # rejected uploads stored nothing
-
-
-# ---------------------------------------------------------------- FPS metrics emission (28.6)
-
-
-def test_fps_change_is_sent_as_a_metrics_message():
-    emitted: list[tuple[str, dict]] = []
-    session = SimpleNamespace(channel=SimpleNamespace(emit=lambda t, p: emitted.append((t, p))))
-    SessionManager._fps_change(None, session, FpsChange(fps=20, previous_fps=25, mean_chunk_latency_ms=210.5))  # type: ignore[arg-type]
-    assert emitted == [("metrics", {"kind": "fps_change", "from": 25, "to": 20, "mean_chunk_ms": 210.5})]

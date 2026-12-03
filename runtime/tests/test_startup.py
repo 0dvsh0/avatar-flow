@@ -1,11 +1,10 @@
-import copy
 import hashlib
 import json
 from pathlib import Path
 
 import pytest
 
-from avatar_runtime.config import RUNTIME_ROOT, Settings, load_settings
+from avatar_runtime.config import Settings, load_settings
 from avatar_runtime.startup import (
     Environment,
     StartupError,
@@ -14,28 +13,14 @@ from avatar_runtime.startup import (
     check_environment,
     check_vram_ceiling,
     run_startup_gate,
-    validate_channel_map,
-    validate_preset_table,
-    validate_transition_ms,
     verify_manifest,
 )
 
 WSL = Environment((3, 11, 4), "Linux", "5.15.90.1-microsoft-standard-WSL2")
-CHANNEL_MAP = json.loads((RUNTIME_ROOT / "channel_map.json").read_text(encoding="utf-8"))
-PRESET_TABLE = json.loads((RUNTIME_ROOT / "preset_table.json").read_text(encoding="utf-8"))
-
-
 def code_of(fn, *args, **kwargs) -> str:
     with pytest.raises(StartupError) as ei:
         fn(*args, **kwargs)
     return ei.value.code
-
-
-def cm(**edit):
-    c = copy.deepcopy(CHANNEL_MAP)
-    for k, v in edit.items():
-        c[k] = v
-    return c
 
 
 # --- environment / devices / VRAM / CUDA ------------------------------------
@@ -77,93 +62,6 @@ def test_no_cuda_device():
     assert code_of(check_cuda, lambda: False) == "NO_CUDA_DEVICE"
 
 
-# --- Channel_Map -------------------------------------------------------------
-
-
-def test_default_channel_map_valid():
-    groups = validate_channel_map(CHANNEL_MAP)
-    assert sorted(i for g in groups.values() for i in g) == list(range(42))
-
-
-def test_channel_map_not_object_or_missing_group():
-    assert code_of(validate_channel_map, []) == "INVALID_CHANNEL_MAP"
-    c = copy.deepcopy(CHANNEL_MAP)
-    del c["groups"]["passthrough"]
-    assert code_of(validate_channel_map, c) == "INVALID_CHANNEL_MAP"
-
-
-def test_channel_map_duplicate_unassigned_out_of_range():
-    c = copy.deepcopy(CHANNEL_MAP)
-    c["groups"]["passthrough"].append(c["groups"]["lip_sync"][0])  # duplicate
-    assert code_of(validate_channel_map, c) == "INVALID_CHANNEL_MAP"
-
-    c = copy.deepcopy(CHANNEL_MAP)
-    c["groups"]["passthrough"].pop()  # unassigned
-    assert code_of(validate_channel_map, c) == "INVALID_CHANNEL_MAP"
-
-    c = copy.deepcopy(CHANNEL_MAP)
-    c["groups"]["passthrough"].append(42)  # out of range
-    assert code_of(validate_channel_map, c) == "INVALID_CHANNEL_MAP"
-
-
-def test_channel_range_missing_inverted_nonfinite_and_offset_excludes_zero():
-    exp = str(CHANNEL_MAP["groups"]["expressive"][0])
-
-    c = copy.deepcopy(CHANNEL_MAP)
-    del c["abs_range"][exp]
-    assert code_of(validate_channel_map, c) == "INVALID_CHANNEL_RANGE"
-
-    c = copy.deepcopy(CHANNEL_MAP)
-    c["abs_range"][exp] = [1.0, -1.0]
-    assert code_of(validate_channel_map, c) == "INVALID_CHANNEL_RANGE"
-
-    c = copy.deepcopy(CHANNEL_MAP)
-    c["abs_range"][exp] = [float("-inf"), 1.0]
-    assert code_of(validate_channel_map, c) == "INVALID_CHANNEL_RANGE"
-
-    c = copy.deepcopy(CHANNEL_MAP)
-    c["offset_range"][exp] = [0.1, 0.5]
-    assert code_of(validate_channel_map, c) == "INVALID_CHANNEL_RANGE"
-
-    c = copy.deepcopy(CHANNEL_MAP)
-    c["offset_range"] = "nope"
-    assert code_of(validate_channel_map, c) == "INVALID_CHANNEL_RANGE"
-
-
-# --- Transition_Ms / Preset_Table --------------------------------------------
-
-
-@pytest.mark.parametrize("v", [0, 300, 5000, 12.5])
-def test_transition_ms_valid(v):
-    validate_transition_ms(v)
-
-
-@pytest.mark.parametrize("v", [-1, 5000.1, float("nan"), float("inf"), "300", None, True])
-def test_transition_ms_invalid(v):
-    assert code_of(validate_transition_ms, v) == "INVALID_TRANSITION_MS"
-
-
-def test_default_preset_table_valid():
-    validate_preset_table(PRESET_TABLE, CHANNEL_MAP["groups"]["expressive"])
-
-
-def test_preset_table_missing_preset_pair_or_nonfinite():
-    expressive = CHANNEL_MAP["groups"]["expressive"]
-    t = copy.deepcopy(PRESET_TABLE)
-    del t["warm"]
-    assert code_of(validate_preset_table, t, expressive) == "INVALID_PRESET_TABLE"
-
-    t = copy.deepcopy(PRESET_TABLE)
-    del t["stern"][str(expressive[0])]
-    assert code_of(validate_preset_table, t, expressive) == "INVALID_PRESET_TABLE"
-
-    t = copy.deepcopy(PRESET_TABLE)
-    t["curious"][str(expressive[0])] = float("nan")
-    assert code_of(validate_preset_table, t, expressive) == "INVALID_PRESET_TABLE"
-
-    assert code_of(validate_preset_table, [], expressive) == "INVALID_PRESET_TABLE"
-
-
 # --- Model_Manifest ----------------------------------------------------------
 
 
@@ -194,6 +92,17 @@ def test_manifest_invalid(tmp_path):
     assert code_of(verify_manifest, bad, tmp_path) == "MANIFEST_INVALID"
 
 
+def test_optional_and_unpinned_entries_do_not_block_startup(tmp_path):
+    entries = [
+        {"name": "absent", "path": "absent.bin", "sha256": "UNPINNED", "optional": True},
+        {"name": "present", "path": "p.bin", "sha256": "UNPINNED", "optional": True},
+    ]
+    (tmp_path / "p.bin").write_bytes(b"x")
+    assert verify_manifest(write_manifest(tmp_path, entries), tmp_path) == entries
+    required = [{"name": "absent", "path": "absent.bin", "sha256": "UNPINNED"}]
+    assert code_of(verify_manifest, write_manifest(tmp_path, required), tmp_path) == "FILE_MISSING"
+
+
 def test_manifest_file_missing_and_hash_mismatch(tmp_path):
     good_hash = hashlib.sha256(b"abc").hexdigest()
     m = write_manifest(tmp_path, [{"name": "m", "path": "m.bin", "sha256": good_hash}])
@@ -206,8 +115,6 @@ def test_manifest_file_missing_and_hash_mismatch(tmp_path):
 
 
 def gate_settings(tmp_path: Path, **overrides) -> Settings:
-    (tmp_path / "channel_map.json").write_text(json.dumps(CHANNEL_MAP), encoding="utf-8")
-    (tmp_path / "preset_table.json").write_text(json.dumps(PRESET_TABLE), encoding="utf-8")
     (tmp_path / "model_manifest.json").write_text("[]", encoding="utf-8")
     s = load_settings()
     data = s.model_dump()
@@ -217,26 +124,29 @@ def gate_settings(tmp_path: Path, **overrides) -> Settings:
     return Settings(**data)
 
 
-def test_gate_passes_with_injected_env_and_probe(tmp_path):
-    result = run_startup_gate(gate_settings(tmp_path), env=WSL, cuda_probe=lambda: True)
-    assert result.manifest == [] and result.channel_map == CHANNEL_MAP
+def test_gate_passes_without_any_cuda_device(tmp_path):
+    result = run_startup_gate(gate_settings(tmp_path), env=WSL, cuda_probe=lambda: False)
+    assert result.manifest == []
+
+
+def test_gate_passes_on_windows_unless_strict_hardware_is_requested(tmp_path):
+    windows = Environment((3, 11, 4), "Windows", "10")
+    assert run_startup_gate(gate_settings(tmp_path), env=windows).manifest == []
+    assert code_of(run_startup_gate, gate_settings(tmp_path), env=windows, strict_platform=True) == "UNSUPPORTED_PLATFORM"
 
 
 def test_gate_order_and_codes(tmp_path):
     s = gate_settings(tmp_path)
-    assert code_of(run_startup_gate, s, env=Environment((3, 12, 0), "Linux", "microsoft"), cuda_probe=lambda: True) == "UNSUPPORTED_PYTHON"
-    assert code_of(run_startup_gate, s, env=WSL, cuda_probe=lambda: False) == "NO_CUDA_DEVICE"
+    assert code_of(run_startup_gate, s, env=Environment((3, 12, 0), "Linux", "microsoft")) == "UNSUPPORTED_PYTHON"
     bad_vram = gate_settings(tmp_path, vram={"ceiling_mib": 99})
-    assert code_of(run_startup_gate, bad_vram, env=WSL, cuda_probe=lambda: False) == "INVALID_VRAM_CEILING"
+    assert code_of(run_startup_gate, bad_vram, env=WSL) == "INVALID_VRAM_CEILING"
     bad_dev = gate_settings(tmp_path, devices={"tts": "cuda"})
-    assert code_of(run_startup_gate, bad_dev, env=WSL, cuda_probe=lambda: True) == "NON_CPU_DEVICE"
-    bad_ms = gate_settings(tmp_path, blender={"transition_ms": 9999})
-    assert code_of(run_startup_gate, bad_ms, env=WSL, cuda_probe=lambda: True) == "INVALID_TRANSITION_MS"
+    assert code_of(run_startup_gate, bad_dev, env=WSL) == "NON_CPU_DEVICE"
 
 
-def test_gate_unreadable_channel_map_and_preset_table(tmp_path):
-    s = gate_settings(tmp_path)
-    (tmp_path / "preset_table.json").write_text("{oops", encoding="utf-8")
-    assert code_of(run_startup_gate, s, env=WSL, cuda_probe=lambda: True) == "INVALID_PRESET_TABLE"
-    (tmp_path / "channel_map.json").unlink()
-    assert code_of(run_startup_gate, s, env=WSL, cuda_probe=lambda: True) == "INVALID_CHANNEL_MAP"
+def test_the_runtime_has_no_avatar_worker_device_or_renderer_config():
+    s = load_settings()
+    assert "avatar_worker" not in s.devices.model_dump()
+    assert not hasattr(s, "blender")
+    assert s.speech.asr_language == "auto"
+    assert (s.speech.tts_primary, s.speech.tts_fallback) == ("chatterbox-multilingual", "kokoro-82m")

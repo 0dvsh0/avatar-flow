@@ -52,7 +52,7 @@ const unit = z.number().finite().min(0).max(1);
 
 /**
  * Source_Anchor in the snake_case MCP shape (explainer-buddy Req 17.3). Maps from the app's
- * `SourceAnchor` (`apps/explainer-buddy/src/compiler/schemas.ts`):
+ * `SourceAnchor` (`study-graph/compiler/schemas.ts`):
  * - `docId` -> `doc_id`
  * - `page` stays a zero-based page index (Req 4.15)
  * - `bbox` `{ x0, y0, x1, y1 }` -> tuple `[x0, y0, x1, y1]`, top-left origin, x0 < x1 and y0 < y1

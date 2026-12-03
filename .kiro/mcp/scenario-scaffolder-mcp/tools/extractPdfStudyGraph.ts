@@ -15,7 +15,7 @@ import {
   compileStudyGraph,
   extractFromBytes,
   type StudyGraph,
-} from "../../../../apps/explainer-buddy/src/compiler/index.js";
+} from "../study-graph/compiler/index.js";
 import { ToolError, type DomainErrorCode, type ToolContext } from "../src/server.js";
 import type { ExtractPdfInput, ExtractPdfOutput } from "../src/tools.js";
 

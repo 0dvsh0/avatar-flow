@@ -1,12 +1,12 @@
 /**
  * Static App_Plugin registry and the pure route resolution (Requirements 17.4-17.9).
  *
- * The list is static: plugins are added here at build time (task 16.2 registers `core-demo`). Entries are
+ * The list is static: plugins are added here at build time. App 2 (BrowserBuddy) is a Chrome extension in
+ * `apps/browser-buddy` and does not mount in the Client_Shell. Entries are
  * typed `unknown` on purpose, because every entry must pass the contract schema before it is trusted.
  */
 import { coreDemoPlugin } from "@avatar-flow/app-core-demo";
-import { isHauntedFxAllowed, skinwalkerInterviewerPlugin } from "@avatar-flow/app-custom-interviewer";
-import { explainerBuddyPlugin } from "@avatar-flow/app-explainer-buddy";
+import { isHauntedFxAllowed, skinwalkerInterviewerPlugin } from "@avatar-flow/app-exorcism-interview";
 import {
   loadPlugin,
   type AppPanelProps,
@@ -19,7 +19,7 @@ import type { ComponentType } from "react";
 export type ShellPlugin = AppPlugin<ComponentType<AppPanelProps>>;
 
 /** Statically registered App_Plugins. */
-export const REGISTERED_PLUGINS: readonly unknown[] = [coreDemoPlugin, skinwalkerInterviewerPlugin, explainerBuddyPlugin];
+export const REGISTERED_PLUGINS: readonly unknown[] = [coreDemoPlugin, skinwalkerInterviewerPlugin];
 
 /**
  * Optional per-plugin gate on the haunted FX preset, evaluated on every snapshot. The plugin contract is a

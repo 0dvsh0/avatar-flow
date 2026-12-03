@@ -67,8 +67,6 @@ def build_uploads_router() -> APIRouter:
     @router.post("/portrait")
     async def portrait(request: Request):
         store = request.app.state.uploads
-        if store.face_detector is None:
-            return error_response("NOT_READY", 503)
         data = await read_limited(request, MAX_PORTRAIT_BYTES)
         if data is None:
             return error_response("IMAGE_TOO_LARGE", 413)  # before decoding (19.3)

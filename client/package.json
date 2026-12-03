@@ -13,8 +13,8 @@
   },
   "dependencies": {
     "@avatar-flow/app-core-demo": "workspace:*",
-    "@avatar-flow/app-custom-interviewer": "workspace:*",
-    "@avatar-flow/app-explainer-buddy": "workspace:*",
+    "@avatar-flow/app-exorcism-interview": "workspace:*",
+    "@avatar-flow/avatar-gl": "workspace:*",
     "@avatar-flow/core": "workspace:*",
     "@mediapipe/tasks-vision": "^1.2.3",
     "react": "^18.3.1",

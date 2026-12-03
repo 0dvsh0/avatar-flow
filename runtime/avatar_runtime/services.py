@@ -20,10 +20,6 @@ from typing import Any
 
 import numpy as np
 
-from .avatar.channel_map import BlenderConfig, blender_config_from_json
-from .avatar.liveportrait_dml import LivePortraitDirectMlBackend, directml_available
-from .avatar.portrait import FaceDetector, OnnxScrfdFaceDetector, validate_portrait
-from .avatar.worker import AvatarWorker, PortraitPreviewBackend, cuda_available, select_backend
 from .config import Settings
 from .llm.lane_a import LaneA
 from .llm.lane_b import LaneB
@@ -34,7 +30,7 @@ from .speech.tts import TtsEngine
 from .speech.vad import Vad
 from .speech.voice import SpeakerConditionalsCache, VoiceConditioner, validate_voice_reference
 
-COMPONENTS = ("avatar_worker", "tts_engine", "vad", "asr_engine", "llm_server", "embedding_encoder")
+COMPONENTS = ("tts_engine", "vad", "asr_engine", "llm_server", "embedding_encoder")
 
 
 @dataclass(frozen=True)
@@ -54,7 +50,6 @@ class UnavailableEncoder:
 
 @dataclass
 class RuntimeServices:
-    worker: AvatarWorker
     speaker_cache: SpeakerConditionalsCache
     encoder: Any
     tts: TtsEngine | None = None
@@ -65,8 +60,6 @@ class RuntimeServices:
     #: ``factory(on_summary)`` builds the Session's Lane_B.
     lane_b_factory: Callable[[Callable[[str], None]], LaneB] | None = None
     llm: LlamaServerSupervisor | None = None
-    face_detector: FaceDetector | None = None
-    default_portrait: bytes | None = None
     portrait_size: int = 512
     #: component name -> reason it could not be created.
     unavailable: dict[str, str] = field(default_factory=dict)
@@ -97,7 +90,6 @@ class RuntimeServices:
         else:
             llm = present("llm_server", self.lane_a)
         return {
-            "avatar_worker": ComponentStatus(not self.worker.dead, "unrecoverable failure" if self.worker.dead else None),
             "tts_engine": warmable("tts_engine", self.tts),
             "vad": present("vad", self.vad_factory),
             "asr_engine": warmable("asr_engine", self.asr),
@@ -130,9 +122,6 @@ class RuntimeServices:
                     self.asr,
                     self.speaker_cache,
                     self._base_dir,
-                    self.worker,
-                    self.default_portrait,
-                    self.face_detector,
                 )
         except asyncio.CancelledError:
             raise
@@ -173,7 +162,6 @@ class RuntimeServices:
                 await asyncio.gather(task, return_exceptions=True)
         if self.llm is not None:
             await self.llm.astop()
-        self.worker.stop()
 
 
 def _require_module(name: str) -> None:
@@ -194,11 +182,8 @@ def _warm_speech_engines(
     asr: AsrEngine | None,
     speaker_cache: SpeakerConditionalsCache,
     base_dir: Path | None,
-    worker: AvatarWorker | None = None,
-    default_portrait: bytes | None = None,
-    face_detector: FaceDetector | None = None,
 ) -> None:
-    """Pre-load local TTS/ASR weights, GPU LivePortrait shaders, and bundled preset caches."""
+    """Pre-load local TTS/ASR weights and the bundled preset voice conditionals."""
     load_tts = getattr(tts, "_load", None)
     if callable(load_tts):
         load_tts()
@@ -207,7 +192,7 @@ def _warm_speech_engines(
         has_warm_conds = False
         if base_dir is not None:
             conditioner = VoiceConditioner(tts, speaker_cache)
-            presets_dir = base_dir.parent / "apps" / "custom-interviewer" / "src" / "content" / "presets"
+            presets_dir = base_dir.parent / "apps" / "exorcism-interview" / "src" / "content" / "presets"
             if presets_dir.is_dir():
                 for wav in sorted(presets_dir.glob("*/voice.wav")):
                     try:
@@ -233,32 +218,6 @@ def _warm_speech_engines(
             asr.transcribe(np.zeros(16_000, dtype=np.float32))
         except Exception:
             pass
-    if worker is not None:
-        warmup_be = getattr(worker._backend, "warmup", None)
-        if callable(warmup_be):
-            try:
-                warmup_be()
-            except Exception:
-                pass
-        if default_portrait is not None:
-            try:
-                worker.conditioning_cache.get_or_prepare(default_portrait)
-            except Exception:
-                pass
-        if base_dir is not None:
-            presets_dir = base_dir.parent / "apps" / "custom-interviewer" / "src" / "content" / "presets"
-            if presets_dir.is_dir():
-                for png in sorted(presets_dir.glob("*/portrait.png")):
-                    try:
-                        raw = png.read_bytes()
-                        cropped = (
-                            validate_portrait(raw, face_detector, worker.frame_shape[0]).png_bytes
-                            if face_detector is not None
-                            else raw
-                        )
-                        worker.conditioning_cache.get_or_prepare(cropped)
-                    except Exception:
-                        pass
 
 
 def _resolve_llama_binary(configured: str) -> str:
@@ -295,23 +254,14 @@ def _detect_vulkan_device(binary: str) -> str | None:
     return None
 
 
-def _load_default_portrait(
-    base_dir: Path, face_detector: FaceDetector | None, portrait_size: int
-) -> bytes | None:
-    candidate = base_dir.parent / "apps" / "custom-interviewer" / "src" / "content" / "presets" / "professional-panel" / "portrait.png"
-    if not candidate.is_file():
-        return None
-    raw = candidate.read_bytes()
-    if face_detector is None:
-        return raw
-    try:
-        return validate_portrait(raw, face_detector, portrait_size).png_bytes
-    except Exception:
-        return None
-
-
-def build_default_services(settings: Settings, channel_map: dict[str, Any], preset_table: dict[str, Any]) -> RuntimeServices:
+def build_default_services(settings: Settings) -> RuntimeServices:
     from .speech.asr import WhisperCppAsrEngine
+    from .speech.multilingual_tts import (
+        ChatterboxMultilingualTtsEngine,
+        EnglishOnly,
+        KokoroTtsEngine,
+        MultilingualTtsRouter,
+    )
     from .speech.tts import ChatterboxNanoTtsEngine, FastVitsTtsEngine
     from .speech.vad import SileroVadModel
     from .speech.manifest import resolve_model_path
@@ -327,6 +277,31 @@ def build_default_services(settings: Settings, channel_map: dict[str, Any], pres
             return None
 
     def make_tts() -> Any:
+        """Router: Chatterbox Multilingual (primary), Kokoro-82M (fast CPU fallback), then the English engines."""
+        engines: list[Any] = []
+
+        def try_add(build: Callable[[], Any]) -> None:
+            try:
+                engines.append(build())
+            except Exception as exc:  # a missing weight only drops that engine
+                unavailable.setdefault("tts_engine_notes", "")
+                unavailable["tts_engine_notes"] += f"{type(exc).__name__}: {exc}; "
+
+        order = [settings.speech.tts_primary, settings.speech.tts_fallback]
+        for name in order:
+            if name == "chatterbox-multilingual":
+                _require_module("chatterbox")
+                try_add(lambda: ChatterboxMultilingualTtsEngine(
+                    resolve_model_path(manifest, settings.base_dir, "chatterbox-multilingual-t3").parent,
+                    device=settings.devices.tts,
+                ))
+            elif name == "kokoro-82m":
+                _require_module("kokoro_onnx")
+                try_add(lambda: KokoroTtsEngine(
+                    resolve_model_path(manifest, settings.base_dir, "kokoro-82m"),
+                    resolve_model_path(manifest, settings.base_dir, "kokoro-82m-voices"),
+                    device=settings.devices.tts,
+                ))
         try:
             vits_path = resolve_model_path(manifest, settings.base_dir, "fast-vits-tts")
             vits_cfg = resolve_model_path(manifest, settings.base_dir, "fast-vits-tts-config")
@@ -334,24 +309,32 @@ def build_default_services(settings: Settings, channel_map: dict[str, Any], pres
             if vits_path.is_file() and vits_cfg.is_file() and lex_path.is_file():
                 _require_module("onnxruntime")
                 threads = min(4, max(2, (os.cpu_count() or 8) // 2))
-                return FastVitsTtsEngine(
-                    vits_path,
-                    vits_cfg,
-                    lex_path,
-                    device=settings.devices.tts,
-                    n_threads=threads,
-                    length_scale=0.78,
-                )
-        except KeyError:
+                engines.append(EnglishOnly(FastVitsTtsEngine(
+                    vits_path, vits_cfg, lex_path, device=settings.devices.tts, n_threads=threads, length_scale=0.78,
+                ), "fast-vits"))
+        except (KeyError, ModuleNotFoundError):
             pass
-        _require_module("chatterbox")
-        return ChatterboxNanoTtsEngine.from_manifest(manifest, settings.base_dir, device=settings.devices.tts)
+        if not engines:
+            _require_module("chatterbox")
+            engines.append(EnglishOnly(
+                ChatterboxNanoTtsEngine.from_manifest(manifest, settings.base_dir, device=settings.devices.tts),
+                "chatterbox-nano",
+            ))
+        return MultilingualTtsRouter(engines)
 
     def make_asr() -> Any:
         _require_module("pywhispercpp")
         threads = min(6, max(4, (os.cpu_count() or 8) - 2))
+        name = "whisper-base-int8"
+        try:  # the small model transcribes Hinglish code-switching better, when provisioned
+            small = resolve_model_path(manifest, settings.base_dir, "whisper-small-multilingual")
+            if small.is_file():
+                name = "whisper-small-multilingual"
+        except KeyError:
+            pass
         return WhisperCppAsrEngine.from_manifest(
-            manifest, settings.base_dir, device=settings.devices.asr, n_threads=threads
+            manifest, settings.base_dir, name, device=settings.devices.asr, n_threads=threads,
+            language=settings.speech.asr_language,
         )
 
     def make_vad() -> Callable[[], Vad]:
@@ -360,22 +343,11 @@ def build_default_services(settings: Settings, channel_map: dict[str, Any], pres
         silence = settings.speech.end_of_turn_silence_ms
         return lambda: Vad(SileroVadModel(vad_path, device=settings.devices.vad), silence)
 
-    cfg: BlenderConfig = blender_config_from_json(channel_map, preset_table, settings.blender.transition_ms)
-    use_cuda = settings.devices.avatar_worker == "cuda" and cuda_available()
-    lp_dir = settings.base_dir / "models" / "liveportrait"
-    if use_cuda:
-        backend: Any = select_backend(True)
-    elif directml_available() and (lp_dir / "warp_network.onnx").is_file() and (lp_dir / "decoder.onnx").is_file():
-        backend = LivePortraitDirectMlBackend(lp_dir, 512)
-    else:
-        backend = PortraitPreviewBackend(512)
-    worker = AvatarWorker(backend, cfg)
-
     def make_llm() -> LlamaServerSupervisor:
         model = resolve_model_path(manifest, settings.base_dir, settings.llm.model)
         binary = _resolve_llama_binary(settings.llm.binary)
         threads = min(6, max(4, (os.cpu_count() or 8) - 2))
-        vulkan_dev = None if use_cuda else _detect_vulkan_device(binary)
+        vulkan_dev = _detect_vulkan_device(binary)
         return LlamaServerSupervisor(
             binary,
             model,
@@ -397,14 +369,6 @@ def build_default_services(settings: Settings, channel_map: dict[str, Any], pres
             raise FileNotFoundError(f"missing embedding weight or tokenizer in {tok_dir}")
         return OnnxMiniLmEmbeddingEncoder(model_path, tok_dir, device=settings.devices.embedding_encoder)
 
-    def make_face_detector() -> FaceDetector | None:
-        try:
-            _require_module("onnxruntime")
-            det_path = resolve_model_path(manifest, settings.base_dir, "insightface-det")
-            return OnnxScrfdFaceDetector(det_path) if det_path.is_file() else None
-        except Exception:
-            return None
-
     encoder = attempt("embedding_encoder", make_encoder) or UnavailableEncoder()
     llm = attempt("llm_server", make_llm)
     lane_a = attempt(
@@ -420,10 +384,7 @@ def build_default_services(settings: Settings, channel_map: dict[str, Any], pres
         ),
     )
     llm_host, llm_port = settings.llm.host, settings.llm.port
-    face_detector = make_face_detector()
-    default_portrait = _load_default_portrait(settings.base_dir, face_detector, 512)
     return RuntimeServices(
-        worker=worker,
         speaker_cache=SpeakerConditionalsCache(),
         encoder=encoder,
         tts=attempt("tts_engine", make_tts),
@@ -432,8 +393,6 @@ def build_default_services(settings: Settings, channel_map: dict[str, Any], pres
         lane_a=lane_a if llm is not None else None,
         lane_b_factory=lambda on_summary: LaneB(llm_host, llm_port, on_summary=lambda s: on_summary(s)),
         llm=llm,
-        face_detector=face_detector,
-        default_portrait=default_portrait,
         unavailable=unavailable,
         _warm_peer=True,
         _warm_engines=True,

@@ -10,6 +10,7 @@ from fastapi import FastAPI
 
 from .api.cors import install_origin_policy
 from .api.health import build_health_router
+from .api.buddy import build_buddy_router
 from .api.memory import build_memory_router
 from .api.purge import build_purge_router
 from .api.session import build_session_router
@@ -45,16 +46,11 @@ def create_app(
     result: StartupResult = run_startup_gate(settings, env=env, cuda_probe=cuda_probe)
     log = JsonLogger("runtime", debug=settings.logging.debug)
     if services is None:
-        services = build_default_services(settings, result.channel_map, result.preset_table)
+        services = build_default_services(settings)
 
     data_dir = settings.resolve(settings.paths.data_dir)
     memory = MemoryDb(data_dir / "memory.sqlite3", services.encoder)
-    uploads = UploadStore(
-        data_dir / "uploads",
-        face_detector=services.face_detector,
-        portrait_size=services.portrait_size,
-        default_portrait=services.default_portrait,
-    )
+    uploads = UploadStore(data_dir / "uploads", portrait_size=services.portrait_size)
     sessions = SessionManager(services, uploads, settings, log=log, peer_factory=peer_factory)
 
     @asynccontextmanager
@@ -75,12 +71,13 @@ def create_app(
     app.state.uploads = uploads
     app.state.sessions = sessions
     app.state.vram = VramMonitor(settings.vram.ceiling_mib, vram_probe, log)
-    install_origin_policy(app, settings.server.allowed_origin)
+    install_origin_policy(app, settings.server.allowed_origin, allow_extensions=settings.server.allow_extension_origins)
     app.include_router(build_health_router())
     app.include_router(build_session_router())
     app.include_router(build_uploads_router())
     app.include_router(build_purge_router())
     app.include_router(build_memory_router())
+    app.include_router(build_buddy_router())
     return app
 
 

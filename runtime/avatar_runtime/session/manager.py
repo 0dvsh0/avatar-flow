@@ -1,7 +1,8 @@
 """Session manager: one active Session at a time (Req 18).
 
-Closing a Session releases only per-Session state. Avatar_Conditioning and
-Speaker_Conditionals stay cached for the next Session (Req 18.8).
+Closing a Session releases only per-Session state. Speaker_Conditionals stay
+cached for the next Session (Req 18.8). The avatar is rendered by the client, so a
+Session needs no portrait and holds no video state.
 """
 from __future__ import annotations
 
@@ -16,15 +17,11 @@ from typing import Any
 
 import numpy as np
 
-from ..avatar.conditioning import ConditioningError
-from ..avatar.worker import WorkerError
-from ..avatar.fps import FpsChange
 from ..config import Settings
 from ..llm.prompt_builder import PromptPersona
 from ..media.audio_in import AudioIn
 from ..media.tracks import AudioFrame10ms, OutgoingAudioQueue
 from ..obs.log import JsonLogger, set_session_id
-from ..obs.metrics import fps_change_payload
 from ..services import ComponentStatus, RuntimeServices
 from ..speech.turn_taking import AsrFailed, BargeIn, FinalUtterance, PartialTranscript, TurnTaker
 from ..speech.voice import VoiceConditioner, VoiceError
@@ -32,10 +29,8 @@ from .events_channel import ChannelProxy, EventsChannel
 from .peer import (
     AiortcPeer,
     ConnectionWatchdog,
-    MediaPump,
     PeerError,
     PeerLike,
-    VideoFrameSource,
     validate_offer_sdp,
 )
 from .turn import TurnPipeline
@@ -89,8 +84,6 @@ class Session:
     lane_b: Any
     audio_in: AudioIn
     audio_out: OutgoingAudioQueue
-    video: VideoFrameSource
-    pump: MediaPump
     taker: TurnTaker
     watchdog: ConnectionWatchdog
     audio_queue: asyncio.Queue[np.ndarray]
@@ -172,29 +165,17 @@ class SessionManager:
             if not self.ready:
                 raise SessionError(503, "NOT_READY")
             try:
-                portrait = self.uploads.portrait_for_session(portrait_sha)
+                # The portrait is validated for the client-side GLSL face; the Runtime never renders it.
+                self.uploads.portrait_for_session(portrait_sha)
                 voice = self.uploads.voice_for_session(voice_sha)
             except UploadRefError as exc:
                 raise SessionError(400, exc.code) from exc
-            if portrait is None:
-                raise SessionError(503, "NOT_READY", "no portrait uploaded and no default portrait configured")
             conditioner = VoiceConditioner(self.services.tts, self.services.speaker_cache)
             try:
                 conditionals = await asyncio.to_thread(conditioner.prepare, voice)  # computed once, then reused
             except VoiceError as exc:
                 raise SessionError(500, exc.code) from exc
-            worker = self.services.worker
-            try:
-                await asyncio.to_thread(
-                    worker.start_session, portrait, persona["defaultEmotion"], float(persona["defaultIntensity"])
-                )
-            except ConditioningError as exc:
-                raise SessionError(500, "AVATAR_CONDITIONING_FAILED", str(exc)) from exc
-            try:
-                session = self._build(app_id, persona, conditionals)
-            except Exception:
-                await asyncio.to_thread(worker.stop)
-                raise
+            session = self._build(app_id, persona, conditionals)
             self._session = session
             set_session_id(session.id)
             self.log.info("SESSION_CREATED", app_id=app_id)
@@ -224,10 +205,6 @@ class SessionManager:
         loop = asyncio.get_running_loop()
         channel = ChannelProxy()
         audio_out = OutgoingAudioQueue()
-        video = VideoFrameSource(blank_shape=sv.worker.frame_shape)
-        neutral = getattr(sv.worker, "neutral_frame", None)
-        if neutral is not None:
-            video.seed_initial(neutral)
         audio_queue: asyncio.Queue[np.ndarray] = asyncio.Queue()
         session_ref: list[Session] = []
 
@@ -256,7 +233,6 @@ class SessionManager:
             channel=channel,
             lane_a=sv.lane_a,
             tts=sv.tts,
-            worker=sv.worker,
             audio_out=audio_out,
             persona=PromptPersona(persona["id"], persona["name"], persona["style"]),
             default_intensity=float(persona["defaultIntensity"]),
@@ -267,9 +243,7 @@ class SessionManager:
         )
         if sv.asr is not None:
             spec_cb_ref[0] = lambda txt: loop.call_soon_threadsafe(pipeline.prewarm_speculative, txt)
-        audio_in = AudioIn([audio_queue.put_nowait, sv.worker.push_listen])
-        pump = MediaPump(sv.worker, video, pipeline)
-        pipeline.set_speech_wakeup(pump.wake)
+        audio_in = AudioIn([audio_queue.put_nowait])
         watchdog = ConnectionWatchdog(
             lambda reason: self._expired(session_ref[0], reason),
             connect_timeout_s=self._connect_s,
@@ -284,8 +258,6 @@ class SessionManager:
             lane_b=lane_b,
             audio_in=audio_in,
             audio_out=audio_out,
-            video=video,
-            pump=pump,
             taker=taker,
             watchdog=watchdog,
             audio_queue=audio_queue,
@@ -293,11 +265,6 @@ class SessionManager:
         )
         session_ref.append(session)
         session.audio_task = loop.create_task(self._audio_loop(session))
-        sv.worker.set_callbacks(
-            on_error=lambda e: loop.call_soon_threadsafe(self._worker_error, session, e),
-            on_fps_change=lambda c: loop.call_soon_threadsafe(self._fps_change, session, c),
-            on_result=lambda: loop.call_soon_threadsafe(pump.notify_result),
-        )
         return session
 
     # ------------------------------------------------------------------ audio in
@@ -345,20 +312,7 @@ class SessionManager:
         out["end_ms"] = int(out["end_ms"])
         return out
 
-    # ------------------------------------------------------------------ worker callbacks
-
-    def _worker_error(self, session: Session, err: WorkerError) -> None:
-        payload: dict[str, Any] = {"code": err.code, "message": err.detail[:200]}
-        if err.unrecoverable:
-            payload["unrecoverable"] = True
-        session.channel.emit("error", payload)
-        if err.unrecoverable and not session.closing:  # 26.12: the Session ends after repeated restart failure
-            self._spawn(session, self.end(session.id, "avatar_worker_failed"))
-
-    def _fps_change(self, session: Session, change: FpsChange) -> None:
-        session.channel.emit(
-            "metrics", fps_change_payload(change.previous_fps, change.fps, change.mean_chunk_latency_ms)
-        )
+    # ------------------------------------------------------------------ timers
 
     def _expired(self, session: Session, reason: str) -> None:
         self.log.warning("SESSION_TIMER_EXPIRED", reason=reason)
@@ -388,7 +342,6 @@ class SessionManager:
             session.channel.attach(EventsChannel(channel, handle, self.log))
 
         return AiortcPeer(
-            video=session.video,
             audio_out=session.audio_out,
             on_audio_frame=session.pipeline.audio_frame_popped,
             on_remote_audio=session.audio_in.push_frame,
@@ -432,7 +385,6 @@ class SessionManager:
             raise SessionError(500, "OFFER_FAILED") from exc
         session.peer = peer
         session.watchdog.answered()  # 30 s to reach connected
-        session.pump.start()
         return answer
 
     # ------------------------------------------------------------------ end
@@ -455,15 +407,12 @@ class SessionManager:
     async def _close(self, session: Session) -> None:
         session.watchdog.cancel()
         await session.pipeline.close()  # cancels in-flight turn processing (18.7)
-        await session.pump.stop()
         if session.audio_task is not None:
             session.audio_task.cancel()
             await asyncio.gather(session.audio_task, return_exceptions=True)
         session.audio_in.close()
         if session.lane_b is not None:
             await session.lane_b.close()  # discards the Visual_Summary and pending image (25.11)
-        await asyncio.to_thread(self.services.worker.stop)
-        self.services.worker.set_callbacks()
         if session.peer is not None:
             await session.peer.close()
 

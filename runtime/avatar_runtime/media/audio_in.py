@@ -1,7 +1,7 @@
 """Incoming user audio: decode to 16 kHz mono and fan out (Req 22.1).
 
 The same read-only array object goes to every sink (VAD, ASR_Engine and the
-Avatar_Worker Listen_Stream), in order, so the sinks see identical samples.
+additional sinks), in order, so the sinks see identical samples.
 """
 
 from __future__ import annotations

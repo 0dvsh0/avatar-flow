@@ -13,6 +13,7 @@ import type {
   PluginGraphFindings,
 } from "@avatar-flow/core";
 import { useEffect, useMemo, useRef, useState } from "react";
+import { AvatarViewport, useAvatarRig } from "../avatar";
 import type { FxPreset } from "../fx/presets";
 import { createMemoryClient } from "../runtime/memoryClient";
 import { FsmHost } from "../runtime/fsmHost";
@@ -23,7 +24,6 @@ import { mapApiError, uploadBytes } from "../session/api";
 import { useSession, type FsmHostLike, type SensorHandle } from "../session/useSession";
 import shell from "../styles/shell.module.css";
 import {
-  AvatarVideo,
   Captions,
   ConnectionBadge,
   Controls,
@@ -37,7 +37,6 @@ import {
   type UiError,
 } from "../ui";
 import type { ShellPlugin } from "./registry";
-import { ExplainerShell } from "./ExplainerShell";
 import { SkinwalkerShell } from "./SkinwalkerShell";
 
 const WASM_BASE_URL = "/mediapipe/wasm";
@@ -65,9 +64,6 @@ export function PluginShell({ plugin, warnings }: { plugin: ShellPlugin; warning
   if (plugin.id === "skinwalker-interviewer") {
     return <SkinwalkerShell plugin={plugin} warnings={warnings} />;
   }
-  if (plugin.id === "explainer-buddy") {
-    return <ExplainerShell plugin={plugin} warnings={warnings} />;
-  }
   return <GenericPluginShell plugin={plugin} warnings={warnings} />;
 }
 
@@ -88,7 +84,7 @@ function GenericPluginShell({ plugin, warnings }: { plugin: ShellPlugin; warning
   const presenceRef = useRef<PresenceSensor | null>(null);
   const telemetryRef = useRef<{ ctrl: VocalTelemetryController; dispose: () => void; closeCtx: () => void } | null>(null);
   const sessionRef = useRef<ReturnType<typeof useSession> | null>(null);
-  const videoRef = useRef<HTMLVideoElement | null>(null);
+  const avatarMessageRef = useRef<(m: ChannelMessage) => void>(() => {});
   const audioElRef = useRef<HTMLAudioElement | null>(null);
 
   const host = useMemo(() => {
@@ -144,6 +140,7 @@ function GenericPluginShell({ plugin, warnings }: { plugin: ShellPlugin; warning
         host.triggerGreeting();
       },
       handleMessage: (m: ChannelMessage) => {
+        avatarMessageRef.current(m);
         if (m.type === "playback_event") {
           setCaption((prev) => nextCaption(prev, { type: m.payload.kind, ...("text" in m.payload ? { text: m.payload.text } : {}) }));
         } else if (m.type === "perception_event" && m.payload.kind === "DUPLEX_AUDIO" && m.payload.is_final && typeof m.payload.transcript === "string") {
@@ -183,10 +180,9 @@ function GenericPluginShell({ plugin, warnings }: { plugin: ShellPlugin; warning
   sessionRef.current = session;
   const { view } = session;
 
-  // Attach remote video.
-  useEffect(() => {
-    if (videoRef.current) videoRef.current.srcObject = view.videoStream;
-  }, [view.videoStream]);
+  // GLSL avatar driven by the Runtime's Clause events and speech level (core-glsl-multilingual).
+  const rig = useAvatarRig(plugin, view.audioStream, snapshot?.tension);
+  avatarMessageRef.current = rig.onMessage;
 
   // Play remote WebRTC audio directly without voice FX filtering.
   useEffect(() => {
@@ -330,7 +326,14 @@ function GenericPluginShell({ plugin, warnings }: { plugin: ShellPlugin; warning
       }
       video={
         <>
-          <AvatarVideo ref={videoRef} />
+          <AvatarViewport
+            engine={rig.engine}
+            faceBody={rig.faceBody}
+            portrait={plugin.avatar?.usesPortrait ? setup.portrait : null}
+            clock={rig.clock}
+            onFps={(fps) => setHudMetrics((m) => ({ ...m, fps }))}
+            label={` avatar`}
+          />
           <audio ref={audioElRef} autoPlay playsInline hidden />
         </>
       }

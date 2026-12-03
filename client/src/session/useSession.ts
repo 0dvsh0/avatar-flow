@@ -72,7 +72,6 @@ export interface SessionView {
   error: (MappedError | { input: "microphone" | "webcam" | "screen"; code: string; message: string }) | null;
   /** Non-blocking notices, such as an optional sensor that could not start. */
   notices: string[];
-  videoStream: MediaStream | null;
   audioStream: MediaStream | null;
 }
 
@@ -81,7 +80,6 @@ const IDLE_VIEW: SessionView = {
   startDisabled: false,
   error: null,
   notices: [],
-  videoStream: null,
   audioStream: null,
 };
 
@@ -137,7 +135,7 @@ export class SessionController {
     this.starting = true;
     const gen = ++this.generation;
     this.params = params;
-    this.set({ error: null, notices: [], videoStream: null, audioStream: null });
+    this.set({ error: null, notices: [], audioStream: null });
     try {
       await this.runStart(params, gen);
     } catch (e) {
@@ -249,7 +247,6 @@ export class SessionController {
     });
     const rtc = (this.deps.createRtc ?? createRtcConnection)({
       micStream: this.mic,
-      onVideoStream: (s) => this.set({ videoStream: s }),
       onAudioStream: (s) => this.set({ audioStream: s }),
       onPeerState: (s) => {
         this.tracker.peerState(s);
@@ -350,7 +347,7 @@ export class SessionController {
     this.mic?.getTracks().forEach((t) => t.stop());
     this.mic = null;
     this.tracker.reset();
-    this.set({ videoStream: null, audioStream: null });
+    this.set({ audioStream: null });
   }
 
   private set(patch: Partial<SessionView>): void {

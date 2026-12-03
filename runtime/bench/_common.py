@@ -111,7 +111,7 @@ class TurnRig:
 
     def __init__(self, settings_path: str | None = None, portrait: str | None = None) -> None:
         self.settings_path = settings_path
-        self.portrait = portrait
+        self.portrait = portrait  # accepted for CLI compatibility; the client renders the avatar
 
     async def __aenter__(self) -> "TurnRig":
         import asyncio
@@ -127,7 +127,7 @@ class TurnRig:
 
         self.settings = load_settings(self.settings_path)
         s = self.settings
-        self.services = build_default_services(s, load_json("channel_map.json"), load_json("preset_table.json"))
+        self.services = build_default_services(s)
         sv = self.services
         await sv.start()
         missing = {n: st.reason for n, st in sv.component_status().items() if n in ("tts_engine", "llm_server") and not st.ready}
@@ -141,8 +141,6 @@ class TurnRig:
         if missing or sv.tts is None or sv.lane_a is None:
             await sv.stop()
             raise SystemExit(f"components not ready: {missing or sv.component_status()}")
-        if self.portrait:
-            sv.worker.start_session(Path(self.portrait).read_bytes())
 
         self.chan = StubDataChannel()
         silent = JsonLogger("bench", stream=io.StringIO())
@@ -154,7 +152,6 @@ class TurnRig:
             channel=self.proxy,
             lane_a=sv.lane_a,
             tts=sv.tts,
-            worker=sv.worker,
             audio_out=self.audio_out,
             persona=PromptPersona("bench", "Bench", "calm"),
             default_intensity=0.5,

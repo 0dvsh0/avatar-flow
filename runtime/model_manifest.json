@@ -1,82 +1,5 @@
 [
   {
-    "name": "AVTR-1",
-    "path": "models/avtr-1/avtr1.scripted.pt",
-    "sha256": "c345fb1e84eabee3c247533b74e020f918eeec86febe5928fe16f8935572aed3",
-    "source_url": "https://huggingface.co/avaturn-live/avtr-1/resolve/main/build_artifacts/avtr1.scripted.pt",
-    "license": "LicenseRef-AVTR-1-Community"
-  },
-  {
-    "name": "HuBERT",
-    "path": "models/avtr-1/hubert-lbs-avtr1.onnx",
-    "sha256": "c6c44581d52a4b67a535a48f2df8db014179c29ec915a6d429a497780c2b968d",
-    "source_url": "https://huggingface.co/avaturn-live/avtr-1/resolve/main/build_artifacts/hubert-lbs-avtr1.onnx",
-    "license": "Apache-2.0"
-  },
-  {
-    "name": "MODNet",
-    "path": "models/avtr-1/modnet.onnx",
-    "sha256": "244c7acc130c28414c878dd710f44cc945ce41eb5702784f3b2e193a1b876bbd",
-    "source_url": "https://huggingface.co/avaturn-live/avtr-1/resolve/main/build_artifacts/modnet.onnx",
-    "license": "Apache-2.0"
-  },
-  {
-    "name": "liveportrait-appearance-extractor",
-    "path": "models/liveportrait/appearance_extractor.onnx",
-    "sha256": "9f5823888fc155209d69cf5b3ad69502c553eaa500d28f07fd39a340bc5b7eb6",
-    "source_url": "https://huggingface.co/digital-avatar/ditto-talkinghead/resolve/main/ditto_onnx/appearance_extractor.onnx",
-    "license": "Apache-2.0"
-  },
-  {
-    "name": "liveportrait-motion-extractor",
-    "path": "models/liveportrait/motion_extractor.onnx",
-    "sha256": "91bd0c05e9fa2cb4918d32cfe547db1d3f3fbbf79713ffbe207670f422e069a1",
-    "source_url": "https://huggingface.co/digital-avatar/ditto-talkinghead/resolve/main/ditto_onnx/motion_extractor.onnx",
-    "license": "Apache-2.0"
-  },
-  {
-    "name": "liveportrait-warp-network",
-    "path": "models/liveportrait/warp_network.onnx",
-    "sha256": "88f829070c6f5671f809e5ac4825320a8096fb0484fe72a67038d5515e52dba9",
-    "source_url": "https://huggingface.co/digital-avatar/ditto-talkinghead/resolve/main/ditto_onnx/warp_network.onnx",
-    "license": "Apache-2.0"
-  },
-  {
-    "name": "liveportrait-decoder",
-    "path": "models/liveportrait/decoder.onnx",
-    "sha256": "94fca15fe5b67885edebfacbcadcac29e79238ac0d9ffbf0d688391cefb890be",
-    "source_url": "https://huggingface.co/digital-avatar/ditto-talkinghead/resolve/main/ditto_onnx/decoder.onnx",
-    "license": "Apache-2.0"
-  },
-  {
-    "name": "liveportrait-stitch-network",
-    "path": "models/liveportrait/stitch_network.onnx",
-    "sha256": "d3629a08268f1125d60c194e6dbd495126424e8de1112f2fc368170660dde043",
-    "source_url": "https://huggingface.co/digital-avatar/ditto-talkinghead/resolve/main/ditto_onnx/stitch_network.onnx",
-    "license": "Apache-2.0"
-  },
-  {
-    "name": "liveportrait-landmark203",
-    "path": "models/liveportrait/landmark203.onnx",
-    "sha256": "babb139e95a783f0df5d296fc069badc4c7fcdacca0d202b21bcd409dfd2f556",
-    "source_url": "https://huggingface.co/digital-avatar/ditto-talkinghead/resolve/main/ditto_onnx/landmark203.onnx",
-    "license": "Apache-2.0"
-  },
-  {
-    "name": "insightface-det",
-    "path": "models/insightface/insightface_det.onnx",
-    "sha256": "36470ce2f42822573fadfdc69b1fd20a96d3c0413e583d54738cf2869df0434e",
-    "source_url": "https://huggingface.co/digital-avatar/ditto-talkinghead/resolve/main/ditto_onnx/insightface_det.onnx",
-    "license": "LicenseRef-InsightFace-NonCommercial-Research"
-  },
-  {
-    "name": "insightface-landmark106",
-    "path": "models/insightface/landmark106.onnx",
-    "sha256": "80682a4fd45ee809a9ff436d4456bb482a06c4aaa17d9bb7fa191cd635d15e5e",
-    "source_url": "https://huggingface.co/digital-avatar/ditto-talkinghead/resolve/main/ditto_onnx/landmark106.onnx",
-    "license": "LicenseRef-InsightFace-NonCommercial-Research"
-  },
-  {
     "name": "chatterbox-nano",
     "path": "models/chatterbox-nano/t3_nano_v1.safetensors",
     "sha256": "72b110185087d945dbdf54dee4e333848e1811bdd5fd6cb16ceb8da50006f0c9",
@@ -152,5 +75,69 @@
     "sha256": "dfdd4dc3b6e52f05ff9be7ded71393655e0a94bc43aab35d399be2136ec779f5",
     "source_url": "https://github.com/cmusphinx/cmudict",
     "license": "BSD-2-Clause"
+  },
+  {
+    "name": "chatterbox-multilingual-t3",
+    "path": "models/chatterbox-multilingual/t3_mtl23ls_v2.safetensors",
+    "sha256": "UNPINNED",
+    "source_url": "https://huggingface.co/ResembleAI/chatterbox/resolve/main/t3_mtl23ls_v2.safetensors",
+    "license": "MIT",
+    "optional": true
+  },
+  {
+    "name": "chatterbox-multilingual-s3gen",
+    "path": "models/chatterbox-multilingual/s3gen.pt",
+    "sha256": "UNPINNED",
+    "source_url": "https://huggingface.co/ResembleAI/chatterbox/resolve/main/s3gen.pt",
+    "license": "MIT",
+    "optional": true
+  },
+  {
+    "name": "chatterbox-multilingual-ve",
+    "path": "models/chatterbox-multilingual/ve.pt",
+    "sha256": "UNPINNED",
+    "source_url": "https://huggingface.co/ResembleAI/chatterbox/resolve/main/ve.pt",
+    "license": "MIT",
+    "optional": true
+  },
+  {
+    "name": "chatterbox-multilingual-tokenizer",
+    "path": "models/chatterbox-multilingual/grapheme_mtl_merged_expanded_v1.json",
+    "sha256": "UNPINNED",
+    "source_url": "https://huggingface.co/ResembleAI/chatterbox/resolve/main/grapheme_mtl_merged_expanded_v1.json",
+    "license": "MIT",
+    "optional": true
+  },
+  {
+    "name": "chatterbox-multilingual-conds",
+    "path": "models/chatterbox-multilingual/conds.pt",
+    "sha256": "UNPINNED",
+    "source_url": "https://huggingface.co/ResembleAI/chatterbox/resolve/main/conds.pt",
+    "license": "MIT",
+    "optional": true
+  },
+  {
+    "name": "kokoro-82m",
+    "path": "models/kokoro/kokoro-v1.0.int8.onnx",
+    "sha256": "UNPINNED",
+    "source_url": "https://github.com/thewh1teagle/kokoro-onnx/releases/download/model-files-v1.0/kokoro-v1.0.int8.onnx",
+    "license": "Apache-2.0",
+    "optional": true
+  },
+  {
+    "name": "kokoro-82m-voices",
+    "path": "models/kokoro/voices-v1.0.bin",
+    "sha256": "UNPINNED",
+    "source_url": "https://github.com/thewh1teagle/kokoro-onnx/releases/download/model-files-v1.0/voices-v1.0.bin",
+    "license": "Apache-2.0",
+    "optional": true
+  },
+  {
+    "name": "whisper-small-multilingual",
+    "path": "models/whisper/ggml-small-q8_0.bin",
+    "sha256": "UNPINNED",
+    "source_url": "https://huggingface.co/ggerganov/whisper.cpp/resolve/main/ggml-small-q8_0.bin",
+    "license": "MIT",
+    "optional": true
   }
 ]

@@ -18,7 +18,7 @@ Heavy imports (torch, chatterbox, GPU backends) happen inside `main`, so the mod
 
 - `latency` and `barge_in_flush` start the real services (llama-server, Chatterbox-Nano) in-process through `build_default_services`
   and drive a real `TurnPipeline` with a stub events channel and a 10 ms real-time audio puller. They abort if TTS or the LLM is not ready.
-  Pass `--portrait` to start the Avatar_Worker so video load is present during measurement. Do not run them while another Runtime holds port 8080.
+  The avatar renders in the browser, so `--portrait` is accepted but ignored. Do not run them while another Runtime holds port 8080.
 - `vram_isolation`: run it during an active Session with the avatar rendering. Under WSL2 the driver may list no per-process rows;
   the script then says so and relies on `/health`. Cross-check with `nvidia-smi` on the Windows side.
 - `socket_audit`: start it before the Runtime starts to cover startup (Req 3.10 covers startup and Sessions). It samples `/proc/net`, so
