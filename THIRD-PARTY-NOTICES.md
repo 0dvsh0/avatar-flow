@@ -123,6 +123,14 @@ Default speaker conditionals of Chatterbox-Nano.
 
 Q4_K_M GGUF used by llama-server.
 
+### qwen3.5-4b
+
+- **Source**: https://huggingface.co/unsloth/Qwen3.5-4B-GGUF (quantised from https://huggingface.co/Qwen/Qwen3.5-4B)
+- **License**: Apache-2.0
+- **Usage restrictions**: none
+
+Q4_K_M GGUF used by llama-server on Vulkan / CPU.
+
 ### whisper-base-int8
 
 - **Source**: https://huggingface.co/ggerganov/whisper.cpp
@@ -196,6 +204,12 @@ Q4_K_M GGUF used by llama-server.
 - **Usage restrictions**: none
 
 ### kokoro-82m
+
+- **Source**: https://github.com/thewh1teagle/kokoro-onnx/releases/tag/model-files-v1.0
+- **License**: Apache-2.0
+- **Usage restrictions**: none
+
+### kokoro-82m-fp32
 
 - **Source**: https://github.com/thewh1teagle/kokoro-onnx/releases/tag/model-files-v1.0
 - **License**: Apache-2.0

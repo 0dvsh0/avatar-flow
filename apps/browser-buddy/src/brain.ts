@@ -1,11 +1,5 @@
 /**
- * BuddyBrain: BrowserBuddy's turn loop on the shared skeleton.
- *
- * Every utterance runs through the same core FSM as App 1 (`startFsm` / `step`): the final
- * transcript is a DUPLEX_AUDIO perception, the FSM emits a Turn_Request, the deterministic router
- * and tools produce the reply, the reply is validated by the strict Turn_Envelope schema (at most 30
- * spoken words), and the envelope and playback events are fed back. A barge-in is an `interrupted`
- * playback event, so the FSM state and the avatar queue flush stay consistent.
+ * BuddyBrain: BrowserBuddy's turn loop on the shared core FSM skeleton.
  */
 import {
   parseEnvelope,
@@ -23,9 +17,9 @@ import {
 import { buddyPersona } from "./persona.js";
 import scenarioJson from "./browser-buddy.scenario.json";
 import { routeUtterance, type ToolCall } from "./router/intent.js";
-import { executeTool, type ToolDeps } from "./tools/execute.js";
+import { executeTool, type ActionLink, type ActiveTimerInfo, type ToolDeps } from "./tools/execute.js";
 
-export const MAX_SPOKEN_WORDS = 30;
+export const MAX_SPOKEN_WORDS = 35;
 
 const parsed = parseScenarioGraph(scenarioJson);
 if (!parsed.ok) throw new Error(`browser-buddy scenario invalid: ${parsed.errors.map((e) => e.path).join(", ")}`);
@@ -38,8 +32,8 @@ export interface BuddyTurn {
   emotion: Emotion;
   intensity: number;
   lang: SpokenLanguage;
-  detail?: string;
-  /** The transcript matched a prompt-injection pattern; tools still run, but nothing is trusted. */
+  actionLink?: ActionLink;
+  activeTimer?: ActiveTimerInfo;
   flagged: boolean;
 }
 
@@ -49,7 +43,6 @@ export function limitWords(text: string, max = MAX_SPOKEN_WORDS): string {
   return words.slice(0, max).join(" ");
 }
 
-/** Japanese and other unspaced scripts: the Envelope counts characters via `countWords`; stay safe by length. */
 function fitEnvelope(spoken: string): string {
   let text = limitWords(spoken);
   for (let i = 0; i < 8; i++) {
@@ -89,7 +82,6 @@ export class BuddyBrain {
     return out.effects;
   }
 
-  /** One user turn. Resolves with the validated reply to speak. */
   async handleUtterance(transcript: string): Promise<BuddyTurn | null> {
     if (!this.started) this.start();
     const text = transcript.trim().slice(0, 600);
@@ -105,7 +97,7 @@ export class BuddyBrain {
     const turnId = req?.req.turn_id ?? `local-${++this.turnSeq}`;
     this.lastTurnId = turnId;
 
-    const call = routeUtterance(text, this.deps.lastPage() !== null);
+    const call = routeUtterance(text);
     const outcome = await executeTool(call, this.deps, text);
     const spoken = fitEnvelope(outcome.spoken);
 
@@ -114,22 +106,29 @@ export class BuddyBrain {
       this.apply({ t: "envelope", turnId, result: envelope, ...(envelope.ok ? { envelope: envelope.value } : {}), duplicateRubricKeys: [], visualInjectionFlag: false });
       this.apply({ t: "playback", event: { kind: "clause_started", turn_id: turnId, clause_index: 0, text: spoken } });
     }
-    return { turnId, call, spoken, emotion: outcome.emotion, intensity: outcome.intensity, lang: outcome.lang, ...(outcome.detail ? { detail: outcome.detail } : {}), flagged };
+    return {
+      turnId,
+      call,
+      spoken,
+      emotion: outcome.emotion,
+      intensity: outcome.intensity,
+      lang: outcome.lang,
+      ...(outcome.actionLink ? { actionLink: outcome.actionLink } : {}),
+      ...(outcome.activeTimer ? { activeTimer: outcome.activeTimer } : {}),
+      flagged,
+    };
   }
 
-  /** Speech for a reminder that woke the Buddy (no user turn). */
   proactive(spoken: string): { spoken: string } {
     return { spoken: fitEnvelope(spoken) };
   }
 
-  /** The user spoke over the Buddy (Barge_In). */
   interrupt(): void {
     if (this.started && this.lastTurnId && this.state.outstanding) {
       this.apply({ t: "playback", event: { kind: "interrupted", turn_id: this.lastTurnId, last_clause_index: 0 } });
     }
   }
 
-  /** Playback of the last turn finished. */
   playbackEnded(): void {
     if (this.started && this.lastTurnId && this.state.outstanding) {
       this.apply({ t: "playback", event: { kind: "turn_playback_ended", turn_id: this.lastTurnId, last_clause_index: 0 } });

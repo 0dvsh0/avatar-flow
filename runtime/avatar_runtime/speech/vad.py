@@ -7,6 +7,7 @@ CPU, imported lazily; :class:`EnergyVadModel` is the test fake.
 
 from __future__ import annotations
 
+from collections.abc import Callable
 from dataclasses import dataclass
 from pathlib import Path
 from typing import Protocol
@@ -112,6 +113,7 @@ class Vad:
         *,
         threshold: float = 0.5,
         max_speech_ms: float = MAX_CONTINUOUS_SPEECH_MS,
+        hold: Callable[[float], bool] | None = None,
     ) -> None:
         if not END_OF_TURN_SILENCE_MIN_MS <= end_of_turn_silence_ms <= END_OF_TURN_SILENCE_MAX_MS:
             raise ValueError("End_Of_Turn_Silence_Ms must lie in [200, 2000]")
@@ -119,6 +121,9 @@ class Vad:
         self.end_of_turn_silence_ms = end_of_turn_silence_ms
         self.threshold = threshold
         self.max_speech_ms = max_speech_ms
+        #: Optional end-of-turn hold: called with the current silence (ms) once it reaches the
+        #: threshold; returning True keeps the utterance open for this frame. Callers bound it.
+        self.hold = hold
         self._pending = np.zeros(0, dtype=np.float32)
         self._frames_done = 0
         self._reset_utterance()
@@ -171,7 +176,9 @@ class Vad:
         in_utt = self._onset_ms is not None
         run_ms = self._run_ms
         if in_utt:
-            if self._silence_ms >= self.end_of_turn_silence_ms:
+            if self._silence_ms >= self.end_of_turn_silence_ms and not (
+                self.hold is not None and self._silence_ms < END_OF_TURN_SILENCE_MAX_MS and self.hold(self._silence_ms)
+            ):
                 event = self._end("silence")
             elif end - self._onset_ms >= self.max_speech_ms and is_speech:
                 event = self._end("max_duration")

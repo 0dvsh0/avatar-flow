@@ -1,0 +1,6 @@
+{
+  "name": "Valak — Living Portrait",
+  "description": "Ultra-realistic 3D animated horror avatar with volumetric relief, Gaussian splat rendering, real-time lip-syncing, facial expressions, and demonic horror voice synthesis.",
+  "requestFramePermissions": [],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}

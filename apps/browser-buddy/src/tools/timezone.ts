@@ -42,6 +42,39 @@ const CITIES: Record<string, string> = {
   johannesburg: "Africa/Johannesburg",
 };
 
+const ZONE_ALIASES: Record<string, { label: string; id: string }> = {
+  pt: { label: "PT", id: "America/Los_Angeles" },
+  pacific: { label: "PT", id: "America/Los_Angeles" },
+  "pacific time": { label: "PT", id: "America/Los_Angeles" },
+  et: { label: "ET", id: "America/New_York" },
+  eastern: { label: "ET", id: "America/New_York" },
+  "eastern time": { label: "ET", id: "America/New_York" },
+  ct: { label: "CT", id: "America/Chicago" },
+  central: { label: "CT", id: "America/Chicago" },
+  "central time": { label: "CT", id: "America/Chicago" },
+  mt: { label: "MT", id: "America/Denver" },
+  mountain: { label: "MT", id: "America/Denver" },
+  "mountain time": { label: "MT", id: "America/Denver" },
+  uk: { label: "UK", id: "Europe/London" },
+  "india standard time": { label: "IST", id: "Asia/Kolkata" },
+  "indian standard time": { label: "IST", id: "Asia/Kolkata" },
+  "japan standard time": { label: "JST", id: "Asia/Tokyo" },
+};
+
+const SPELLED_FIXED_ZONES: Record<string, string> = {
+  "pacific standard time": "PST",
+  "pacific daylight time": "PDT",
+  "eastern standard time": "EST",
+  "eastern daylight time": "EDT",
+  "central standard time": "CST",
+  "central daylight time": "CDT",
+  "mountain standard time": "MST",
+  "mountain daylight time": "MDT",
+  "greenwich mean time": "GMT",
+  "coordinated universal time": "UTC",
+  "british summer time": "BST",
+};
+
 const IANA_ID = /^[A-Za-z]+(?:\/[A-Za-z0-9_+-]+){1,2}$/u;
 
 function validIana(id: string): boolean {
@@ -53,10 +86,15 @@ function validIana(id: string): boolean {
   }
 }
 
-/** Resolve "PST", "Tokyo", "Asia/Kolkata", "UTC+5:30" or "GMT-8" to a Zone, or null. */
+/** Resolve "PST", "PT", "Tokyo", "Asia/Kolkata", "UTC+5:30" or "GMT-8" to a Zone, or null. */
 export function resolveZone(input: string): Zone | null {
   const raw = input.trim().replace(/[.?!,;]+$/u, "");
   if (!raw) return null;
+  const normalized = raw.toLowerCase().replace(/\s+/gu, " ");
+  const alias = ZONE_ALIASES[normalized];
+  if (alias) return { kind: "iana", label: alias.label, id: alias.id };
+  const fixedAbbrev = SPELLED_FIXED_ZONES[normalized];
+  if (fixedAbbrev) return { kind: "fixed", label: fixedAbbrev, offsetMin: ABBREVIATIONS[fixedAbbrev]! };
   const upper = raw.toUpperCase();
   if (upper in ABBREVIATIONS) return { kind: "fixed", label: upper, offsetMin: ABBREVIATIONS[upper]! };
   const off = /^(?:UTC|GMT)\s*([+-])\s*(\d{1,2})(?::?(\d{2}))?$/iu.exec(raw);

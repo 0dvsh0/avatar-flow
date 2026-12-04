@@ -12,7 +12,7 @@ export const PARALINGUISTIC_TAGS = ["[sigh]", "[chuckle]", "[laugh]", "[clear th
 
 export const MIN_CLAUSE_WORDS = 6;
 export const MAX_CLAUSE_WORDS = 12;
-export const MAX_TURN_WORDS = 30;
+export const MAX_TURN_WORDS = 55;
 
 const BOUNDARY_CHARS = new Set([",", ".", "?", "!"]);
 const WHITESPACE = /\s/;

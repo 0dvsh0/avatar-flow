@@ -14,8 +14,8 @@ mkdirSync(dist, { recursive: true });
 const entries = {
   background: "src/ext/background.ts",
   content: "src/ext/content.ts",
-  sidepanel: "src/ext/sidepanel.ts",
   offscreen: "src/ext/offscreen.ts",
+  grant: "src/ext/grant.ts",
   worklet: "src/ext/worklet.ts",
 };
 
@@ -37,7 +37,7 @@ for (const [name, entry] of Object.entries(entries)) {
 
 cpSync(resolve(root, "extension"), dist, { recursive: true });
 
-// A solid-colour PNG icon generated at build time, so the repo ships no binary asset.
+// A flat clay-red PNG icon (the mouth's lip colour) generated at build time, so the repo ships no binary asset.
 function png(size, rgb) {
   const crcTable = Array.from({ length: 256 }, (_, n) => {
     let c = n;
@@ -64,9 +64,8 @@ function png(size, rgb) {
   ihdr[9] = 2;
   const row = Buffer.alloc(1 + size * 3);
   for (let x = 0; x < size; x++) {
-    const d = Math.hypot(x - size / 2, 0) / (size / 2);
-    row[1 + x * 3] = Math.min(255, rgb[0] + 60 * (1 - d));
-    row[2 + x * 3] = Math.min(255, rgb[1] + 40 * (1 - d));
+    row[1 + x * 3] = rgb[0];
+    row[2 + x * 3] = rgb[1];
     row[3 + x * 3] = rgb[2];
   }
   const raw = Buffer.concat(Array.from({ length: size }, () => row));
@@ -77,7 +76,7 @@ function png(size, rgb) {
     chunk("IEND", Buffer.alloc(0)),
   ]);
 }
-writeFileSync(resolve(dist, "icon128.png"), png(128, [110, 200, 255]));
+writeFileSync(resolve(dist, "icon128.png"), png(128, [214, 71, 48]));
 
 const manifest = JSON.parse(readFileSync(resolve(dist, "manifest.json"), "utf8"));
 manifest.icons = { 128: "icon128.png" };

@@ -1,0 +1,13 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1280 360" width="1280" height="360" fill="none">
+  <!-- Banner for README.md. The only words on it are "Avatar Flow". -->
+  <rect width="1280" height="360" fill="#fcf7ec"/>
+  <g fill="#efe3c6">
+    <circle cx="120" cy="72" r="2.4"/><circle cx="480" cy="58" r="1.8"/><circle cx="900" cy="80" r="2.1"/>
+    <circle cx="1180" cy="52" r="1.6"/><circle cx="240" cy="320" r="2.2"/><circle cx="700" cy="336" r="1.7"/>
+    <circle cx="1120" cy="310" r="2.5"/><circle cx="60" cy="220" r="1.9"/><circle cx="1240" cy="190" r="2.0"/>
+  </g>
+  <g font-family="Fredoka, Nunito, system-ui, sans-serif" font-size="140" font-weight="700" letter-spacing="-3" text-anchor="middle">
+    <text x="644" y="234" fill="#d64730">Avatar Flow</text>
+    <text x="640" y="230" fill="#1c1716">Avatar <tspan fill="#d64730">Flow</tspan></text>
+  </g>
+</svg>

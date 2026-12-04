@@ -9,14 +9,16 @@ import pytest
 from fastapi.testclient import TestClient
 from hypothesis import given, settings, strategies as st
 
-from avatar_runtime.api.buddy import ChatBody, build_chat_prompt, limit_words, parse_spoken, pcm16_wav
+from avatar_runtime.api.buddy import MAX_SPOKEN_WORDS, ChatBody, build_chat_prompt, limit_words, parse_spoken, pcm16_wav
 from avatar_runtime.speech.asr import FakeAsrEngine, WhisperCppAsrEngine
 from avatar_runtime.speech.language import SPOKEN_LANGUAGES, detect_language
 from avatar_runtime.speech.multilingual_tts import (
     EnglishOnly,
+    KOKORO_DEEP_MALE_VOICES,
     KokoroTtsEngine,
     MultilingualTtsRouter,
     UnsupportedLanguage,
+    with_kokoro_voice_profile,
 )
 from avatar_runtime.speech.tts import FakeTtsEngine, SynthesizedAudio
 
@@ -99,13 +101,13 @@ def test_kokoro_needs_its_weights_and_runs_on_cpu(tmp_path):
 
 @settings(max_examples=100, deadline=None)
 @given(st.text(max_size=400))
-def test_limit_words_never_exceeds_thirty_words(text):
-    assert len(limit_words(text).split()) <= 30
+def test_limit_words_never_exceeds_max_words(text):
+    assert len(limit_words(text).split()) <= MAX_SPOKEN_WORDS
 
 
 def test_parse_spoken_handles_truncated_json_and_caps_words():
     long = " ".join(["word"] * 80)
-    assert len(parse_spoken(long + '."}').split()) <= 30
+    assert len(parse_spoken(long + '."}').split()) <= MAX_SPOKEN_WORDS
     assert parse_spoken('{"spoken_text": "Hola, ¿qué tal?"}') == "Hola, ¿qué tal?"
     assert parse_spoken("   ") is None
 
@@ -141,5 +143,32 @@ def test_buddy_endpoints_accept_extension_origin_only(tmp_path):
         assert t.status_code == 200 and t.headers["content-type"] == "audio/wav" and t.content[:4] == b"RIFF"
         assert c.post("/buddy/tts", json={"text": "x", "extra": 1}, headers=EXT).status_code == 400
         assert c.post("/buddy/chat", json={"text": "hi"}, headers=EXT).status_code in (200, 502, 503)
+        mem = c.post("/memory/episodic/topk", json={"queryText": "react", "k": 2}, headers=EXT)
+        assert mem.headers.get("access-control-allow-origin") == EXT["Origin"]
         # /sessions stays locked to the Client_Shell origin
         assert c.post("/sessions", json={}, headers=EXT).status_code == 403
+
+
+def test_interviewer_deep_male_voice_profile_routing():
+    class _SpyKokoro:
+        name = "kokoro-82m"
+        calls: list[tuple[str, object, str | None]] = []
+
+        def supports(self, lang: str) -> bool:
+            return lang in KOKORO_DEEP_MALE_VOICES
+
+        def synthesize(self, text: str, conditionals, language=None):
+            self.calls.append((text, conditionals, language))
+            return SynthesizedAudio(np.zeros(160, dtype=np.float32), 24000, False)
+
+    spy = _SpyKokoro()
+    router = MultilingualTtsRouter([spy])
+    conds = with_kokoro_voice_profile(None, "deep_male")
+    router.synthesize("Tell me about backpressure.", conds)
+    router.synthesize("मुझे इसके बारे में बताओ", conds)
+    assert KOKORO_DEEP_MALE_VOICES["en"][0] == "am_onyx"
+    assert KOKORO_DEEP_MALE_VOICES["hi"][0] == "hm_omega"
+    assert spy.calls == [
+        ("Tell me about backpressure.", {"profile": "deep_male"}, "en"),
+        ("मुझे इसके बारे में बताओ", {"profile": "deep_male"}, "hi"),
+    ]

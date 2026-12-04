@@ -285,6 +285,8 @@ export interface PresenceSensorOptions {
   onFatal: (message: string) => void;
   /** Keyframe JPEG upload; failures are discarded without retry (34.10). */
   uploadKeyframe: (jpeg: Blob) => Promise<void>;
+  /** Optional listener receiving the active webcam MediaStream (and null on stop) for local PiP display. */
+  onStream?: (stream: MediaStream | null) => void;
   now?: () => number;
 }
 
@@ -326,6 +328,7 @@ export class PresenceSensor {
       worker.postMessage({ type: "init", wasmBaseUrl: o.wasmBaseUrl, modelAssetPath: o.modelAssetPath });
       this.worker = worker;
       this.active = true;
+      o.onStream?.(this.stream);
       this.pumpTimer = setInterval(() => void this.pump(), Math.round(1000 / ANALYSIS_FPS));
       return true;
     } catch {
@@ -336,6 +339,7 @@ export class PresenceSensor {
 
   stop(): void {
     this.active = false;
+    this.opts.onStream?.(null);
     if (this.pumpTimer !== null) clearInterval(this.pumpTimer);
     this.pumpTimer = null;
     this.worker?.postMessage({ type: "stop" });

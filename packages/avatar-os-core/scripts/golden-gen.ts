@@ -7,7 +7,7 @@ import { readdirSync, readFileSync } from "node:fs";
 import { dirname, resolve } from "node:path";
 import { fileURLToPath } from "node:url";
 import { INJECTION_PATTERN_DEFS } from "../src/injection/index";
-import { splitClauses, ClauseSplitter, type Clause } from "../src/reference/clauseSplitter";
+import { MAX_TURN_WORDS, splitClauses, ClauseSplitter, type Clause } from "../src/reference/clauseSplitter";
 import { ChannelMessageSchema, channelJsonSchema } from "../src/schemas/channel";
 import { envelopeJsonSchema, normalizeSpokenText } from "../src/schemas/envelope";
 
@@ -102,7 +102,7 @@ export function clauseSplitterVectors(): unknown {
     seed: GOLDEN_SEED,
     min_clause_words: 6,
     max_clause_words: 12,
-    max_turn_words: 30,
+    max_turn_words: MAX_TURN_WORDS,
     cases,
   };
 }

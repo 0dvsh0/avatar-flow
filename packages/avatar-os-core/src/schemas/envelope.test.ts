@@ -2,6 +2,8 @@ import { describe, expect, it } from "vitest";
 import { EMOTIONS as WORKSPACE_SHARED } from "./constants.js";
 import {
   EMOTIONS,
+  MAX_SPOKEN_CHARS,
+  MAX_SPOKEN_WORDS,
   envelopeJsonSchema,
   normalizeSpokenText,
   parseEnvelope,
@@ -29,8 +31,8 @@ describe("parseEnvelope", () => {
   it("reports each error code", () => {
     expect(errorsOf("x")).toEqual(["INVALID_TYPE"]);
     expect(errorsOf({ ...base, extra: 1 })).toEqual(["UNKNOWN_KEY"]);
-    expect(errorsOf({ ...base, spoken_text: Array(31).fill("w").join(" ") })).toEqual(["SPOKEN_TEXT_TOO_LONG"]);
-    expect(errorsOf({ ...base, spoken_text: "a".repeat(301) })).toEqual(["SPOKEN_TEXT_TOO_LONG"]);
+    expect(errorsOf({ ...base, spoken_text: Array(MAX_SPOKEN_WORDS + 1).fill("w").join(" ") })).toEqual(["SPOKEN_TEXT_TOO_LONG"]);
+    expect(errorsOf({ ...base, spoken_text: "a".repeat(MAX_SPOKEN_CHARS + 1) })).toEqual(["SPOKEN_TEXT_TOO_LONG"]);
     expect(errorsOf({ ...base, spoken_text: " [oops] " })).toEqual(["SPOKEN_TEXT_EMPTY"]);
     expect(errorsOf({ ...base, target_emotion: "angry" })).toEqual(["INVALID_EMOTION"]);
     expect(errorsOf({ ...base, intensity: Number.NaN })).toEqual(["INVALID_INTENSITY"]);
@@ -61,9 +63,9 @@ describe("parseEnvelope", () => {
     ]);
   });
 
-  it("accepts a tag-only spoken_text and the 30-word limit", () => {
+  it("accepts a tag-only spoken_text and the word limit", () => {
     expect(errorsOf({ ...base, spoken_text: "[sigh]" })).toEqual([]);
-    expect(errorsOf({ ...base, spoken_text: Array(30).fill("w").join(" ") })).toEqual([]);
+    expect(errorsOf({ ...base, spoken_text: Array(MAX_SPOKEN_WORDS).fill("w").join(" ") })).toEqual([]);
   });
 });
 

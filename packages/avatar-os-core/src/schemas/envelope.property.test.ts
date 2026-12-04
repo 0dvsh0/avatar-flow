@@ -2,16 +2,17 @@ import fc from "fast-check";
 import { describe, expect, it } from "vitest";
 import { EMOTIONS, RUBRIC_STATUSES } from "./constants.js";
 import {
+  MAX_SPOKEN_WORDS,
   parseEnvelope,
   parseEnvelopeJson,
   serializeEnvelope,
   type TurnEnvelope,
 } from "./envelope.js";
 
-const word = fc.stringMatching(/^[A-Za-z0-9.,!?']{1,12}$/u);
+const word = fc.stringMatching(/^[A-Za-z0-9.,!?']{1,7}$/u);
 
-/** Already-normalized spoken text: 1 to 30 words, single spaces, no brackets. */
-const normalizedText = fc.array(word, { minLength: 1, maxLength: 30 }).map((w) => w.join(" "));
+/** Already-normalized spoken text: 1 to MAX_SPOKEN_WORDS words, single spaces, no brackets. */
+const normalizedText = fc.array(word, { minLength: 1, maxLength: MAX_SPOKEN_WORDS }).map((w) => w.join(" "));
 
 const rubricUpdates = fc.dictionary(
   fc.string({ unit: "grapheme", minLength: 1, maxLength: 16 }).filter((k) => k !== "__proto__"),

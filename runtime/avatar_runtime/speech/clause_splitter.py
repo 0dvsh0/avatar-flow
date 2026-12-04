@@ -16,7 +16,7 @@ PARALINGUISTIC_TAGS: tuple[str, ...] = ("[sigh]", "[chuckle]", "[laugh]", "[clea
 
 MIN_CLAUSE_WORDS = 6
 MAX_CLAUSE_WORDS = 12
-MAX_TURN_WORDS = 30
+MAX_TURN_WORDS = 55
 
 _BOUNDARY_CHARS = frozenset(",.?!")
 # Same character set as ECMAScript `\s` so behavior matches the reference.

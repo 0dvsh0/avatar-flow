@@ -41,7 +41,20 @@ export interface TurnContextInput {
   bluffMarker?: boolean;
   /** Weak_Areas for the final turn. Default: Competencies whose rubric status is not `verified`. */
   weakAreas?: readonly WeakAreaEntry[];
+  /** Include the `code-fix` node in rubric_summary (false for verbal-only interviews). */
+  includeCodeFix?: boolean;
+  /** Preferred spoken language (`auto`, `en`, `hi`, `es`, `ja`). */
+  language?: string;
+  /** `behavioural`: the verbal behavioural + HR interview. Default `technical` (Monaco track). */
+  interview?: "technical" | "behavioural";
+  /** The Turn_Request is proactive (the opening greeting), not a reply to the candidate. */
+  proactive?: boolean;
+  /** FSM `evidenceTurns`: answers that counted as evidence, per Competency. */
+  evidenceTurns?: Readonly<Record<string, number>>;
 }
+
+/** Answers spent on one behavioural topic before the interviewer moves on, even if it is unverified. */
+export const MAX_TURNS_PER_TOPIC = 3;
 
 const S = STATE_IDS;
 
@@ -68,14 +81,15 @@ export function splitCompetencies(competencies: readonly Competency[]): {
   return { firstHalf: competencies.slice(0, cut), secondHalf: competencies.slice(cut) };
 }
 
-/** Rubric summary of ids and statuses only (Req 6.8): every Competency id plus `code-fix`. */
+/** Rubric summary of ids and statuses only (Req 6.8): every Competency id plus optional `code-fix`. */
 export function buildRubricSummary(
   competencies: readonly Competency[],
   rubric?: Readonly<Record<string, string>>,
+  includeCodeFix = true,
 ): Record<string, RubricStatus> {
   const out: Record<string, RubricStatus> = {};
   for (const c of competencies) out[c.id] = statusOf(rubric, c.id);
-  out[CODE_FIX_NODE_ID] = statusOf(rubric, CODE_FIX_NODE_ID);
+  if (includeCodeFix) out[CODE_FIX_NODE_ID] = statusOf(rubric, CODE_FIX_NODE_ID);
   return out;
 }
 
@@ -186,16 +200,140 @@ function defaultWeakAreas(
     .map((c) => ({ competencyId: c.id, label: c.label }));
 }
 
+function quote(text: string): string {
+  return `"${text.replace(/"/g, "'")}"`;
+}
+
+/**
+ * The topic the interviewer works on now: the first Competency of the round that is not verified
+ * and has had fewer than MAX_TURNS_PER_TOPIC evidence answers. When every open topic is exhausted,
+ * the first unverified one is revisited; `undefined` when the round is fully verified.
+ */
+export function pickBehaviouralFocus(
+  round: readonly Competency[],
+  rubric?: Readonly<Record<string, string>>,
+  evidenceTurns: Readonly<Record<string, number>> = {},
+): Competency | undefined {
+  const open = round.filter((c) => statusOf(rubric, c.id) !== "verified");
+  return open.find((c) => (evidenceTurns[c.id] ?? 0) < MAX_TURNS_PER_TOPIC) ?? open[0];
+}
+
+/**
+ * Stage instruction for one behavioural or HR turn. The question comes from the static bank, so
+ * the LLM only phrases it; the STAR follow-up is chosen by the rubric status of the topic.
+ */
+function behaviouralInstruction(
+  roundName: "Behavioural round" | "HR round",
+  focus: Competency,
+  seniority: Seniority,
+  rubric: Readonly<Record<string, string>> | undefined,
+  evidence: number,
+  movedOn: boolean,
+): string {
+  const set = getQuestionSet(focus.category, seniority);
+  const questions = set?.questions ?? [];
+  const followUps = set?.followUps ?? [];
+  const status = statusOf(rubric, focus.id);
+  const head = `${roundName}, topic: ${focus.label}.`;
+  const tone = roundName === "HR round" ? " Keep it warm and conversational, like a good recruiter." : "";
+  if (status === "partial") {
+    const probe = followUps[(Math.max(1, evidence) - 1) % Math.max(1, followUps.length)] ?? "What did you personally do, and how did it end?";
+    return (
+      `${head} Their example is not complete yet. React to one specific detail they gave, then ask for the ` +
+      `missing piece: the situation, what they personally did, or the result. For example: ${quote(probe)}${tone}`
+    );
+  }
+  const question = (evidence > 0 ? questions[1] : questions[0]) ?? questions[0] ?? "Tell me about a specific time that happened.";
+  const opener = movedOn
+    ? "Briefly acknowledge their last answer with something specific, then move to a new topic."
+    : "React to what they just said in one short, specific sentence.";
+  const retry = evidence > 0 ? " They have not given a real example yet, so gently ask for one specific time it happened." : "";
+  return `${head} ${opener}${retry} Then ask this in your own words: ${quote(question)}${tone}`;
+}
+
+function behaviouralContext(input: TurnContextInput, ctx: Record<string, unknown>): void {
+  const { stateId, competencies, seniority, rubric, evidenceTurns = {} } = input;
+  const { firstHalf, secondHalf } = splitCompetencies(competencies);
+  const roleTitle = (input.roleTitle ?? "").trim();
+  const roleText = roleTitle !== "" ? ` for the ${roleTitle} role` : "";
+  switch (stateId) {
+    case S.intro: {
+      if (roleTitle !== "") ctx.role_title = roleTitle;
+      ctx.instruction = input.proactive
+        ? `Open the interview like a friendly human interviewer: greet them, introduce yourself as Valak, who runs ` +
+          `the behavioural and HR conversation${roleText}, and ask how their day is going. No interview questions yet.`
+        : "React kindly to what they said, say this will be a relaxed conversation about their real experiences, " +
+          "then ask them to walk you through their background and what they are working on now.";
+      break;
+    }
+    case S.coreProbe:
+    case S.deepDive: {
+      const isCore = stateId === S.coreProbe;
+      // Selection order is already the priority order (JD emphasis, then seniority defaults);
+      // topics due for review from earlier sessions move to the front.
+      const pool = isCore ? firstHalf : secondHalf;
+      const due = new Set(dueCompetencyIds(pool, input.dueConcepts));
+      const round = [...pool.filter((c) => due.has(c.id)), ...pool.filter((c) => !due.has(c.id))];
+      const focus = pickBehaviouralFocus(round, rubric, evidenceTurns);
+      ctx.round = isCore ? "behavioural" : "hr";
+      if (focus === undefined) {
+        ctx.instruction = "Thank them for those examples in one short sentence and ask if there is anything they want to add.";
+        break;
+      }
+      const evidence = evidenceTurns[focus.id] ?? 0;
+      // A fresh topic right after another topic got its evidence: the interviewer is moving on.
+      const movedOn = evidence === 0 && round.some((c) => c.id !== focus.id && statusOf(rubric, c.id) !== "unverified");
+      ctx.focus = { competency_id: focus.id, label: focus.label };
+      ctx.topics_left = round.filter((c) => statusOf(rubric, c.id) !== "verified").length;
+      ctx.instruction = behaviouralInstruction(isCore ? "Behavioural round" : "HR round", focus, seniority, rubric, evidence, movedOn);
+      if (!isCore && evidence === 0 && round.every((c) => statusOf(rubric, c.id) === "unverified")) {
+        ctx.instruction =
+          "The behavioural questions are done. Say so naturally and that you would like to get to know them a bit " +
+          `better. ${String(ctx.instruction)}`;
+      }
+      if (input.bluffMarker === true) {
+        ctx.instruction = `${String(ctx.instruction)} They sounded unsure on that last answer: stay calm and kind, and ask for one concrete detail.`;
+      }
+      break;
+    }
+    case S.verdict: {
+      ctx.instruction =
+        "Wrap up warmly: thank them for their examples and say you are pulling your notes together. Do not give a result yet. No question.";
+      break;
+    }
+    case S.passed:
+    case S.failed: {
+      ctx.verdict_state = stateId;
+      ctx.final_turn = true;
+      const weak = input.weakAreas ?? defaultWeakAreas(competencies, rubric);
+      ctx.weak_areas = weak.map((w) => ({ competency_id: w.competencyId, label: w.label }));
+      const growth = weak.length > 0 ? ` and one area to work on (${weak.slice(0, 2).map((w) => w.label).join(", ")})` : "";
+      ctx.instruction =
+        `This is your last line of the interview. Thank them, name one genuine strength from their examples${growth}, ` +
+        `and tell them their scorecard is ready. ${stateId === S.passed ? "Sound pleased." : "Be kind and encouraging."} No question.`;
+      break;
+    }
+    default:
+      break;
+  }
+}
+
 /**
  * Builds the per-state Turn_Request context. The result is a plain JSON-safe object whose keys are
  * fixed by this module; it is passed to the Prompt_Builder as context only.
  */
 export function buildTurnContext(input: TurnContextInput): Record<string, unknown> {
-  const { stateId, competencies, seniority, rubric } = input;
+  const { stateId, competencies, seniority, rubric, includeCodeFix = true, language } = input;
   const ctx: Record<string, unknown> = {
     state: stateId,
-    rubric_summary: buildRubricSummary(competencies, rubric),
+    rubric_summary: buildRubricSummary(competencies, rubric, includeCodeFix),
   };
+  if (language && language !== "auto") ctx.preferred_language = language;
+  if (input.interview === "behavioural") {
+    behaviouralContext(input, ctx);
+    if (input.bluffMarker === true) ctx.bluff_marker = true;
+    return ctx;
+  }
 
   const { firstHalf, secondHalf } = splitCompetencies(competencies);
 

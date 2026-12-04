@@ -23,6 +23,7 @@ from ..media.audio_in import AudioIn
 from ..media.tracks import AudioFrame10ms, OutgoingAudioQueue
 from ..obs.log import JsonLogger, set_session_id
 from ..services import ComponentStatus, RuntimeServices
+from ..speech.multilingual_tts import MultilingualTtsRouter, with_kokoro_voice_profile
 from ..speech.turn_taking import AsrFailed, BargeIn, FinalUtterance, PartialTranscript, TurnTaker
 from ..speech.voice import VoiceConditioner, VoiceError
 from .events_channel import ChannelProxy, EventsChannel
@@ -36,9 +37,11 @@ from .peer import (
 from .turn import TurnPipeline
 from .uploads import UploadRefError, UploadStore
 
-ANSWER_TIMEOUT_S = 2.0  # Req 18.5
+ANSWER_TIMEOUT_S = 6.0  # Req 18.5; allows cold aiortc/av import + Windows host ICE lookup
 CLOSE_DEADLINE_S = 5.0  # Req 18.7
 EMOTIONS = ("neutral", "warm", "curious", "skeptical", "stern", "possessed", "impressed")
+#: Apps whose Sessions get the deep interviewer voice and instant backchannel acknowledgements.
+INTERVIEW_APP_IDS = frozenset({"skinwalker-interviewer", "exorcism-interview"})
 _ID = re.compile(r"^[a-z0-9-]{1,64}$")
 _PERSONA_KEYS = {"id", "name", "style", "defaultEmotion", "defaultIntensity"}
 
@@ -175,6 +178,10 @@ class SessionManager:
                 conditionals = await asyncio.to_thread(conditioner.prepare, voice)  # computed once, then reused
             except VoiceError as exc:
                 raise SessionError(500, exc.code) from exc
+            if app_id in INTERVIEW_APP_IDS and isinstance(
+                self.services.tts, MultilingualTtsRouter
+            ):
+                conditionals = with_kokoro_voice_profile(conditionals, "deep_male")
             session = self._build(app_id, persona, conditionals)
             self._session = session
             set_session_id(session.id)
@@ -240,8 +247,14 @@ class SessionManager:
             log=self.log,
             lane_b=lane_b,
             on_speaking=lambda turn_id: taker.begin_speaking(turn_id) if turn_id else taker.end_speaking(),
+            backchannel=app_id in INTERVIEW_APP_IDS,
         )
-        if sv.asr is not None:
+        pipeline.prewarm_prefix(upcoming_turns=0)  # the greeting prompt starts with this prefix
+        # Speculative LLM runs only pay off without prefix prefill. With one llama-server slot, a
+        # speculative run queues ahead of the real request and displaces the prefilled cache state;
+        # measured on Qwen3.5-4B it raised first-token time from ~300-450 ms to ~470-840 ms.
+        # Speculative ASR (the transcript itself) stays on either way.
+        if sv.asr is not None and not getattr(sv.lane_a, "prefix_prefill", False):
             spec_cb_ref[0] = lambda txt: loop.call_soon_threadsafe(pipeline.prewarm_speculative, txt)
         audio_in = AudioIn([audio_queue.put_nowait])
         watchdog = ConnectionWatchdog(
@@ -285,6 +298,10 @@ class SessionManager:
                 if isinstance(ev, BargeIn):
                     pipeline.barge_in()
                 elif isinstance(ev, FinalUtterance):
+                    # First sound right away; the reply is generated behind it. If the user keeps
+                    # talking before that reply plays, the taker reports a BargeIn and it is dropped.
+                    pipeline.backchannel(ev.transcript)
+                    taker.await_reply()
                     pipeline.note_end_of_turn(t0)
                     pipeline.note_asr_final(t1)
                     pipeline.add_user_transcript(ev.transcript)

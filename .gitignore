@@ -45,3 +45,7 @@ prof-tmp/
 # Local verification artifacts & root test PDF
 verification/
 /attension is all you need.pdf
+
+# Local AI Studio scratch artifacts
+.aistudio/
+

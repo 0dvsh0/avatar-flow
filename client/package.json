@@ -12,6 +12,7 @@
     "test": "vitest --run"
   },
   "dependencies": {
+    "@avatar-flow/app-browser-buddy": "workspace:*",
     "@avatar-flow/app-core-demo": "workspace:*",
     "@avatar-flow/app-exorcism-interview": "workspace:*",
     "@avatar-flow/avatar-gl": "workspace:*",

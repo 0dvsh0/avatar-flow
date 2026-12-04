@@ -179,7 +179,6 @@ export function createAvatarRenderer(
       gl.deleteBuffer(buf);
       gl.deleteVertexArray(vao);
       gl.deleteProgram(prog);
-      gl.getExtension("WEBGL_lose_context")?.loseContext();
     },
   };
   return renderer;

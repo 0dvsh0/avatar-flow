@@ -5,7 +5,7 @@
   "properties": {
     "spoken_text": {
       "type": "string",
-      "maxLength": 300
+      "maxLength": 450
     },
     "target_emotion": {
       "enum": [

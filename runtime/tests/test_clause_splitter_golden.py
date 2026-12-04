@@ -65,7 +65,7 @@ _sep = st.sampled_from([" ", "  ", "\n", "\t"])
 
 @st.composite
 def spoken_text(draw):
-    items = draw(st.lists(_item, max_size=60))
+    items = draw(st.lists(_item, max_size=85))
     seps = draw(st.lists(_sep, min_size=len(items), max_size=len(items)))
     lead = draw(st.sampled_from(["", " "]))
     return lead + "".join(i + s for i, s in zip(items, seps))

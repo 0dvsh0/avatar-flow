@@ -20,3 +20,13 @@ export {
 } from "./buildGraph.js";
 export { screenInjection, normalizeForScreen } from "./injectionScreen.js";
 export type { Seniority } from "./skillLexicon.js";
+export {
+  BEHAVIOURAL_LEXICON,
+  HR_ROUND_IDS,
+  getBehaviouralEntry,
+  matchBehaviours,
+  roundSizes,
+  selectBehaviouralCompetencies,
+  type BehaviouralEntry,
+  type InterviewRound,
+} from "./behavioural.js";

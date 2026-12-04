@@ -92,18 +92,19 @@ export function computeScorecard(
     return { competencyId: c.id, label: c.label, weight: c.weight, status, partialOrHigherTurns: turns, points };
   });
 
-  const fixVerified = statusOf(finalSnapshot.rubric, CODE_FIX_NODE_ID) === "verified";
-  const fixStatus = fixVerified ? "verified" : summary.fixTimeout ? "FIX_TIMEOUT" : "unverified";
+  const hasCodeFix = spec.graph.rubric.some((n) => n.id === CODE_FIX_NODE_ID);
+  const fixVerified = hasCodeFix && statusOf(finalSnapshot.rubric, CODE_FIX_NODE_ID) === "verified";
+  const fixStatus = !hasCodeFix ? "verified" : fixVerified ? "verified" : summary.fixTimeout ? "FIX_TIMEOUT" : "unverified";
   const codeFix = {
     status: fixStatus,
     bugInjectionId: context.bugInjectionId ?? null,
     runCount: nonNegInt(context.runCount, 0),
-    points: fixVerified ? SCORECARD_CODE_FIX_WEIGHT : 0,
+    points: hasCodeFix && fixVerified ? SCORECARD_CODE_FIX_WEIGHT : 0,
   } as const;
 
-  const totalWeight = competencies.reduce<number>((a, c) => a + c.weight, SCORECARD_CODE_FIX_WEIGHT);
+  const totalWeight = competencies.reduce<number>((a, c) => a + c.weight, hasCodeFix ? SCORECARD_CODE_FIX_WEIGHT : 0);
   const totalPoints = competencies.reduce<number>((a, c) => a + c.points, codeFix.points);
-  const totalScorePct = Math.min(100, Math.max(0, Math.round((100 * totalPoints) / totalWeight)));
+  const totalScorePct = totalWeight > 0 ? Math.min(100, Math.max(0, Math.round((100 * totalPoints) / totalWeight))) : 0;
 
   const weakAreas: Scorecard["weakAreas"] = [];
   spec.competencies.forEach((c, i) => {

@@ -1,6 +1,7 @@
 import fc from "fast-check";
 import { describe, expect, it } from "vitest";
 import { FRAGMENT_PREAMBLE, STUDIO_FACE, UNIFORM_NAMES, composeFragment } from "./glsl.js";
+import { CLAY_MOUTH_FACE } from "./clayMouth.js";
 import { FRAME_MS, FrameLimiter } from "./loop.js";
 
 describe("locked 60 FPS frame limiter", () => {
@@ -45,5 +46,11 @@ describe("GLSL uniform contract", () => {
     expect(src).toContain("outColor = avatarFace(v_uv);");
     expect(() => composeFragment("uniform float u_x;\nvec4 avatarFace(vec2 uv) { return vec4(1.0); }")).toThrow();
     expect(() => composeFragment("vec4 other(vec2 uv) { return vec4(1.0); }")).toThrow();
+  });
+
+  it("composes the BrowserBuddy sculpted clay mouth face cleanly", () => {
+    const src = composeFragment(CLAY_MOUTH_FACE);
+    expect(src.startsWith("#version 300 es")).toBe(true);
+    expect(src).toContain("outColor = avatarFace(v_uv);");
   });
 });

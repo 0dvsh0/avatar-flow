@@ -1,9 +1,9 @@
 /**
- * Deterministic tool router (app2-browser-buddy Req 1). The same utterance always yields the same
- * tool call; the local LLM never chooses a tool. The LLM only phrases answers from verified facts
- * (page text, search results) or chats when no rule matches.
+ * Deterministic tool router for ADHD Productivity Companion (App 2).
  *
- * Rules are ordered; the first match wins. Every call is validated by a strict Zod schema.
+ * The same utterance always maps to the same strict Zod-validated tool call; the local LLM never
+ * chooses a tool. Focused purely on timers, reminders, timezones, ADHD site-context memory capture &
+ * recall, and concise local LLM Q&A from model memory (search & bulk page scraping dropped).
  */
 import { z } from "zod";
 import { parseDuration } from "../tools/duration.js";
@@ -14,55 +14,60 @@ const text = z.string().min(1).max(600);
 export const ToolCallSchema = z.discriminatedUnion("tool", [
   z.strictObject({ tool: z.literal("reminder.create"), text }),
   z.strictObject({ tool: z.literal("reminder.clarify"), text }),
+  z.strictObject({ tool: z.literal("reminder.list"), text }),
   z.strictObject({ tool: z.literal("reminder.cancel_all") }),
+  z.strictObject({ tool: z.literal("timer.create"), text }),
+  z.strictObject({ tool: z.literal("timer.clarify"), text }),
+  z.strictObject({ tool: z.literal("timer.status") }),
+  z.strictObject({ tool: z.literal("timer.cancel_all") }),
   z.strictObject({ tool: z.literal("time.convert"), text }),
-  z.strictObject({ tool: z.literal("web.open_source"), text }),
-  z.strictObject({ tool: z.literal("web.search"), query: text }),
-  z.strictObject({ tool: z.literal("page.scrape") }),
-  z.strictObject({ tool: z.literal("page.export"), format: z.enum(["markdown", "json"]) }),
-  z.strictObject({ tool: z.literal("page.summarize") }),
-  z.strictObject({ tool: z.literal("page.ask"), question: text }),
+  z.strictObject({ tool: z.literal("memory.save"), text }),
+  z.strictObject({ tool: z.literal("memory.recall"), query: text }),
   z.strictObject({ tool: z.literal("chat"), text }),
 ]);
 export type ToolCall = z.infer<typeof ToolCallSchema>;
 export type ToolName = ToolCall["tool"];
 
-export const REMINDER_WORDS = /(?:\bremind(?:er)?s?\b|\bset\s+(?:a|an)\s+(?:alarm|timer)\b|recu[eé]rdame|recordarme|recordatorio|याद\s*दिला|रिमाइंडर|リマインド|知らせて|\bremind\s+karna\b|\byaad\s+dila)/iu;
-const CANCEL = /(?:cancel|clear|delete|remove|cancela|borra|रद्द|キャンセル)\s+(?:all\s+)?(?:my\s+|mis\s+|सभी\s+)?(?:reminders?|recordatorios?|रिमाइंडर|リマインダー)/iu;
-const SCRAPE = /(?:scrape|extract|grab|capture|read\s+out|raspa|extrae|स्क्रैप|पूरा\s+पेज|このページ.{0,6}(?:スクレイプ|抽出|取得|読み取)|ページ全体)/iu;
-const SCRAPE_TARGET = /(?:page|site|website|tab|p[aá]gina|पेज|ページ)/iu;
-const EXPORT = /(?:export|download|save|exporta|descarga|एक्सपोर्ट|डाउनलोड|エクスポート|保存)[^.]{0,30}?\b(markdown|md|json)\b/iu;
-const SUMMARIZE = /(?:summari[sz]e|summary\s+of|tl;?dr|resume\s+(?:esta|la)|resumen|सारांश|संक्षेप|要約|まとめて)/iu;
-const OPEN_SOURCE = /(?:open[- ]?source|c[oó]digo\s+abierto|ओपन[- ]?सोर्स|オープンソース)/iu;
-const SEARCH = /^(?:please\s+|buddy[,\s]+)?(?:(?:find\s+out|look\s+up|search(?:\s+(?:for|the\s+web\s+for))?|google|check\s+online|verify|busca|investiga|खोजो|खोज|सर्च\s+करो|検索して?|調べて)\b|can\s+you\s+(?:find|search))/iu;
-const QUESTION = /(?:\?|^\s*(?:what|why|how|who|when|where|which|does|is|are|can|summar|explain|tell\s+me|qu[eé]|c[oó]mo|por\s+qu[eé]|क्या|कैसे|क्यों|なぜ|どう|何))/iu;
+export const REMINDER_WORDS =
+  /(?:\bremind(?:er)?s?\b|\bset\s+(?:a|an)\s+alarm\b|recu[eé]rdame|recordarme|recordatorio|याद\s*दिला|रिमाइंडर|リマインド|知らせて|\bremind\s+karna\b|\byaad\s+dila)/iu;
+const TIMER_WORDS = /(?:\btimers?\b|\bcountdown\b|temporizador|cron[oó]metro|टाइमर|タイマー)/iu;
+const TIMER_STATUS = /(?:how\s+much\s+time(?:\s+is)?\s+left|time\s+remaining|check\s+(?:my\s+|the\s+)?timer|status\s+of\s+(?:my\s+)?timer|active\s+timers?|cu[aá]nto\s+tiempo\s+falta|कितना\s+समय\s+बचा|タイマー.*残り)/iu;
+const CANCEL_REMINDERS = /(?:cancel|clear|delete|remove|stop|cancela|borra|रद्द|बंद|キャンセル)\s+(?:all\s+)?(?:my\s+|the\s+|mis\s+|सभी\s+)?(?:reminders?|recordatorios?|रिमाइंडर|リマインダー)/iu;
+const LIST_REMINDERS =
+  /(?:what\s+(?:am\s+i|did\s+i)\s+forget(?:ting)?(?:\s+today)?|what\s+do\s+i\s+have(?:\s+to\s+do)?(?:\s+today)?|(?:show|check|list|what\s+are)\s+(?:my\s+|all\s+)?reminders?|anything\s+(?:i'?m\s+forgetting|on\s+my\s+schedule|pending)\b|qu[eé]\s+(?:estoy\s+olvidando|tengo\s+(?:pendiente|hoy))|मैं\s+क्या\s+भूल\s+रहा|आज\s+क्या\s+(?:याद|बाकी)|今日.*忘れて|リマインダー.*確認)/iu;
+const CANCEL_TIMERS = /(?:cancel|clear|delete|remove|stop|cancela|borra|det[eé]n|रद्द|बंद|रोक|キャンセル|止めて)\s+(?:all\s+)?(?:my\s+|the\s+|mis\s+|सभी\s+)?(?:timers?|countdowns?|temporizadores?|टाइमर|タイマー)/iu;
 
-function route(raw: string, hasPage: boolean): ToolCall {
+const MEMORY_RECALL =
+  /(?:what\s+did\s+i\s+(?:save|remember|bookmark|note)|what\s+do\s+you\s+remember|show\s+(?:what\s+i\s+|my\s+)?saved|find\s+(?:the\s+|that\s+)?(?:tweet|post|thread|link|note)\s+i\s+saved|^\s*recall\b|what\s+was\s+that\s+(?:tweet|post|thread)|qu[eé]\s+(?:guard[eé]|record[eé])|मैंने\s+क्या\s+(?:सेव|याद)|याद\s+रखा\s+था|保存した|覚えてる)/iu;
+
+const MEMORY_SAVE =
+  /(?:remember\s+(?:this|that\s+(?:post|tweet|thread|page|site|article|link)|for\s+me|this\s+from)|save\s+(?:this|the)\s*(?:post|tweet|thread|page|site|article|link|for\s+later|this)?|don'?t\s+(?:let\s+me\s+)?forget\s+(?:this|that)|note\s+(?:this|that)\s+down|bookmark\s+this|guarda\s+(?:esto|este\s+(?:post|tuit))|recuerda\s+esto|इसे\s*(?:याद|सेव)\s*(?:रखो|करो)|इसको\s+सेव|これを(?:覚えて|保存))/iu;
+
+function route(raw: string): ToolCall {
   const t = raw.normalize("NFKC").replace(/\s+/gu, " ").trim().slice(0, 600);
   if (!t) return { tool: "chat", text: "..." };
 
-  if (CANCEL.test(t)) return { tool: "reminder.cancel_all" };
+  if (CANCEL_REMINDERS.test(t)) return { tool: "reminder.cancel_all" };
+  if (CANCEL_TIMERS.test(t)) return { tool: "timer.cancel_all" };
+  if (TIMER_STATUS.test(t)) return { tool: "timer.status" };
+  if (LIST_REMINDERS.test(t)) return { tool: "reminder.list", text: t };
+
   if (REMINDER_WORDS.test(t)) {
     return parseDuration(t) ? { tool: "reminder.create", text: t } : { tool: "reminder.clarify", text: t };
   }
-  if (parseTimeQuery(t)) return { tool: "time.convert", text: t };
-
-  const exp = EXPORT.exec(t);
-  if (exp) return { tool: "page.export", format: exp[1]!.toLowerCase() === "json" ? "json" : "markdown" };
-  if (SCRAPE.test(t) && SCRAPE_TARGET.test(t)) return { tool: "page.scrape" };
-  if (SUMMARIZE.test(t)) return { tool: "page.summarize" };
-  if (OPEN_SOURCE.test(t) && /(?:\bthis\b|\bproject\b|\brepo\b|\bsite\b|find\s+out|check|is\s|este|esto|यह|この)/iu.test(t)) {
-    return { tool: "web.open_source", text: t };
+  if (TIMER_WORDS.test(t)) {
+    return parseDuration(t) ? { tool: "timer.create", text: t } : { tool: "timer.clarify", text: t };
   }
-  const s = SEARCH.exec(t);
-  if (s) return { tool: "web.search", query: t.slice(s[0].length).replace(/^[\s:,-]+(?:out\s+)?(?:if\s+|whether\s+|about\s+|for\s+)?/iu, "") || t };
-  if (hasPage && QUESTION.test(t)) return { tool: "page.ask", question: t };
+  if (parseTimeQuery(t)) return { tool: "time.convert", text: t };
+  if (MEMORY_RECALL.test(t)) return { tool: "memory.recall", query: t };
+  if (MEMORY_SAVE.test(t)) return { tool: "memory.save", text: t };
+
   return { tool: "chat", text: t };
 }
 
 /** Route one utterance to exactly one validated tool call. Never throws. */
-export function routeUtterance(utterance: string, hasPage = false): ToolCall {
-  const call = route(typeof utterance === "string" ? utterance : "", hasPage);
+export function routeUtterance(utterance: string, _hasPage = false): ToolCall {
+  const call = route(typeof utterance === "string" ? utterance : "");
   const parsed = ToolCallSchema.safeParse(call);
   return parsed.success ? parsed.data : { tool: "chat", text: String(utterance).slice(0, 600) || "..." };
 }

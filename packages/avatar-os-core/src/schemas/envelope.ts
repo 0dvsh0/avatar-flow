@@ -16,8 +16,8 @@ import { validateWorkspaceCommand, type WorkspaceCommand } from "./workspace.js"
 export { EMOTIONS, RUBRIC_STATUSES };
 export type { Emotion, RubricStatus };
 
-export const MAX_SPOKEN_WORDS = 30;
-export const MAX_SPOKEN_CHARS = 300;
+export const MAX_SPOKEN_WORDS = 55;
+export const MAX_SPOKEN_CHARS = 450;
 export const MIN_RUBRIC_ENTRIES = 1;
 export const MAX_RUBRIC_ENTRIES = 32;
 export const MIN_RUBRIC_KEY_CHARS = 1;

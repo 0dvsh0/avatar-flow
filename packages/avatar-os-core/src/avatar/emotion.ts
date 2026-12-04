@@ -31,7 +31,9 @@ const unit = (x: number): number => (Number.isFinite(x) ? Math.min(1, Math.max(0
  * Every weight lies in [0, 1] and the weights sum to 1.
  */
 export function emotionTarget(emotion: string, intensity: number, tension = 0): EmotionWeights {
-  const preset = (EMOTION_TO_SHADER as Record<string, Partial<EmotionWeights>>)[emotion] ?? EMOTION_TO_SHADER.neutral;
+  const preset = Object.prototype.hasOwnProperty.call(EMOTION_TO_SHADER, emotion)
+    ? EMOTION_TO_SHADER[emotion as Emotion]
+    : EMOTION_TO_SHADER.neutral;
   const k = unit(intensity);
   const out = zero();
   out.neutral = 1 - k;

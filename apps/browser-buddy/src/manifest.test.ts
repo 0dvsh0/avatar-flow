@@ -4,19 +4,18 @@ import { describe, expect, it } from "vitest";
 const manifest = JSON.parse(readFileSync(new URL("../extension/manifest.json", import.meta.url), "utf8"));
 
 describe("Manifest V3 contract", () => {
-  it("is a valid MV3 manifest with a service worker, side panel and content script", () => {
+  it("is a valid MV3 manifest with a service worker, commands and content script", () => {
     expect(manifest.manifest_version).toBe(3);
     expect(manifest.background.service_worker).toBe("background.js");
-    expect(manifest.side_panel.default_path).toBe("sidepanel.html");
+    expect(manifest.side_panel).toBeUndefined();
     expect(manifest.content_scripts[0].js).toEqual(["content.js"]);
+    expect(manifest.commands["toggle-voice"]).toBeDefined();
   });
 
-  it("requests only the permissions the Buddy needs", () => {
-    expect([...manifest.permissions].sort()).toEqual(
-      ["activeTab", "alarms", "downloads", "notifications", "offscreen", "sidePanel", "storage", "tabs"],
-    );
+  it("requests only local runtime permissions and no external search/scrape hosts", () => {
+    expect([...manifest.permissions].sort()).toEqual(["alarms", "notifications", "offscreen", "storage", "tabs"]);
     for (const h of manifest.host_permissions as string[]) {
-      expect(h).toMatch(/^(http:\/\/(127\.0\.0\.1|localhost):8001|https:\/\/(html\.duckduckgo\.com|api\.duckduckgo\.com|en\.wikipedia\.org|api\.github\.com))\/\*$/u);
+      expect(h).toMatch(/^http:\/\/(127\.0\.0\.1|localhost):8001\/\*$/u);
     }
   });
 

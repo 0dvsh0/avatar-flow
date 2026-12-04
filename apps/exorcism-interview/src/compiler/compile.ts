@@ -2,6 +2,7 @@
 // Pure: no clock, random source, I/O or global mutable state.
 
 import type { ScenarioGraph } from "@avatar-flow/core";
+import { matchBehaviours, selectBehaviouralCompetencies } from "./behavioural.js";
 import { buildScenarioGraph, type CompileSettings, type InterviewMode } from "./buildGraph.js";
 import { screenInjection } from "./injectionScreen.js";
 import { matchSkills, selectCompetencies, type Competency } from "./matchSkills.js";
@@ -68,13 +69,24 @@ export function compile(jdText: string, settings: CompileSettings): CompileResul
     const normalized = normalizeJdText(typeof jdText === "string" ? jdText : "");
     if (!hasReadableWords(normalized)) return { ok: false, code: "JD_EMPTY" };
 
-    const competencies = selectCompetencies(matchSkills(normalized, SKILL_LEXICON_VERSION), settings.seniority);
+    // The verbal interview is a behavioural + HR round only: the JD picks which behaviours to probe,
+    // never technical topics. The Monaco track keeps the technical Skill_Lexicon.
+    const competencies = settings.verbalOnly
+      ? selectBehaviouralCompetencies(matchBehaviours(normalized), settings.seniority, settings.lengthMin)
+      : selectCompetencies(matchSkills(normalized, SKILL_LEXICON_VERSION), settings.seniority);
     if (competencies.length === 0 || !bankComplete(competencies, settings)) {
       return { ok: false, code: "BANK_INCOMPLETE" };
     }
     const built = buildScenarioGraph(competencies, settings);
     if (!built.ok) return { ok: false, code: "BANK_INCOMPLETE" };
-    return { ok: true, spec: { graph: built.graph, competencies, personaId: personaIdForMode(settings.mode) } };
+    return {
+      ok: true,
+      spec: {
+        graph: built.graph,
+        competencies,
+        personaId: settings.verbalOnly ? "valak" : personaIdForMode(settings.mode),
+      },
+    };
   } catch {
     return { ok: false, code: "BANK_INCOMPLETE" };
   }

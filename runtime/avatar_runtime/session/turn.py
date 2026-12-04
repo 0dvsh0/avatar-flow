@@ -27,14 +27,18 @@ from typing import Any
 
 from ..llm.lane_a import LaneAResult, TurnRequest
 from ..llm.prompt_builder import (
+    PERCEPTION_CONTEXT_KEYS,
     PromptPersona,
     TranscriptTurn,
+    build_prefill_prompt,
     build_turn_prompt,
 )
 from ..media.resample import resample
 from ..media.tracks import FRAME_SAMPLES, AudioFrame10ms, OutgoingAudioQueue
 from ..obs.metrics import TurnStages, barge_in_flush_payload, turn_metrics_payload
+from ..speech.backchannel import BackchannelBank
 from ..speech.clause_splitter import Clause
+from ..speech.language import detect_language
 
 SPEECH_RATE = 16_000
 TRACK_RATE = 48_000
@@ -110,6 +114,7 @@ class TurnPipeline:
         clock_ms: Callable[[], int] = lambda: int(time.monotonic() * 1000),
         perf: Callable[[], float] = time.perf_counter,
         on_speaking: Callable[[str | None], None] | None = None,
+        backchannel: bool = False,
     ) -> None:
         self.channel = channel
         self.lane_a = lane_a
@@ -130,6 +135,9 @@ class TurnPipeline:
         self._flush_probe: tuple[str, float] | None = None
         self._last_payload: dict[str, Any] | None = None
         self._spec: _SpecRun | None = None
+        self._bg_tasks: set[asyncio.Task[Any]] = set()
+        self._backchannel = BackchannelBank(self._synth_for_backchannel) if backchannel else None
+        self._closed = False
 
     # ------------------------------------------------------------------ inputs
 
@@ -144,7 +152,13 @@ class TurnPipeline:
         self._pending_stages["asr_final"] = self._clock_ms() if ms is None else ms
 
     def add_user_transcript(self, text: str) -> None:
-        self.transcript.append(TranscriptTurn("user", text))
+        """Append a final user utterance. One that follows another user utterance with no avatar turn
+        in between (the user paused, then kept talking and cancelled the pending reply) joins it, so
+        the LLM sees the whole answer as one turn."""
+        if self.transcript and self.transcript[-1].role == "user":
+            self.transcript[-1] = TranscriptTurn("user", f"{self.transcript[-1].text} {text}".strip())
+        else:
+            self.transcript.append(TranscriptTurn("user", text))
 
     def handle_message(self, msg: dict[str, Any]) -> None:
         """Dispatch a validated Channel_Message received from the Client_Shell."""
@@ -240,10 +254,15 @@ class TurnPipeline:
 
     @staticmethod
     def _compact_context(ctx: Any) -> dict[str, Any] | None:
+        """Prompt-relevant context only. Raw Perception_Event payloads (untrusted transcript text and
+        per-event timestamps) and the duplicate rubric summary never reach the prompt, so the
+        speculative-run key stays stable between consecutive turns."""
         if not isinstance(ctx, dict) or not ctx:
             return None
         compact: dict[str, Any] = {}
         for k, v in ctx.items():
+            if k in PERCEPTION_CONTEXT_KEYS or k == "rubric_summary":
+                continue
             if k == "question_prompts" and isinstance(v, list) and v:
                 first = v[0]
                 if isinstance(first, dict) and first.get("prompt"):
@@ -267,7 +286,7 @@ class TurnPipeline:
             payload["state_id"],
             rubric_text,
             memory_text,
-            transcript[-4:],
+            transcript,  # windowed by the Prompt_Builder so the prefix stays cache-stable
             visual or None,
             payload["allowed_emotions"],
             context=self._compact_context(payload.get("context")),
@@ -275,6 +294,69 @@ class TurnPipeline:
 
     def _build_prompt(self, payload: dict[str, Any]) -> str:
         return self._build_prompt_for(payload, self.transcript)
+
+    # ------------------------------------------------------------------ cache prefill
+
+    def _spawn_bg(self, coro: Any) -> None:
+        if self._closed:
+            coro.close()
+            return
+        task = asyncio.get_running_loop().create_task(coro)
+        self._bg_tasks.add(task)
+        task.add_done_callback(self._bg_tasks.discard)
+
+    def prewarm_prefix(self, upcoming_turns: int = 0) -> None:
+        """Evaluate the next prompt's cacheable prefix in llama-server while nobody waits for it.
+
+        Called at Session start (the greeting prompt follows the prefix directly) and after every
+        avatar turn (the user's next line follows it). Prefill is best effort and app-agnostic.
+        """
+        prefill = getattr(self.lane_a, "prefill", None)
+        if prefill is None or not getattr(self.lane_a, "prefix_prefill", False):
+            return
+        prefix = build_prefill_prompt(self.persona, self.transcript, upcoming_turns)
+
+        async def run() -> None:
+            n = await prefill(prefix)
+            if n is not None:
+                self._log.info("PROMPT_PREFILLED", tokens=n)
+
+        self._spawn_bg(run())
+
+    def _after_avatar_turn(self) -> None:
+        self.prewarm_prefix(upcoming_turns=1)
+        if self._backchannel is not None and not self._backchannel.ready("en"):
+            self._spawn_bg(asyncio.to_thread(self._backchannel.prepare, "en"))
+
+    # ------------------------------------------------------------------ backchannel
+
+    def _synth_for_backchannel(self, text: str) -> tuple[Any, float]:
+        _, pcm48, duration = self._synth_blocking(text)
+        return pcm48, duration
+
+    def backchannel(self, user_text: str) -> bool:
+        """Play a cached acknowledgement the moment a user turn ends (before the reply exists).
+
+        Only between turns of an ongoing conversation: never before the first avatar turn, never
+        over an active turn. Barge_In flushes it like any other queued audio. Returns True when a
+        clip was queued.
+        """
+        bank = self._backchannel
+        if bank is None or self._closed or self._turn is not None or self._last_payload is None:
+            return False
+        if not user_text.strip():
+            return False
+        picked = bank.pick(user_text)
+        if picked is None:
+            lang = detect_language(user_text)
+            if not bank.ready(lang):
+                self._spawn_bg(asyncio.to_thread(bank.prepare, lang))  # ready for the next turn
+            return False
+        lang, pcm48 = picked
+        if not self.audio_out.push(pcm48, self.audio_out.generation):
+            return False
+        self._log.info("BACKCHANNEL", lang=lang, samples=int(pcm48.size))
+        return True
 
     # ------------------------------------------------------------------ Barge_In
 
@@ -307,12 +389,19 @@ class TurnPipeline:
             {"kind": "interrupted", "turn_id": turn.id, "last_clause_index": max(0, turn.last_started)},
         )
         self._send_metrics(turn, "interrupted")
+        if turn.spoken:
+            # Keep what was actually heard, so the next reply knows it was cut off and does not repeat it.
+            self.transcript.append(TranscriptTurn("avatar", " ".join(turn.spoken) + " (interrupted)"))
+            self._after_avatar_turn()
         self._finish(turn)
         return turn.id
 
     async def close(self) -> None:
         """Session end: cancel in-flight work and report the turn as interrupted (Req 18.7, 36.3)."""
+        self._closed = True
         self._cancel_speculative()
+        for task in list(self._bg_tasks):
+            task.cancel()
         turn = self._turn
         if turn is None:
             return
@@ -607,6 +696,7 @@ class TurnPipeline:
             self._send_metrics(turn, "completed")
             if turn.spoken:
                 self.transcript.append(TranscriptTurn("avatar", " ".join(turn.spoken)))
+                self._after_avatar_turn()
         self._finish(turn)
 
     # ------------------------------------------------------------------ helpers

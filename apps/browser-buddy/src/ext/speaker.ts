@@ -5,6 +5,7 @@
  */
 import { AvatarEngine, ClauseAudioQueue, type PlayableSource } from "@avatar-flow/core";
 import type { RuntimeClient } from "./runtimeClient.js";
+import { connectToonVoice, playBloop, toonDuration } from "../ui/toonVoice.js";
 
 export interface SpokenClause {
   clauseId: string;
@@ -35,8 +36,27 @@ export class Speaker {
     this.analyser.connect(this.ctx.destination);
   }
 
+  playChime(): void {
+    if (this.ctx.state === "suspended") void this.ctx.resume();
+    const now = this.ctx.currentTime;
+    const osc = this.ctx.createOscillator();
+    const gain = this.ctx.createGain();
+    osc.type = "triangle";
+    osc.frequency.setValueAtTime(587.33, now);
+    osc.frequency.exponentialRampToValueAtTime(880, now + 0.08);
+    osc.frequency.exponentialRampToValueAtTime(1174.66, now + 0.16);
+    gain.gain.setValueAtTime(0.001, now);
+    gain.gain.linearRampToValueAtTime(0.22, now + 0.02);
+    gain.gain.exponentialRampToValueAtTime(0.001, now + 0.34);
+    osc.connect(gain);
+    gain.connect(this.ctx.destination);
+    osc.start(now);
+    osc.stop(now + 0.36);
+  }
+
   /** Synthesize `text` and queue it. Resolves with the Clause timing once scheduled. */
-  async say(text: string, clauseId = `c${++this.counter}`): Promise<SpokenClause | null> {
+  async say(text: string, clauseId = `c${++this.counter}`, opts?: { chime?: boolean }): Promise<SpokenClause | null> {
+    if (opts?.chime) this.playChime();
     const gen = this.generation;
     const wav = await this.runtime.tts(text);
     if (gen !== this.generation) return null; // barge-in happened while synthesizing
@@ -45,13 +65,16 @@ export class Speaker {
     if (this.ctx.state === "suspended") await this.ctx.resume();
     const ctx = this.ctx;
     const analyser = this.analyser;
+    const durationS = toonDuration(buffer);
+    const firstOfTurn = this.queue.pending === 0 && !this.queue.speaking && !opts?.chime;
     let node: AudioBufferSourceNode | null = null;
     const source: PlayableSource = {
-      durationS: buffer.duration,
+      durationS,
       start: (at) => {
         node = ctx.createBufferSource();
         node.buffer = buffer;
-        node.connect(analyser);
+        connectToonVoice(ctx, node, analyser);
+        if (firstOfTurn) playBloop(ctx, analyser, Math.max(0, at - ctx.currentTime - 0.1));
         node.start(at);
       },
       stop: () => {
@@ -63,9 +86,9 @@ export class Speaker {
       },
     };
     const win = this.queue.enqueue(clauseId, source);
-    this.engine.handle({ type: "CLAUSE", clauseId, text, startTime: win.startS, durationS: buffer.duration });
+    this.engine.handle({ type: "CLAUSE", clauseId, text, startTime: win.startS, durationS });
     this.startEnergy();
-    const clause = { clauseId, text, durationS: buffer.duration, delayS: Math.max(0, win.startS - this.ctx.currentTime) };
+    const clause = { clauseId, text, durationS, delayS: Math.max(0, win.startS - this.ctx.currentTime) };
     this.onClause?.(clause);
     return clause;
   }

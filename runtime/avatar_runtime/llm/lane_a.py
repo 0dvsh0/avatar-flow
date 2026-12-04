@@ -381,6 +381,9 @@ class LaneA:
         temperature: float = 0.7,
         use_grammar: bool = True,
         json_prefill: str = "",
+        top_p: float | None = None,
+        top_k: int | None = None,
+        prefix_prefill: bool = False,
     ) -> None:
         self.host = host
         self.port = port
@@ -392,6 +395,10 @@ class LaneA:
         self.temperature = temperature
         self.use_grammar = use_grammar
         self.json_prefill = json_prefill
+        self.top_p = top_p
+        self.top_k = top_k
+        #: When True, :meth:`prefill` warms llama-server's cache with the next prompt's prefix.
+        self.prefix_prefill = prefix_prefill
 
     def _format_prompt(self, req: TurnRequest, prefill: str) -> str:
         if not prefill or "<|im_start|>" in req.prompt:
@@ -400,6 +407,36 @@ class LaneA:
             f"<|im_start|>user\n{req.prompt}<|im_end|>\n"
             f"<|im_start|>assistant\n<think>\n\n</think>\n{prefill}"
         )
+
+    def _format_prefix(self, prefix: str) -> str:
+        """The start of the string :meth:`_format_prompt` sends for a prompt beginning with ``prefix``."""
+        if self.use_grammar or not self.json_prefill:
+            return prefix
+        return f"<|im_start|>user\n{prefix}"
+
+    async def prefill(self, prefix: str, timeout_s: float = 8.0) -> int | None:
+        """Evaluate ``prefix`` into llama-server's prompt cache without generating (``n_predict`` 0).
+
+        Returns the number of prompt tokens evaluated, or ``None`` when prefilling is disabled or
+        failed. A failure only costs the cache hit; the next turn still runs normally.
+        """
+        if not self.prefix_prefill or not prefix:
+            return None
+        body: dict[str, Any] = {"prompt": self._format_prefix(prefix), "n_predict": 0, "cache_prompt": True, "stream": False}
+        try:
+            async with asyncio.timeout(timeout_s):
+                resp = await request(self.host, self.port, "POST", "/completion", body)
+                try:
+                    data = await resp.read()
+                finally:
+                    resp.close()
+            if resp.status != 200:
+                return None
+            timings = json.loads(data).get("timings") or {}
+            n = timings.get("prompt_n")
+            return int(n) if isinstance(n, (int, float)) else 0
+        except (TimeoutError, HttpError, OSError, ValueError):
+            return None
 
     async def run(
         self,
@@ -464,6 +501,10 @@ class LaneA:
             "temperature": self.temperature,
             "cache_prompt": True,
         }
+        if self.top_p is not None:
+            body["top_p"] = self.top_p
+        if self.top_k is not None:
+            body["top_k"] = self.top_k
         if use_grammar:
             body["json_schema"] = self.schema
         else:

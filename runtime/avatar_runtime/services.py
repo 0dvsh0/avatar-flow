@@ -204,8 +204,6 @@ def _warm_speech_engines(
                         pass
         try:
             tts.synthesize("Hi.", warm_conds if has_warm_conds else None)
-            tts.synthesize("How did you scale your Python workers?", warm_conds if has_warm_conds else None)
-            tts.synthesize("Welcome, please walk me through your architecture.", warm_conds if has_warm_conds else None)
         except Exception:
             pass
     load_asr = getattr(asr, "_load", None)
@@ -218,6 +216,20 @@ def _warm_speech_engines(
             asr.transcribe(np.zeros(16_000, dtype=np.float32))
         except Exception:
             pass
+
+
+def _kokoro_model_path(manifest: Path, base_dir: Path) -> Path:
+    """Kokoro-82M weights: fp32 when provisioned (about 3x faster on CPU onnxruntime than the int8
+    file, whose dynamically quantized convolutions are slow), else the int8 file."""
+    from .speech.manifest import resolve_model_path
+
+    try:
+        fp32 = resolve_model_path(manifest, base_dir, "kokoro-82m-fp32")
+        if fp32.is_file():
+            return fp32
+    except KeyError:
+        pass
+    return resolve_model_path(manifest, base_dir, "kokoro-82m")
 
 
 def _resolve_llama_binary(configured: str) -> str:
@@ -290,18 +302,22 @@ def build_default_services(settings: Settings) -> RuntimeServices:
         order = [settings.speech.tts_primary, settings.speech.tts_fallback]
         for name in order:
             if name == "chatterbox-multilingual":
-                _require_module("chatterbox")
-                try_add(lambda: ChatterboxMultilingualTtsEngine(
-                    resolve_model_path(manifest, settings.base_dir, "chatterbox-multilingual-t3").parent,
-                    device=settings.devices.tts,
-                ))
+                try_add(lambda: (
+                    _require_module("chatterbox"),
+                    ChatterboxMultilingualTtsEngine(
+                        resolve_model_path(manifest, settings.base_dir, "chatterbox-multilingual-t3").parent,
+                        device=settings.devices.tts,
+                    ),
+                )[1])
             elif name == "kokoro-82m":
-                _require_module("kokoro_onnx")
-                try_add(lambda: KokoroTtsEngine(
-                    resolve_model_path(manifest, settings.base_dir, "kokoro-82m"),
-                    resolve_model_path(manifest, settings.base_dir, "kokoro-82m-voices"),
-                    device=settings.devices.tts,
-                ))
+                try_add(lambda: (
+                    _require_module("kokoro_onnx"),
+                    KokoroTtsEngine(
+                        _kokoro_model_path(manifest, settings.base_dir),
+                        resolve_model_path(manifest, settings.base_dir, "kokoro-82m-voices"),
+                        device=settings.devices.tts,
+                    ),
+                )[1])
         try:
             vits_path = resolve_model_path(manifest, settings.base_dir, "fast-vits-tts")
             vits_cfg = resolve_model_path(manifest, settings.base_dir, "fast-vits-tts-config")
@@ -325,13 +341,15 @@ def build_default_services(settings: Settings) -> RuntimeServices:
     def make_asr() -> Any:
         _require_module("pywhispercpp")
         threads = min(6, max(4, (os.cpu_count() or 8) - 2))
-        name = "whisper-base-int8"
-        try:  # the small model transcribes Hinglish code-switching better, when provisioned
-            small = resolve_model_path(manifest, settings.base_dir, "whisper-small-multilingual")
-            if small.is_file():
-                name = "whisper-small-multilingual"
-        except KeyError:
-            pass
+        name = settings.speech.asr_model
+        if name == "auto":
+            name = "whisper-base-int8"
+            try:  # the small model transcribes Hinglish code-switching better, when provisioned
+                small = resolve_model_path(manifest, settings.base_dir, "whisper-small-multilingual")
+                if small.is_file():
+                    name = "whisper-small-multilingual"
+            except KeyError:
+                pass
         return WhisperCppAsrEngine.from_manifest(
             manifest, settings.base_dir, name, device=settings.devices.asr, n_threads=threads,
             language=settings.speech.asr_language,
@@ -346,14 +364,14 @@ def build_default_services(settings: Settings) -> RuntimeServices:
     def make_llm() -> LlamaServerSupervisor:
         model = resolve_model_path(manifest, settings.base_dir, settings.llm.model)
         binary = _resolve_llama_binary(settings.llm.binary)
-        threads = min(6, max(4, (os.cpu_count() or 8) - 2))
         vulkan_dev = _detect_vulkan_device(binary)
+        threads = min(4, max(2, (os.cpu_count() or 8) // 2)) if vulkan_dev else min(6, max(4, (os.cpu_count() or 8) - 2))
         return LlamaServerSupervisor(
             binary,
             model,
             host=settings.llm.host,
             port=settings.llm.port,
-            ctx_size=min(settings.llm.ctx_size, 1536),
+            ctx_size=min(settings.llm.ctx_size, 4096),
             threads=threads,
             n_gpu_layers=99 if vulkan_dev else 0,
             gpu_device=vulkan_dev,
@@ -376,11 +394,15 @@ def build_default_services(settings: Settings) -> RuntimeServices:
         lambda: LaneA(
             settings.llm.host,
             settings.llm.port,
-            n_predict=72,
-            temperature=0.35,
+            n_predict=130,
+            # Qwen3.5 non-thinking sampling: varied, natural phrasing without breaking the JSON.
+            temperature=0.6,
+            top_p=0.8,
+            top_k=20,
             total_timeout_ms=10000,
             use_grammar=False,
             json_prefill='{"spoken_text":"',
+            prefix_prefill=True,
         ),
     )
     llm_host, llm_port = settings.llm.host, settings.llm.port

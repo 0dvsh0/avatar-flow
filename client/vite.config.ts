@@ -80,6 +80,7 @@ const runtimeUrl = process.env.AVATAR_RUNTIME_URL ?? "http://127.0.0.1:8001";
 
 export default defineConfig({
   plugins: [react(), mediapipeWasmPlugin(), audioWorkletPlugin()],
+  optimizeDeps: { include: ["@mediapipe/tasks-vision"] },
   worker: { format: "es" },
   server: {
     host: "127.0.0.1",
@@ -89,6 +90,7 @@ export default defineConfig({
       "/sessions": runtimeUrl,
       "/uploads": runtimeUrl,
       "/memory": runtimeUrl,
+      "/buddy": runtimeUrl,
       "/health": runtimeUrl,
     },
   },

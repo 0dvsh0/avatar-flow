@@ -25,18 +25,18 @@ describe("plugin-load error pages", () => {
     expect(html).toContain('role="alert"');
   });
 
-  it("skinwalker-interviewer mounts the interview setup form, workspace, and rubric HUD", () => {
+  it("skinwalker-interviewer mounts the Valak Apple Liquid Glass setup and canvas", () => {
     const r = resolvePlugin("skinwalker-interviewer");
     expect(r.kind).toBe("ok");
     if (r.kind !== "ok") return;
     const html = render(r);
-    expect(html).toContain("Skinwalker Interviewer");
+    expect(html).toContain("Valak");
     expect(html).toContain("Job description");
-    expect(html).toContain("Interview mode");
-    expect(html).toContain("Interview rubric");
-    const startButtons = html.match(/<button[^>]*>Start<\/button>/g) ?? [];
-    expect(startButtons.length).toBe(2);
-    expect(startButtons.every((b) => b.includes("disabled"))).toBe(true);
+    expect(html).toContain("Spoken Language");
+    expect(html).toContain("Begin Interview");
+    expect(html).toContain("Collapse settings panel");
+    expect(html).toContain("Collapse control panel");
+    expect(html).not.toContain("Interview mode");
   });
 
   it("mounts a single avatar viewport canvas in place of the old video element", () => {

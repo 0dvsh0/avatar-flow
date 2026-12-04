@@ -3,7 +3,7 @@
   "seed": 1592594996,
   "min_clause_words": 6,
   "max_clause_words": 12,
-  "max_turn_words": 30,
+  "max_turn_words": 55,
   "cases": [
     {
       "name": "case-000",
@@ -144,6 +144,12 @@
           "index": 2,
           "text": "s t u v w x y z aa bb cc dd",
           "words": 12,
+          "final": false
+        },
+        {
+          "index": 3,
+          "text": "ee ff gg hh",
+          "words": 4,
           "final": true
         }
       ],
@@ -220,8 +226,8 @@
         },
         {
           "index": 4,
-          "text": "cat. ok [laugh] cat, about?",
-          "words": 4,
+          "text": "cat. ok [laugh] cat, about? cat.",
+          "words": 5,
           "final": true
         }
       ],
@@ -350,8 +356,20 @@
         },
         {
           "index": 4,
-          "text": "ok we! we. naïve? cat.",
-          "words": 5,
+          "text": "ok we! we. naïve? cat. we on it!",
+          "words": 8,
+          "final": false
+        },
+        {
+          "index": 5,
+          "text": "think cat yes so! on? café.",
+          "words": 6,
+          "final": false
+        },
+        {
+          "index": 6,
+          "text": "sat sat",
+          "words": 2,
           "final": true
         }
       ],
@@ -389,8 +407,14 @@
         },
         {
           "index": 4,
-          "text": "then sat then naïve",
-          "words": 4,
+          "text": "then sat then naïve then? naïve think.",
+          "words": 7,
+          "final": false
+        },
+        {
+          "index": 5,
+          "text": "and",
+          "words": 1,
           "final": true
         }
       ],
@@ -517,7 +541,13 @@
         },
         {
           "index": 4,
-          "text": "then? yes, on and cat",
+          "text": "then? yes, on and cat and it,",
+          "words": 7,
+          "final": false
+        },
+        {
+          "index": 5,
+          "text": "and think mat, naïve, about",
           "words": 5,
           "final": true
         }
@@ -550,8 +580,14 @@
         },
         {
           "index": 3,
-          "text": "and. we, café it? café! [chuckle] cat and mat",
-          "words": 8,
+          "text": "and. we, café it? café! [chuckle] cat and mat think and!",
+          "words": 10,
+          "final": false
+        },
+        {
+          "index": 4,
+          "text": "[sigh] café! later? about! a! cat?",
+          "words": 5,
           "final": true
         }
       ],
@@ -730,8 +766,14 @@
         },
         {
           "index": 4,
-          "text": "naïve the we! about,",
-          "words": 4,
+          "text": "naïve the we! about, a? naïve,",
+          "words": 6,
+          "final": false
+        },
+        {
+          "index": 5,
+          "text": "cat",
+          "words": 1,
           "final": true
         }
       ],
@@ -817,8 +859,8 @@
         },
         {
           "index": 4,
-          "text": "café! on. think then, mat!",
-          "words": 5,
+          "text": "café! on. think then, mat! on",
+          "words": 6,
           "final": true
         }
       ],
@@ -856,8 +898,14 @@
         },
         {
           "index": 4,
-          "text": "yes. then! on, yes sat!",
-          "words": 5,
+          "text": "yes. then! on, yes sat! so,",
+          "words": 6,
+          "final": false
+        },
+        {
+          "index": 5,
+          "text": "yes? [sigh] it, sat?",
+          "words": 3,
           "final": true
         }
       ],
@@ -952,8 +1000,20 @@
         },
         {
           "index": 4,
-          "text": "well? yes, we. a!",
-          "words": 4,
+          "text": "well? yes, we. a! well? it,",
+          "words": 6,
+          "final": false
+        },
+        {
+          "index": 5,
+          "text": "and 42 about, we, so! sat!",
+          "words": 6,
+          "final": false
+        },
+        {
+          "index": 6,
+          "text": "about. mat?",
+          "words": 2,
           "final": true
         }
       ],
@@ -1001,7 +1061,13 @@
         },
         {
           "index": 3,
-          "text": "then? think sat! it? naïve we",
+          "text": "then? think sat! it? naïve we café?",
+          "words": 7,
+          "final": false
+        },
+        {
+          "index": 4,
+          "text": "[sigh] later. naïve, it later, on! yes?",
           "words": 6,
           "final": true
         }
@@ -1228,6 +1294,12 @@
           "index": 3,
           "text": "later! mat, sat! so! it. 42 so ok think sat,",
           "words": 10,
+          "final": false
+        },
+        {
+          "index": 4,
+          "text": "then. 42? think",
+          "words": 3,
           "final": true
         }
       ],
@@ -1289,8 +1361,14 @@
         },
         {
           "index": 4,
-          "text": "cat, well, ok",
-          "words": 3,
+          "text": "cat, well, ok about. on sat!",
+          "words": 6,
+          "final": false
+        },
+        {
+          "index": 5,
+          "text": "sat! so and? well 42? think yes.",
+          "words": 7,
           "final": true
         }
       ],
@@ -1373,8 +1451,20 @@
         },
         {
           "index": 3,
-          "text": "café. mat later! café? a",
-          "words": 5,
+          "text": "café. mat later! café? a yes.",
+          "words": 6,
+          "final": false
+        },
+        {
+          "index": 4,
+          "text": "we so! a. a, ok so later later!",
+          "words": 8,
+          "final": false
+        },
+        {
+          "index": 5,
+          "text": "naïve so! the. mat,",
+          "words": 4,
           "final": true
         }
       ],
@@ -1677,8 +1767,8 @@
         },
         {
           "index": 4,
-          "text": "cat. the, the, the",
-          "words": 4,
+          "text": "cat. the, the, the we. yes a.",
+          "words": 7,
           "final": true
         }
       ],
@@ -1840,8 +1930,14 @@
         },
         {
           "index": 4,
-          "text": "a, yes café. well,",
-          "words": 4,
+          "text": "a, yes café. well, and a we?",
+          "words": 7,
+          "final": false
+        },
+        {
+          "index": 5,
+          "text": "42,",
+          "words": 1,
           "final": true
         }
       ],
@@ -1945,7 +2041,13 @@
         },
         {
           "index": 4,
-          "text": "sat,",
+          "text": "sat, a? yes cat. and! later,",
+          "words": 6,
+          "final": false
+        },
+        {
+          "index": 5,
+          "text": "sat",
           "words": 1,
           "final": true
         }
@@ -2051,8 +2153,8 @@
         },
         {
           "index": 4,
-          "text": "about.",
-          "words": 1,
+          "text": "about. so well 42 it it and about,",
+          "words": 8,
           "final": true
         }
       ],
@@ -2382,8 +2484,20 @@
         },
         {
           "index": 4,
-          "text": "well, a [sigh] on 42 on",
-          "words": 5,
+          "text": "well, a [sigh] on 42 on [chuckle] so!",
+          "words": 6,
+          "final": false
+        },
+        {
+          "index": 5,
+          "text": "and [chuckle] so. mat sat! 42 mat.",
+          "words": 6,
+          "final": false
+        },
+        {
+          "index": 6,
+          "text": "well think. [clear throat] then! well?",
+          "words": 4,
           "final": true
         }
       ],
@@ -2532,6 +2646,12 @@
           "index": 4,
           "text": "mat! mat. it? think! a! yes,",
           "words": 6,
+          "final": false
+        },
+        {
+          "index": 5,
+          "text": "[clear throat] well sat café cat? naïve",
+          "words": 5,
           "final": true
         }
       ],
@@ -2655,8 +2775,14 @@
         },
         {
           "index": 4,
-          "text": "then well we! so! mat",
-          "words": 5,
+          "text": "then well we! so! mat [chuckle] yes [laugh] the?",
+          "words": 7,
+          "final": false
+        },
+        {
+          "index": 5,
+          "text": "we naïve. later?",
+          "words": 3,
           "final": true
         }
       ],
@@ -2694,8 +2820,8 @@
         },
         {
           "index": 4,
-          "text": "42? a cat then? sat.",
-          "words": 5,
+          "text": "42? a cat then? sat. naïve",
+          "words": 6,
           "final": true
         }
       ],
@@ -2778,6 +2904,18 @@
           "index": 4,
           "text": "mat so! the, mat café! 42,",
           "words": 6,
+          "final": false
+        },
+        {
+          "index": 5,
+          "text": "mat well a. so ok so later!",
+          "words": 7,
+          "final": false
+        },
+        {
+          "index": 6,
+          "text": "about about? [laugh]",
+          "words": 2,
           "final": true
         }
       ],
@@ -2873,8 +3011,20 @@
         },
         {
           "index": 3,
-          "text": "ok",
-          "words": 1,
+          "text": "ok cat. then! think, and about.",
+          "words": 6,
+          "final": false
+        },
+        {
+          "index": 4,
+          "text": "cat? cat? then [chuckle] mat, a yes?",
+          "words": 6,
+          "final": false
+        },
+        {
+          "index": 5,
+          "text": "café and.",
+          "words": 2,
           "final": true
         }
       ],

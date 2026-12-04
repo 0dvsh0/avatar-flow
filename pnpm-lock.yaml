@@ -131,6 +131,9 @@ importers:
 
   client:
     dependencies:
+      '@avatar-flow/app-browser-buddy':
+        specifier: workspace:*
+        version: link:../apps/browser-buddy
       '@avatar-flow/app-core-demo':
         specifier: workspace:*
         version: link:../apps/core-demo

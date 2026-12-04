@@ -1,5 +1,11 @@
-/** Thin client for the local Runtime's /buddy/* endpoints (CPU ASR, multilingual TTS, local LLM). */
+/** Thin client for the local Runtime's /buddy/* and /memory/episodic/* endpoints. */
 import type { ChatRequest } from "../tools/execute.js";
+
+export interface MemorySearchHit {
+  sessionId: string;
+  takeaway: string;
+  score: number;
+}
 
 export class RuntimeClient {
   constructor(private readonly baseUrl: string) {}
@@ -42,6 +48,41 @@ export class RuntimeClient {
     const j = (await r.json()) as { spoken_text?: string };
     if (!j.spoken_text) throw new Error("CHAT empty");
     return j.spoken_text;
+  }
+
+  async commitMemory(sessionId: string, takeaways: string[]): Promise<boolean> {
+    try {
+      const r = await fetch(this.url("/memory/episodic/commit"), {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ sessionId, takeaways }),
+      });
+      return r.ok;
+    } catch {
+      return false;
+    }
+  }
+
+  async queryMemory(queryText: string, k = 4): Promise<MemorySearchHit[]> {
+    try {
+      const r = await fetch(this.url("/memory/episodic/topk"), {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ queryText, k }),
+      });
+      if (!r.ok) return [];
+      const j = (await r.json()) as { hits?: Array<{ sessionId?: unknown; takeaway?: unknown; score?: unknown }> };
+      if (!Array.isArray(j.hits)) return [];
+      return j.hits
+        .filter((x) => typeof x.sessionId === "string" && typeof x.takeaway === "string")
+        .map((x) => ({
+          sessionId: x.sessionId as string,
+          takeaway: x.takeaway as string,
+          score: typeof x.score === "number" ? x.score : 0,
+        }));
+    } catch {
+      return [];
+    }
   }
 
   async health(): Promise<boolean> {

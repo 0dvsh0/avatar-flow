@@ -46,7 +46,7 @@ const UNIT = String.raw`(seconds?|secs?|minutes?|mins?|hours?|hrs?|days?|segundo
 const PAIR = new RegExp(String.raw`(?<![\p{L}\p{N}])${QUANTITY}\s*${UNIT}(?![a-zA-Z])`, "giu");
 const HALF_HOUR = /(?:half\s+an?\s+hour|medio\s+hora|media\s+hora|आधा\s+घंटा|आधे\s+घंटे|半時間)/iu;
 const AN_HOUR_HALF = /an?\s+hour\s+and\s+a\s+half/iu;
-const ANCHOR = /(?:\bin\b|\bafter\b|\bwithin\b|\ben\b|\bdentro\s+de\b|\bbaad\b|\bbaad\s+mein\b|में|बाद|後|分後|あと)/iu;
+const ANCHOR = /(?:\bin\b|\bafter\b|\bfor\b|\bwithin\b|\ben\b|\bdentro\s+de\b|\bpara\b|\bbaad\b|\bbaad\s+mein\b|में|बाद|के\s*लिए|後|分後|あと)/iu;
 
 /**
  * Parse the first relative duration in `text`. Returns null when none is found or the total is
@@ -85,8 +85,8 @@ export function parseDuration(text: string): ParsedDuration | null {
       const before = s.slice(Math.max(0, first.start - 14), first.start);
       const after = s.slice(last.end, last.end + 8);
       if (!ANCHOR.test(before) && !ANCHOR.test(after)) {
-        // Still accept a bare duration in a reminder sentence ("remind me 10 minutes ...").
-        if (!/(remind|reminder|recuérd|recuerd|याद|リマインド|alarm)/iu.test(s)) return null;
+        // Still accept a bare duration in a reminder or timer sentence ("remind me 10 minutes ...", "5 minute timer").
+        if (!/(remind|reminder|recuérd|recuerd|याद|リマインド|alarm|timer|countdown|temporizador|टाइमर|タイマー)/iu.test(s)) return null;
       }
     }
   }

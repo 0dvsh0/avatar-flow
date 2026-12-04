@@ -37,6 +37,8 @@ export {
 } from "./interviewMode.js";
 export { announcementText, InterviewAnnouncer, stageText } from "./panels.js";
 export { HAUNTED_FACE, REALISTIC_FACE, interviewerAvatar } from "./avatar/index.js";
+export { valakPersona, VALAK_PORTRAIT_URL } from "./content/presets/valak/persona.js";
+export { ROLE_TEMPLATES, type RoleTemplate } from "./setup/roleTemplates.js";
 export * as compiler from "./compiler/index.js";
 export * as extraction from "./extraction/index.js";
 export * as content from "./content/index.js";

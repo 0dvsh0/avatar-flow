@@ -8,6 +8,7 @@ the next final transcript (Req 22.12).
 
 from __future__ import annotations
 
+import re
 import threading
 import time
 from dataclasses import dataclass
@@ -23,6 +24,25 @@ PARTIAL_INTERVAL_MS = 500.0
 ASR_TIMEOUT_S = 5.0
 BARGE_IN_MIN_SPEECH_MS_DEFAULT = 160.0
 BARGE_IN_MIN_SPEECH_MS_RANGE = (80.0, 1000.0)
+#: Continuous speech that cancels a reply still being generated (the user had not finished).
+RESUME_MIN_SPEECH_MS = 300.0
+#: BargeIn turn id used when the cancelled reply had not started playing.
+PENDING_REPLY = "pending-reply"
+#: A turn whose speculative transcript trails off ("...and", "so um") gets this much silence.
+CONTINUATION_HOLD_MS = 1100.0
+#: Longest wait for the speculative transcript before End_Of_Turn falls back to the plain threshold.
+SPECULATIVE_WAIT_MS = 900.0
+
+_CONTINUATION = re.compile(
+    r"(?:,|\b(?:and|but|so|or|because|cause|um+|uh+|erm|like|the|a|an|to|of|with|which|that|if|when|then|my|our|"
+    r"aur|lekin|toh|matlab|ki|ke|y|pero|porque|que)\b)[\s.…]*$",
+    re.IGNORECASE,
+)
+
+
+def trails_off(text: str) -> bool:
+    """True when ``text`` ends mid-thought: a trailing comma, conjunction, article or filler word."""
+    return bool(_CONTINUATION.search(strip_bracketed_tags(text)))
 
 
 @dataclass(frozen=True)
@@ -114,6 +134,22 @@ class TurnTaker:
         self._last_partial_ms = 0.0
         self._speaking_turn: str | None = None
         self._barged_turn: str | None = None
+        self._reply_pending = False
+        if speculative_asr and getattr(vad, "hold", None) is None:
+            vad.hold = self._hold_end_of_turn
+
+    def _hold_end_of_turn(self, silence_ms: float) -> bool:
+        """Keeps the utterance open while its speculative transcript is pending or trails off.
+
+        `_finish` waits for that transcript anyway, so waiting here adds no latency; it only lets
+        speech that resumes join the same utterance instead of becoming a second, cut-off turn.
+        """
+        spec = self._spec
+        if spec is None:
+            return False
+        if not spec.done.is_set():
+            return silence_ms < SPECULATIVE_WAIT_MS
+        return bool(spec.text) and silence_ms < CONTINUATION_HOLD_MS and trails_off(spec.text or "")
 
     # -- Speaking_State ------------------------------------------------------
 
@@ -123,9 +159,18 @@ class TurnTaker:
 
     def begin_speaking(self, turn_id: str) -> None:
         self._speaking_turn = turn_id
+        self._reply_pending = False
 
     def end_speaking(self) -> None:
         self._speaking_turn = None
+
+    def await_reply(self) -> None:
+        """A final utterance was handed on and its reply is being generated (not playing yet).
+
+        If the user keeps talking before the reply starts, End_Of_Turn was premature: `push` then
+        emits a BargeIn so the pending reply is dropped instead of talking over them.
+        """
+        self._reply_pending = True
 
     # -- audio ---------------------------------------------------------------
 
@@ -153,6 +198,10 @@ class TurnTaker:
             if turn is not None and self._barged_turn != turn and step.run_ms >= self.barge_in_min_speech_ms:
                 self._barged_turn = turn
                 events.append(BargeIn(turn, step.end_ms))
+            elif turn is None and self._reply_pending and step.run_ms >= RESUME_MIN_SPEECH_MS:
+                # Longer than a barge-in so a leaked echo of the short acknowledgement cannot trigger it.
+                self._reply_pending = False
+                events.append(BargeIn(PENDING_REPLY, step.end_ms))
 
             if ev is not None and ev.kind == "end_of_turn":
                 events.extend(self._finish(ev.onset_ms, ev.end_ms, ev.speech_ms))

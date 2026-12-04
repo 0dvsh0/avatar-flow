@@ -48,7 +48,7 @@ function waitForIce(pc: RTCPeerConnection, timeoutMs: number): Promise<void> {
 }
 
 export function createRtcConnection(opts: RtcOptions): RtcConnection {
-  const pc = opts.createPeer ? opts.createPeer() : new RTCPeerConnection();
+  const pc = opts.createPeer ? opts.createPeer() : new RTCPeerConnection({ iceServers: [] });
   const now = opts.now ?? (() => Date.now());
 
   // Section order: audio (send and recv), data.

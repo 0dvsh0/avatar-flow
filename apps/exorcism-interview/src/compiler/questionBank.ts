@@ -3,6 +3,7 @@
 // Every category/level has at least 2 questions and 2 follow-ups, each <= 200 characters.
 // Static data only. No text here is derived from any Job_Description.
 
+import { behaviouralQuestionSet } from "./behavioural.js";
 import type { Seniority, SkillCategory } from "./skillLexicon.js";
 
 export const QUESTION_BANK_VERSION = "1.0.0";
@@ -354,6 +355,11 @@ export const QUESTION_BANK: QuestionBank = {
   },
 };
 
-export function getQuestionSet(category: SkillCategory, seniority: Seniority): QuestionSet | undefined {
-  return QUESTION_BANK[category]?.[seniority];
+/**
+ * Question set for a technical Skill_Lexicon category, or for a behavioural/HR competency id
+ * (behavioural Competencies use their own id as `category`).
+ */
+export function getQuestionSet(category: SkillCategory | string, seniority: Seniority): QuestionSet | undefined {
+  const technical = (QUESTION_BANK as Readonly<Record<string, Readonly<Record<Seniority, QuestionSet>>>>)[category];
+  return technical ? technical[seniority] : behaviouralQuestionSet(category, seniority);
 }

@@ -1,5 +1,6 @@
 import type { PluginGraphFindings } from "@avatar-flow/core";
 import { Link, Route, Routes, useParams } from "react-router-dom";
+import { BrowserBuddyPage } from "./plugins/BrowserBuddyPage";
 import { PluginShell } from "./plugins/PluginShell";
 import { REGISTERED_PLUGINS, registeredIds, resolvePlugin, type PluginResolution } from "./plugins/registry";
 import shell from "./styles/shell.module.css";
@@ -75,18 +76,14 @@ function AppLinks() {
 }
 
 function Home() {
-  return (
-    <main>
-      <h1>Avatar Flow</h1>
-      <AppLinks />
-    </main>
-  );
+  return <PluginResolutionView r={resolvePlugin("skinwalker-interviewer", REGISTERED_PLUGINS)} />;
 }
 
 export function AppRoutes() {
   return (
     <Routes>
       <Route path="/" element={<Home />} caseSensitive />
+      <Route path="/app/browser-buddy" element={<BrowserBuddyPage />} caseSensitive />
       <Route path="/app/:id" element={<PluginRoute />} caseSensitive />
       <Route path="*" element={<Home />} />
     </Routes>

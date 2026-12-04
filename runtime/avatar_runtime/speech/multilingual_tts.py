@@ -85,7 +85,21 @@ class ChatterboxMultilingualTtsEngine:
 
 
 #: Kokoro-82M voices per language (hexgrad/Kokoro-82M VOICES.md).
-KOKORO_VOICES = {"en": ("af_heart", "en-us"), "es": ("ef_dora", "es"), "hi": ("hf_alpha", "hi"), "ja": ("jf_alpha", "ja")}
+KOKORO_VOICES = {"en": ("bf_isabella", "en-us"), "es": ("ef_dora", "es"), "hi": ("hf_alpha", "hi"), "ja": ("jf_alpha", "ja")}
+#: Deep male interviewer voice bank (measured F0: am_onyx ~87Hz, em_alex ~137Hz, hm_omega ~127Hz, jm_kumo ~90Hz).
+KOKORO_DEEP_MALE_VOICES = {"en": ("am_onyx", "en-us"), "es": ("em_alex", "es"), "hi": ("hm_omega", "hi"), "ja": ("jm_kumo", "ja")}
+#: BrowserBuddy's cartoon voice bank: the mischievous "Puck" voice, jolly Spanish Santa, a light Hindi
+#: voice and Japanese "nezumi" (mouse). The extension pitches it up and adds a clay wobble on playback.
+KOKORO_TOON_VOICES = {"en": ("am_puck", "en-us"), "es": ("em_santa", "es"), "hi": ("hm_psi", "hi"), "ja": ("jf_nezumi", "ja")}
+#: Speaking rate per voice profile (Kokoro ``speed``).
+KOKORO_PROFILE_SPEED = {"deep_male": 0.95, "toon": 1.08}
+
+
+def with_kokoro_voice_profile(conditionals: Any | None, profile: str) -> RoutedConditionals:
+    """Attach a per-engine Kokoro voice profile (e.g. ``deep_male``) without mutating cached conditionals."""
+    base = dict(conditionals.by_engine) if isinstance(conditionals, RoutedConditionals) else {}
+    base["kokoro-82m"] = {"profile": profile}
+    return RoutedConditionals(base)
 
 
 class KokoroTtsEngine:
@@ -94,7 +108,7 @@ class KokoroTtsEngine:
     name = "kokoro-82m"
     LANGUAGES = frozenset(KOKORO_VOICES)
 
-    def __init__(self, model_path: Path | str, voices_path: Path | str, device: str = "cpu", speed: float = 1.05) -> None:
+    def __init__(self, model_path: Path | str, voices_path: Path | str, device: str = "cpu", speed: float = 0.96) -> None:
         require_cpu(device, "TTS_Engine")
         self._model_path = Path(model_path)
         self._voices_path = Path(voices_path)
@@ -108,7 +122,30 @@ class KokoroTtsEngine:
         if self._model is None:
             from kokoro_onnx import Kokoro  # type: ignore[import-not-found]
 
-            self._model = Kokoro(str(self._model_path), str(self._voices_path))
+            # Explicitly force CPUExecutionProvider (DirectML crashes on ConvTranspose in kokoro-v1.0.int8.onnx)
+            # and cap intra-op threads to physical cores to avoid HT oversubscription.
+            from_session = getattr(Kokoro, "from_session", None)
+            if callable(from_session):
+                try:
+                    import onnxruntime as ort  # type: ignore[import-not-found]
+
+                    opts = ort.SessionOptions()
+                    cores = os.cpu_count() or 4
+                    # 6 threads on a 4-core/8-thread CPU synthesized a clause ~15% faster than 4; leave
+                    # two threads for whisper.cpp and llama-server's host thread.
+                    opts.intra_op_num_threads = max(1, min(6, cores - 2 if cores >= 4 else cores))
+                    opts.inter_op_num_threads = 1
+                    opts.graph_optimization_level = ort.GraphOptimizationLevel.ORT_ENABLE_ALL
+                    session = ort.InferenceSession(
+                        str(self._model_path),
+                        sess_options=opts,
+                        providers=["CPUExecutionProvider"],
+                    )
+                    self._model = from_session(session, str(self._voices_path))
+                except Exception:
+                    self._model = Kokoro(str(self._model_path), str(self._voices_path))
+            else:
+                self._model = Kokoro(str(self._model_path), str(self._voices_path))
         return self._model
 
     def supports(self, language: str) -> bool:
@@ -121,9 +158,18 @@ class KokoroTtsEngine:
         lang = language or detect_language(text)
         if not self.supports(lang):
             raise UnsupportedLanguage(lang)
-        voice, code = KOKORO_VOICES[lang]
+        profile = conditionals.get("profile") if isinstance(conditionals, dict) else conditionals
+        if profile == "deep_male":
+            voice, code = KOKORO_DEEP_MALE_VOICES[lang]
+            speed = min(self._speed, KOKORO_PROFILE_SPEED["deep_male"])
+        elif profile == "toon":
+            voice, code = KOKORO_TOON_VOICES[lang]
+            speed = KOKORO_PROFILE_SPEED["toon"]
+        else:
+            voice, code = KOKORO_VOICES[lang]
+            speed = self._speed
         with self._lock:
-            samples, sr = self._load().create(text, voice=voice, speed=self._speed, lang=code)
+            samples, sr = self._load().create(text, voice=voice, speed=speed, lang=code)
         # Kokoro output carries no watermark.
         return SynthesizedAudio(np.asarray(samples, dtype=np.float32).reshape(-1), int(sr), False)
 

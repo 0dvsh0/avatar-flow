@@ -26,6 +26,10 @@ def is_buddy_path(path: str) -> bool:
     return path == "/buddy" or path.startswith("/buddy/")
 
 
+def is_memory_path(path: str) -> bool:
+    return path == "/memory" or path.startswith("/memory/")
+
+
 def is_extension_origin(origin: str | None) -> bool:
     return origin is not None and origin.startswith("chrome-extension://") and len(origin) <= 80
 
@@ -47,6 +51,8 @@ def install_origin_policy(app: FastAPI, allowed_origin: str, *, allow_extensions
             matches = matches or (allow_extensions and is_extension_origin(origin))
             if not matches:
                 return error_response("ORIGIN_FORBIDDEN", 403)
+        elif is_memory_path(request.url.path):
+            matches = matches or (allow_extensions and is_extension_origin(origin))
         if is_session_path(request.url.path) and not matches:
             return error_response("ORIGIN_FORBIDDEN", 403)
         if matches and request.method == "OPTIONS" and "access-control-request-method" in request.headers:

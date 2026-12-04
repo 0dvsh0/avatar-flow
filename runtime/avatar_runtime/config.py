@@ -43,6 +43,8 @@ class SpeechConfig(_Section):
     end_of_turn_silence_ms: int = 700
     # whisper.cpp language: "auto" detects the language and code-switching per utterance.
     asr_language: str = "auto"
+    # Model_Manifest entry for whisper.cpp. "auto" picks whisper-small when provisioned, else base.
+    asr_model: str = "auto"
     # Primary multilingual TTS engine, then the fast CPU fallback (core-glsl-multilingual Req 2).
     tts_primary: str = "chatterbox-multilingual"
     tts_fallback: str = "kokoro-82m"

@@ -1,10 +1,8 @@
 # Avatar Flow Runtime configuration. Read by avatar_runtime/config.py.
-
 [server]
 host = "127.0.0.1"
 port = 8001
 allowed_origin = "http://127.0.0.1:5173"
-
 [devices]
 # Every Runtime component runs on the CPU; the avatar renders in the browser (vram-isolation-rules).
 tts = "cpu"
@@ -12,29 +10,28 @@ vad = "cpu"
 asr = "cpu"
 llm_server = "cpu"
 embedding_encoder = "cpu"
-
 [vram]
 ceiling_mib = 6656   # guard ceiling, valid range 1024..8192 (Req 4.6); expected usage is 0 MiB
-
 [speech]
-end_of_turn_silence_ms = 200
+# Silence that ends a turn. Short on purpose: a turn that trails off ("and...", "so um") is held
+# open up to 1.1 s, and the interviewer acknowledges instantly while the reply is generated.
+end_of_turn_silence_ms = 380
 asr_language = "auto"                     # whisper.cpp language and code-switch detection
+# whisper-base transcribes a 7 s answer in ~0.35 s on a 4-core CPU; whisper-small-multilingual
+# is better at Hinglish but takes ~1.15 s. Use "auto" to prefer small when it is provisioned.
+asr_model = "whisper-base-int8"
 tts_primary = "chatterbox-multilingual"   # en, es, hi, ja and more, with voice cloning
 tts_fallback = "kokoro-82m"               # fast CPU fallback
-
 [paths]
 model_manifest = "model_manifest.json"
 data_dir = "data"
-
 [logging]
 debug = false
-
 [apps]
 registered = ["core-demo", "skinwalker-interviewer", "exorcism-interview", "browser-buddy"]
-
 [llm]
 host = "127.0.0.1"
 port = 8081
 binary = "llama-server"
-model = "qwen3.5-2b"
+model = "qwen3.5-4b"
 ctx_size = 4096

@@ -163,14 +163,17 @@ export class InterviewLifecycle<TInputs> {
       );
       recordFailed ||= !ok;
     }
-    const fixOk = await this.withOneRetry(() =>
-      this.deps.memory.recordMasteryOutcome(
-        conceptIdFor(CODE_FIX_NODE_ID),
-        scorecard.codeFix.status === "verified" ? "good" : "again",
-        now,
-        uniqueCapped(context.defectClass ? [context.defectClass] : []),
-      ),
-    );
+    let fixOk = true;
+    if (spec.graph.rubric.some((n) => n.id === CODE_FIX_NODE_ID)) {
+      fixOk = await this.withOneRetry(() =>
+        this.deps.memory.recordMasteryOutcome(
+          conceptIdFor(CODE_FIX_NODE_ID),
+          scorecard.codeFix.status === "verified" ? "good" : "again",
+          now,
+          uniqueCapped(context.defectClass ? [context.defectClass] : []),
+        ),
+      );
+    }
     if (recordFailed || !fixOk) {
       this.notice({ code: "MEMORY_RECORD_FAILED", message: "Some practice progress could not be saved. Your Scorecard is unaffected." }, notices);
     }
